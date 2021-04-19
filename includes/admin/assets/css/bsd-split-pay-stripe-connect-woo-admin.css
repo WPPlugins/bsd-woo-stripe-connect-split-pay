@@ -1,0 +1,150 @@
+/* Structure */
+.bsd-scsp-settings .row {
+  display: flex;
+  display: -ms-flexbox;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  padding-top: .5rem;
+  padding-bottom: .5rem;
+}
+
+.bsd-scsp-settings .row.align-top {
+  align-items: baseline;
+}
+
+.bsd-scsp-settings .column.left {
+  width: 30%;
+  flex: 0 0 30%;
+}
+
+.bsd-scsp-settings .column.right {
+  width: 70%;
+  flex: 0 0 70%;
+}
+
+/* Typography */
+#post-body-content div.nav-tab-wrapper.bsd-split-pay-stripe-connect-woo-settings-header {
+  padding-bottom: 0;
+}
+
+.bsd-scsp-settings h3 {
+  font-size: 1.3em;
+  margin-bottom: 0;
+}
+
+.bsd-scsp-settings h4 {
+  font-size: 1.15em;
+  margin-bottom: 0;
+}
+
+.bsd-scsp-settings p {
+  padding-left: 12px;
+}
+
+.bsd-scsp-settings table.form-table {
+  margin-left: 12px;
+}
+
+.bsd-scsp-updated {
+  margin: 10px 0;  
+  background: #fff;
+  border: 1px solid #ccd0d4;
+  border-left: 4px solid #46b450;
+  box-shadow: 0 1px 1px 0 rgba(0,0,0,.1);
+  padding: 1px 12px;
+}
+
+.bsd-scsp-label {
+  font-size: 110%;
+  cursor: default;
+}
+
+.bsd-scsp-helper-text p {
+  font-size: 85%;
+  line-height: 1;
+  margin-top: .5em;
+}
+
+#bsd-split-pay-stripe-connect-woo-stripe-mode {
+  font-weight: 500; 
+}
+
+p#bsd-split-pay-stripe-connect-woo-stripe-mode {  
+  display: inline-block;
+}
+
+/* Components */
+.bsd-scsp-form-group {
+  margin: 1em 0;
+}
+
+.bsd-scsp-label-block {
+  display: block;
+}
+
+.bsd-checkbox-select {
+  background-color: #fff;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #7e8993;
+}
+
+
+/* Transfers */
+table.wp-list-table.widefat.fixed.striped.transfers {
+  margin-left: 12px;
+}
+
+td.bsd-scsp.column-id,
+th#id {
+	width: 5%;
+}
+
+td.bsd-scsp.column-wc_order_id,
+th#wc_order_id {
+	width: 5%;
+}
+
+td.bsd-scsp.column-charge_date,
+th#charge_date {
+	width: 10%;
+}
+
+td.bsd-scsp.column-charge_amount,
+th#charge_amount {
+	width: 10%;
+}
+
+td.bsd-scsp.column-transfer_amount,
+th#transfer_amount {
+	width: 10%;
+}
+
+td.bsd-scsp.column-transfer_destination,
+th#transfer_destination {
+	width: 20%;
+}
+
+td.bsd-scsp.column-charge_id,
+th#charge_id {
+	width: 20%;
+}
+
+td.bsd-scsp.column-transfer_id,
+th#transfer_id {
+	width: 20%;
+}
+
+td.bsd-scsp.column-transfer_destination input {
+	border: none;
+	background: transparent;
+	color: inherit;
+	outline: none;
+}
+
+td.bsd-scsp.column-transfer_destination input,
+td.bsd-scsp.column-transfer_destination input:focus {
+	box-shadow: none;
+}
