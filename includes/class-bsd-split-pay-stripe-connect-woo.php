@@ -401,26 +401,26 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         {
             // Get settings from WooCommerce Stripe Gateway plugin
             $data = null;
-            $woocommerceStripeSettings = get_option( 'woocommerce_stripe_settings' );
+            $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
             
             if ( isset(
-                $woocommerceStripeSettings['statement_descriptor'],
-                $woocommerceStripeSettings['secret_key'],
-                $woocommerceStripeSettings['testmode'],
-                $woocommerceStripeSettings['test_secret_key']
+                $woocommerce_stripe_settings['statement_descriptor'],
+                $woocommerce_stripe_settings['secret_key'],
+                $woocommerce_stripe_settings['testmode'],
+                $woocommerce_stripe_settings['test_secret_key']
             ) ) {
-                $wcStripe_LiveSecretKey = $woocommerceStripeSettings['secret_key'];
-                $wcStripe_TestMode = $woocommerceStripeSettings['testmode'];
-                $wcStripe_TestSecretKey = $woocommerceStripeSettings['test_secret_key'];
+                $wc_stripe_live_secret_key = $woocommerce_stripe_settings['secret_key'];
+                $wc_stripe_test_mode = $woocommerce_stripe_settings['testmode'];
+                $wc_stripe_test_secret_key = $woocommerce_stripe_settings['test_secret_key'];
                 // Get our settings and theirs
                 $data = array(
                     'connectedKey'     => get_option( 'bsd_split_pay_stripe_connect_woo_stripe_connected_account' ),
                     'excludeShipping'  => get_option( 'bsd_split_pay_stripe_connect_woo_exclude_shipping' ),
                     'excludeTax'       => get_option( 'bsd_split_pay_stripe_connect_woo_exclude_tax' ),
                     'percentage'       => get_option( 'bsd_split_pay_stripe_connect_woo_transfer_percentage' ),
-                    'secretTestKey'    => $wcStripe_TestSecretKey,
-                    'secretLiveKey'    => $wcStripe_LiveSecretKey,
-                    'stripeInTestMode' => $wcStripe_TestMode,
+                    'secretTestKey'    => $wc_stripe_test_secret_key,
+                    'secretLiveKey'    => $wc_stripe_live_secret_key,
+                    'stripeInTestMode' => $wc_stripe_test_mode,
                 );
             }
             
@@ -449,7 +449,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         }
         
         /**
-         * Transfer to connected account         
+         * Transfer to connected account
          */
         private function transfer_to_account( $request_body )
         {
@@ -462,8 +462,8 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             if ( $event_data ) {
                 try {
                     $stripe_test_mode = ( $data_keys['stripeInTestMode'] == 'yes' ? true : false );
-                    $exclude_shipping = ( $data_keys['excludeShipping'] == 'yes' ? true : false );
-                    $exclude_tax = ( $data_keys['excludeTax'] == 'yes' ? true : false );
+                    $exclude_shipping = ( $data_keys['excludeShipping'] == '1' ? true : false );
+                    $exclude_tax = ( $data_keys['excludeTax'] == '1' ? true : false );
                     $percentage = $data_keys['percentage'] / 100;
                     // Order details
                     $order_id = $event_data['wc_order_id'];

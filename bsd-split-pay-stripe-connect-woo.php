@@ -3,7 +3,7 @@
 /*
  * Plugin Name:       BSD Split Pay for Stripe Connect on Woo
  * Description:       Split payments made in WooCommerce stores between a Stripe Connected Account and a Stripe Platform Account
- * Version:           3.0.1
+ * Version:           3.1.0
  * Author:            Battlestar Digital
  * Author URI:        https://battlestardigital.com
  * License:           GPL-3.0+
@@ -12,7 +12,7 @@
  * Domain Path:       /languages
  *
  * WC requires at least: 3.7.1
- * WC tested up to: 5.2.1
+ * WC tested up to: 5.2.2
  */
 namespace BSD_Split_Pay_Stripe_Connect_Woo;
 

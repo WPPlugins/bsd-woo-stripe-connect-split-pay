@@ -4,7 +4,7 @@ Donate link: https://battlestardigital.com
 Tags: credit card, transfers, woocommerce, stripe, stripe connect
 Requires at least: 5.2.3
 Tested up to: 5.7.1
-Stable tag: 3.0.1
+Stable tag: 3.1.0
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -15,7 +15,7 @@ Split payments made in WooCommerce stores between a Stripe Connected Account and
 
 This plugin is used by platform accounts to transfer a percentage of WooCommerce sales to Stripe Connected Accounts. This is often referred to as "split-pay". Store owners have the ability to set the percentage of each sale to be transferred to a Stripe Connected Account.
 
-**What You Need** 
+**What You Need**
 
 * WooCommerce
 * WooCommerce Stripe Payment Gateway
@@ -44,9 +44,14 @@ This plugin is used by platform accounts to transfer a percentage of WooCommerce
 
 == Changelog ==
 
+= 3.1.0 =
+* Fixed a bug with the Exclude Shipping and Exclude Tax settings
+* Tested with WooCommerce 5.2.2
+* Tested with WordPress 5.7.1
+
 = 3.0.1 =
 * Tested with WooCommerce 5.2.1
-* Minor tweaks to installation instructions and screenshot.
+* Minor tweaks to installation instructions and screenshot
 
 = 3.0.0 =
 * Complete code refactor to streamline plugin
