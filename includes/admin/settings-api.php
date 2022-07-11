@@ -33,6 +33,10 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_set
     }
     // END Replace legacy options
 
+    // BEGIN Delete legacy Exclude Shipping and Exclude Tax settings - Added in 3.2
+    delete_option( 'bsd_split_pay_stripe_connect_woo_exclude_shipping' );
+    delete_option( 'bsd_split_pay_stripe_connect_woo_exclude_tax' );
+
     register_setting(
       'bsd_scsp_options_main',
       'bsd_split_pay_stripe_connect_woo_stripe_connected_account',
@@ -53,7 +57,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_set
       )
     );
 
-    register_setting(
+/*    register_setting(
       'bsd_scsp_options_main',
       'bsd_split_pay_stripe_connect_woo_exclude_shipping',
       array(
@@ -69,7 +73,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_set
         'type'          => 'boolean',
         'show_in_rest'  => true
       )
-    );
+    );*/
 
     add_settings_section(
       'bsd_scsp_options_main',
@@ -88,13 +92,13 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_set
 
     add_settings_field(
       'bsd_split_pay_stripe_connect_woo_transfer_percentage ',
-      'Transfer Percentage',
+      'Default Transfer Percentage',
       __NAMESPACE__ . '\\bsd_split_pay_stripe_connect_woo_transfer_percentage_input_cb',
       'bsd-split-pay-stripe-connect-woo',
       'bsd_scsp_options_main'
     );
 
-    add_settings_field(
+/*    add_settings_field(
       'bsd_split_pay_stripe_connect_woo_exclude_shipping ',
       'Exclude Shipping?',
       __NAMESPACE__ . '\\bsd_split_pay_stripe_connect_woo_exclude_shipping_input_cb',
@@ -108,7 +112,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_set
       __NAMESPACE__ . '\\bsd_split_pay_stripe_connect_woo_exclude_tax_input_cb',
       'bsd-split-pay-stripe-connect-woo',
       'bsd_scsp_options_main'
-    );
+    );*/
   }
 }
 
@@ -156,7 +160,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_split_pa
   }
 }
 
-if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_split_pay_stripe_connect_woo_exclude_shipping_input_cb' ) ) {
+/*if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_split_pay_stripe_connect_woo_exclude_shipping_input_cb' ) ) {
   function bsd_split_pay_stripe_connect_woo_exclude_shipping_input_cb() {
     $bsd_split_pay_stripe_connect_woo_exclude_shipping = get_option( 'bsd_split_pay_stripe_connect_woo_exclude_shipping' );
 
@@ -174,4 +178,4 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_split_pa
 
     echo $html;
   }
-}
+}*/

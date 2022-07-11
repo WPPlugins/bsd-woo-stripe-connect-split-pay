@@ -61,10 +61,11 @@
   cursor: default;
 }
 
-.bsd-scsp-helper-text p {
+p.bsd-scsp-helper-text {
   font-size: 85%;
   line-height: 1;
   margin-top: .5em;
+  padding-left: 0;
 }
 
 #bsd-split-pay-stripe-connect-woo-stripe-mode {
@@ -91,8 +92,7 @@ p#bsd-split-pay-stripe-connect-woo-stripe-mode {
   border: 1px solid #7e8993;
 }
 
-
-/* Transfers */
+/* Settings: Transfers */
 table.wp-list-table.widefat.fixed.striped.transfers {
   margin-left: 12px;
 }
@@ -147,4 +147,17 @@ td.bsd-scsp.column-transfer_destination input {
 td.bsd-scsp.column-transfer_destination input,
 td.bsd-scsp.column-transfer_destination input:focus {
 	box-shadow: none;
+}
+
+/* Product-Level Settings */
+#_stripe_connect_split_pay_transfer_percentage {
+  width: 7em;
+}
+
+.bsd-scsp-product-data-upgrade {
+  padding: 1em 1.5em;
+}
+
+.bsd-scsp-product-data-upgrade-image {
+  margin: 1em 0;
 }
