@@ -153,11 +153,3 @@ td.bsd-scsp.column-transfer_destination input:focus {
 #_stripe_connect_split_pay_transfer_percentage {
   width: 7em;
 }
-
-.bsd-scsp-product-data-upgrade {
-  padding: 1em 1.5em;
-}
-
-.bsd-scsp-product-data-upgrade-image {
-  margin: 1em 0;
-}

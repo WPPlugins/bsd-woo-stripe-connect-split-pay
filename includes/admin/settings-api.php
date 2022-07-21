@@ -77,7 +77,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_set
 
     add_settings_section(
       'bsd_scsp_options_main',
-      'BSD Stripe Connect Split Pay Settings',
+      'Split Pay Plugin Settings',
       __NAMESPACE__ . '\\bsd_scsp_settings_section',
       'bsd-split-pay-stripe-connect-woo' 
     );
@@ -118,13 +118,37 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_set
 
 if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_settings_section' ) ) {
   function bsd_scsp_settings_section() {
-    echo '<p>You can change settings here.</p>';
+    $upgrade_url = '?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing';
+
+    if ( function_exists( 'bsdwcscsp_fs' ) ) {
+      $upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
+    }
+
+    $text = 'The Connected Stripe Account ID should be the Account ID for one of your connected accounts. You can easily onboard connected accounts in the Stripe Dashboard.';
+    $text .= ' In the future, we plan to have a simple mechanism for onboarding vendors through the WordPress Dashboard.';
+    $text .= ' For questions about how to configure the settings below, please refer to our';
+    $text .= ' <a href="https://docs.splitpayplugin.com/" target="_blank">Documentation</a>.';
+    $text .= ' <a href="' . esc_url( $upgrade_url ) . '" target="_blank">' . esc_html( __('Upgrade Now!', 'bsd-split-pay-stripe-connect-woo') ) . '</a>';
+
+    echo '<p>' . $text . ' </p>';
+
   }
 }
 
 if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_settings_int_sanitize' ) ) {
   function bsd_scsp_settings_int_sanitize( $input ) {
-    $input['quantity'] = absint( $input['quantity'] );
+    if( is_array( $input ) ) {
+      $input['quantity'] = absint( $input['quantity'] );
+
+      if( $input['quantity'] > 100 )
+        $input['quantity'] = 100;
+    } else {
+      $input = absint( $input );
+
+      if( $input > 100 )
+        $input = 100;
+    }
+
     return $input;
   }
 }
@@ -134,11 +158,11 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_split_pa
     $bsd_split_pay_stripe_connect_woo_stripe_connected_account = get_option( 'bsd_split_pay_stripe_connect_woo_stripe_connected_account' );
     ?>
     <input 
-      type='password' 
+      type='text'
       size='40'
       id='bsd_split_pay_stripe_connect_woo_stripe_connected_account' 
       name='bsd_split_pay_stripe_connect_woo_stripe_connected_account' 
-      value="<?php echo (isset($bsd_split_pay_stripe_connect_woo_stripe_connected_account)) ? $bsd_split_pay_stripe_connect_woo_stripe_connected_account : ""; ?>"
+      value="<?php echo esc_attr( $bsd_split_pay_stripe_connect_woo_stripe_connected_account ?? "" ); ?>"
     />
     <?php
   }
@@ -154,28 +178,9 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_split_pa
       step='1'
       id='bsd_split_pay_stripe_connect_woo_transfer_percentage' 
       name='bsd_split_pay_stripe_connect_woo_transfer_percentage' 
-      value="<?php echo (isset($bsd_split_pay_stripe_connect_woo_transfer_percentage)) ? $bsd_split_pay_stripe_connect_woo_transfer_percentage : ""; ?>"   
+      value="<?php echo esc_attr( $bsd_split_pay_stripe_connect_woo_transfer_percentage ?? "" ); ?>"
     />
+    <p class="bsd-scsp-helper-text"><?php echo __( "Used if a product-level transfer percentage is not set." ) ?></p>
     <?php
   }
 }
-
-/*if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_split_pay_stripe_connect_woo_exclude_shipping_input_cb' ) ) {
-  function bsd_split_pay_stripe_connect_woo_exclude_shipping_input_cb() {
-    $bsd_split_pay_stripe_connect_woo_exclude_shipping = get_option( 'bsd_split_pay_stripe_connect_woo_exclude_shipping' );
-
-    $html = '<input type="checkbox" id="bsd_split_pay_stripe_connect_woo_exclude_shipping" name="bsd_split_pay_stripe_connect_woo_exclude_shipping" value="1"' . checked( 1, $bsd_split_pay_stripe_connect_woo_exclude_shipping, false ) . '/>';
-
-    echo $html;
-  }
-}
-
-if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_split_pay_stripe_connect_woo_exclude_tax_input_cb' ) ) {
-  function bsd_split_pay_stripe_connect_woo_exclude_tax_input_cb() {
-    $bsd_split_pay_stripe_connect_woo_exclude_tax = get_option( 'bsd_split_pay_stripe_connect_woo_exclude_tax' );
-
-    $html = '<input type="checkbox" id="bsd_split_pay_stripe_connect_woo_exclude_tax" name="bsd_split_pay_stripe_connect_woo_exclude_tax" value="1"' . checked( 1, $bsd_split_pay_stripe_connect_woo_exclude_tax, false ) . '/>';
-
-    echo $html;
-  }
-}*/

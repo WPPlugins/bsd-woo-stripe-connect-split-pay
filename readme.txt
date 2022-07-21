@@ -3,8 +3,8 @@ Contributors: brandonfire, gauchoplugins, freemius
 Donate link: https://gauchoplugins.com
 Tags: split, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
-Tested up to: 6.0
-Stable tag: 3.2
+Tested up to: 6.0.1
+Stable tag: 3.2.1
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -37,7 +37,7 @@ This plugin is used by platform accounts to transfer a percentage of WooCommerce
 1. Upload "bsd-split-pay-stripe-connect-woo.zip" through the WordPress plugins menu.
 2. Click **Activate**.
 3. Navigate to **WooCommerce** > **Stripe Connect Split Pay** to configure options.
-4. Check out our [documentation](https://www.battlestardigital.com/docs/bsd-split-pay-stripe-connect-woo/) for additional information.
+4. Check out our [documentation](https://docs.splitpayplugin.com) for additional information.
 
 == Screenshots ==
 
@@ -46,6 +46,10 @@ This plugin is used by platform accounts to transfer a percentage of WooCommerce
 * Amount transferred in Stripe
 
 == Changelog ==
+
+= 3.2.1 = 
+* Updated Freemius SDK to v2.4.4.
+* General bug fix and security improvements. 
 
 = 3.2.0 =
 * Added a premium feature allowing administrators to configure different split percentages at the product level.
@@ -66,4 +70,69 @@ This plugin is used by platform accounts to transfer a percentage of WooCommerce
 * Moved plugin settings menu.
 * Added plugin link to documentation.
 * Updated to use WooCommerce currency setting.
+
+= 2.5.4 =
+* Tested with WordPress 5.7
+* Tested with WooCommerce 5.1
+
+= 2.5.3 = 
+* Tested with WordPress 5.5
+* Tested with WooCommerce 4.3.2
+
+= 2.5.2 =
+* Updating licensing platform to Freemius
+
+= 2.5.1 =
+* Fix for plugin update banner
+
+= 2.5.0 =
+* Rewrote Stripe routine to handle multiple sites
+* Some code refactoring for efficiency
+
+= 2.4.3 =
+* Added check to verify Stripe source ID matches existing WC ID
+* Fixed update banner image
+
+= 2.4.2 =
+* Updated Transfer section total record count to include test/live mode filter
+
+= 2.4.1 =
+* Fixed WordPress support tag
+
+= 2.4.0 =
+* Implemented new Transfers section, including Stripe reference IDs
+* Filter the Transfers section based on Stripe test mode vs live mode
+* Removed old dashboard
+
+= 2.3.1 =
+* Pre-release for 2.4
+* Added plugin upgrade functionality to accommodate future database changes
+* Created new transfer log database table
+* Added instance of core WP table class
+* Updated uninstall logic
+
+= 2.3.0 =
+* Added exception handling for Stripe Connected Account not found ("No such destination")
+* Enhanced so we will only process a webhook if the statement descriptor configured in WooCommerce > Settings > Payments matches the statement descriptor returned in the webhook response
+
+= 2.2.1 =
+* Fixed bug in webhook check
+
+= 2.2 =
+* Added plugin update checks for licensed instances
+
+= 2.1 =
+* Added licensing
+
+= 2.0 =
+* Moved from a stand-alone WordPress dashboard item to a tab inside WooCommerce Settings
+* Merged features into standard WordPress plugin structure
+* Sets WooCommerce Stripe Gateway as a plugin dependency
+* Removed separate settings for Stripe keys and test/live mode; now gets those settings from the WooCommerce Stripe Gateway plugin
+* Eliminated custom styles
+* Added an option to exclude sales tax from transfer calculations
+
+= 1.0 =
+* Initial version of the plugin.
+
 

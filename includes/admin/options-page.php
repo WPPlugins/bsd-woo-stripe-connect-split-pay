@@ -6,7 +6,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_opt
   function bsd_scsp_options() {
     ?>
     <div class='wrap'>
-      <h1><?php _e( 'BSD Stripe Connect Split Pay', 'bsd-split-pay-stripe-connect-woo' ); ?></h1>
+      <h1><?php _e( 'Split Pay for Stripe Connect on WooCommerce', 'bsd-split-pay-stripe-connect-woo' ); ?></h1>
       <?php settings_errors(); ?>
       <div id='poststuff'>
         <div id='post-body' class='columns-2'>

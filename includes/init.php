@@ -2,12 +2,6 @@
 
 namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc;
 
-if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\plugin_init' ) ) {
-  function plugin_init() {
-    bsd_scsp_db_update();
-  }
-}
-
 if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_db_update' ) ) {
   function bsd_scsp_db_update() {    
     $bsd_split_pay_stripe_connect_woo_back_end = get_option( 'bsd_split_pay_stripe_connect_woo_back_end' );

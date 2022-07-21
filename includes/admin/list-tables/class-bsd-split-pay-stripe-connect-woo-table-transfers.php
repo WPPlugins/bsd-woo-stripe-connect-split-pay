@@ -20,7 +20,7 @@ class BSD_SCSP_List_Table_Transfers extends BSD_SCSP_WP_List_Table {
         'ajax'      => false
       ]);
 
-      add_action( 'admin_head', array( &$this, 'admin_header' ) );
+      add_action( 'admin_head', array( $this, 'admin_header' ) );
   }
 
     /**
@@ -161,9 +161,9 @@ class BSD_SCSP_List_Table_Transfers extends BSD_SCSP_WP_List_Table {
                   , transfer_destination
               FROM $table_name
               WHERE stripe_mode = %s
-              ORDER BY $orderby $order
+              ORDER BY " . sanitize_sql_orderby( $orderby . ' ' . $order ) . "
               LIMIT %d OFFSET %d";
-      
+
       // Query output_type will be an associative array with ARRAY_A.
       $query_results = $wpdb->get_results( $wpdb->prepare( $sql, $stripe_mode, $per_page, $paged ), ARRAY_A  );
 
@@ -214,63 +214,53 @@ class BSD_SCSP_List_Table_Transfers extends BSD_SCSP_WP_List_Table {
         case 'id':
           ?>
           <td class='bsd-scsp column-id'>
-            <?php echo $item['id']; ?>
+            <?php echo esc_html( $item['id'] ); ?>
           </td>
           <?php
           break;
         case 'wc_order_id':
           ?>
           <td class='bsd-scsp column-wc_order_id '>
-            <?php echo $item['wc_order_id']; ?>
+            <?php echo esc_html( $item['wc_order_id'] ) ?>
           </td>
           <?php
           break;
         case 'column-charge_date':
           ?>
           <td class='bsd-scsp column-charge_date'>
-            <?php echo $item['charge_date']; ?>
+            <?php echo esc_html( $item['charge_date'] ); ?>
           </td>
           <?php
           break;
         case 'charge_amount':
           ?>
           <td class='bsd-scsp column-charge_amount'>            
-            <?php 
-              $formatted_charge_amount = wc_price( $item['charge_amount'] );
-              echo $formatted_charge_amount; 
-            ?>
+            <?php echo wc_price( $item['charge_amount'] ); ?>
           </td>
           <?php
           break;
         case 'transfer_amount':
           ?>
           <td class='bsd-scsp column-transfer_amount'>
-            <?php 
-              $formatted_transfer_amount = wc_price( $item['transfer_amount'] );
-              echo $formatted_transfer_amount; 
-            ?>
+            <?php echo wc_price( $item['transfer_amount'] ); ?>
           </td>
           <?php
           break;
         case 'transfer_destination':
           ?>
           <td class='bsd-scsp column-transfer_destination'>
-            <input type='password' value='<?php echo $item['transfer_destination']; ?>' size='18' onclick='bsdWCSCSPshowProtectedField(this)' readonly />
+            <input type='text' value='<?php echo esc_attr( $item['transfer_destination'] ); ?>' size='18' readonly />
           </td>
           <?php
           break;
         case 'charge_id':
           ?>
-          <td class='bsd-scsp column-charge_id'>
-            <?php echo $item['charge_id']; ?>
-          </td>
+          <td class='bsd-scsp column-charge_id'><?php echo esc_html( $item['charge_id'] ); ?></td>
           <?php
           break;
         case 'transfer_id':
           ?>
-          <td class='bsd-scsp column-transfer_id'>
-            <?php echo $item['transfer_id']; ?>
-          </td>
+          <td class='bsd-scsp column-transfer_id'><?php echo esc_html( $item['transfer_id'] ); ?></td>
           <?php
           break;
         default:

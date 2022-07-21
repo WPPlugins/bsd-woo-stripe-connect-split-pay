@@ -24,15 +24,10 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 10,
                 2
             );
-            // Add custom tab to Product Data metabox
-            add_filter(
-                'woocommerce_product_data_tabs',
-                array( $this, 'bsd_product_data_tab' ),
-                10,
-                1
-            );
-            // Add fields to the custom data tab
-            add_action( 'woocommerce_product_data_panels', array( $this, 'bsd_product_data_fields' ) );
+            if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
+            }
+            if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
+            }
             if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
             }
         }
@@ -56,7 +51,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             
             if ( BSD_SCSP_PLUGIN_BASE_NAME === $plugin_file ) {
                 $row_meta = [
-                    'docs' => '<a href="https://www.battlestardigital.com/docs/bsd-split-pay-stripe-connect-woo/" aria-label="' . esc_attr( __( 'View Documentation', 'bsd-split-pay-stripe-connect-woo' ) ) . '" target="_blank">' . __( 'Documentation', 'bsd-split-pay-stripe-connect-woo' ) . '</a>',
+                    'docs' => '<a href="https://docs.splitpayplugin.com" aria-label="' . esc_attr( __( 'View Documentation', 'bsd-split-pay-stripe-connect-woo' ) ) . '" target="_blank">' . __( 'Documentation', 'bsd-split-pay-stripe-connect-woo' ) . '</a>',
                 ];
                 $plugin_meta = array_merge( $plugin_meta, $row_meta );
             }
@@ -88,37 +83,19 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
     
     <div id='stripe_connect_split_pay_product_data' class='panel woocommerce_options_panel'>
       <?php 
-            if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
-                if ( \BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->is_not_paying() ) {
-                    $this->render_data_fields_screenshot();
-                }
-            }
-            if ( !function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
-                $this->render_data_fields_screenshot();
-            }
+            woocommerce_wp_text_input( array(
+                'id'                => '_stripe_connect_split_pay_transfer_percentage',
+                'label'             => __( 'Transfer Percentage', 'bsd-split-pay-stripe-connect-woo' ),
+                'desc_tip'          => 'true',
+                'description'       => __( 'Enter the percentage of the product price to transfer to a Stripe connected account.', 'bsd-split-pay-stripe-connect-woo' ),
+                'type'              => 'number',
+                'custom_attributes' => array(
+                'min'  => '1',
+                'step' => '1',
+            ),
+            ) );
             ?>
     </div>
-    <?php 
-        }
-        
-        public function render_data_fields_screenshot()
-        {
-            $image_path = BSD_SCSP_PLUGIN_ASSETS . '/split-pay-data-field.png';
-            $upgrade_url = admin_url() . 'admin.php?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing';
-            if ( function_exists( 'bsdwcscsp_fs' ) ) {
-                $upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
-            }
-            echo  '<section class="bsd-scsp-product-data-upgrade"><h1>' . __( 'Premium Feature', 'bsd-split-pay-stripe-connect-woo' ) . '</h1>' ;
-            echo  '<a href="' . $upgrade_url . '">' . __( 'Upgrade Now!', 'bsd-split-pay-stripe-connect-woo' ) . '</a>' ;
-            ?>
-
-      <figure class='bsd-scsp-product-data-upgrade-image'>
-        <img src="<?php 
-            echo  $image_path ;
-            ?>" alt='Example of Split Pay setting'>
-      </figure>
-    </section>
-
     <?php 
         }
         
@@ -128,8 +105,14 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
          */
         public function bsd_product_data_fields_save( $post_id )
         {
-            $transfer_percentage = ( isset( $_POST['_stripe_connect_split_pay_transfer_percentage'] ) ? $_POST['_stripe_connect_split_pay_transfer_percentage'] : null );
-            update_post_meta( $post_id, '_stripe_connect_split_pay_transfer_percentage', $transfer_percentage );
+            $transfer_percentage = $_POST['_stripe_connect_split_pay_transfer_percentage'] ?? null;
+            
+            if ( $transfer_percentage === null ) {
+                delete_post_meta( $post_id, '_stripe_connect_split_pay_transfer_percentage' );
+            } else {
+                update_post_meta( $post_id, '_stripe_connect_split_pay_transfer_percentage', floatval( $transfer_percentage ) );
+            }
+        
         }
         
         /***************************************
@@ -236,7 +219,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 $product_id = $item->get_product_id();
                 $product_price = $product->get_price();
                 $product_transfer_amount = 0;
-                $product_transfer_percentage = get_post_meta( $product_id, '_stripe_connect_split_pay_transfer_percentage', true );
+                $product_transfer_percentage = floatval( get_post_meta( $product_id, '_stripe_connect_split_pay_transfer_percentage', true ) );
                 if ( !$product_price ) {
                     continue;
                 }
@@ -555,6 +538,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
          */
         private function transfer_controller( $request_body )
         {
+            require_once dirname( __FILE__ ) . '/vendor/autoload.php';
             $event_type = $this->get_event_type( $request_body );
             
             if ( $event_type == 'payment_intent.succeeded' ) {
@@ -590,7 +574,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             
             if ( $event_data ) {
                 try {
-                    $stripe_test_mode = ( $data_keys['stripeInTestMode'] == 'yes' ? true : false );
+                    $stripe_test_mode = $data_keys['stripeInTestMode'] == 'yes';
                     //$exclude_shipping = $data_keys['excludeShipping'] == '1' ? true : false;
                     //$exclude_tax = $data_keys['excludeTax'] == '1' ? true : false;
                     $default_percentage = $data_keys['percentage'] / 100;
