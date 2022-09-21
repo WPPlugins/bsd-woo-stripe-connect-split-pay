@@ -333,7 +333,7 @@
 				<form method="post" action="<?php echo WP_FS__ADDRESS ?>/action/service/user/install/">
 					<?php unset( $optin_params['sites']); ?>
 					<?php foreach ( $optin_params as $name => $value ) : ?>
-						<input type="hidden" name="<?php echo $name ?>" value="<?php echo esc_attr( $value ) ?>">
+						<input type="hidden" name="<?php echo esc_attr($name) ?>" value="<?php echo esc_attr( $value ) ?>">
 					<?php endforeach ?>
 					<input type="hidden" name="is_extensions_tracking_allowed" value="1">
 					<button class="button button-primary" tabindex="1"
@@ -441,7 +441,7 @@
 									<?php endif ?>
 
 									<div class="fs-permission-description">
-										<span<?php if ( ! empty($permission['tooltip']) ) : ?> class="fs-tooltip-trigger"<?php endif ?>><?php echo esc_html( $permission['label'] ); ?><?php if ( ! empty($permission['tooltip']) ) : ?><i class="dashicons dashicons-editor-help"><span class="fs-tooltip" style="width: 200px"><?php echo $permission['tooltip'] ?></span></i><?php endif ?></span>
+										<span<?php if ( ! empty($permission['tooltip']) ) : ?> class="fs-tooltip-trigger"<?php endif ?>><?php echo esc_html( $permission['label'] ); ?><?php if ( ! empty($permission['tooltip']) ) : ?><i class="dashicons dashicons-editor-help"><span class="fs-tooltip" style="width: 200px"><?php echo wp_kses_post($permission['tooltip']) ?></span></i><?php endif ?></span>
 
 										<p><?php echo esc_html( $permission['desc'] ); ?></p>
 									</div>
@@ -467,7 +467,7 @@
 			<a href="https://freemius.com/privacy/" target="_blank" rel="noopener"
 			   tabindex="1"><?php fs_esc_html_echo_inline( 'Privacy Policy', 'privacy-policy', $slug ) ?></a>
 			&nbsp;&nbsp;-&nbsp;&nbsp;
-			<a href="<?php echo $require_license_key ? $freemius_plugin_terms_url : $freemius_usage_tracking_url ?>" target="_blank" rel="noopener" tabindex="1"><?php $require_license_key ? fs_echo_inline( 'License Agreement', 'license-agreement', $slug ) : fs_echo_inline( 'Terms of Service', 'tos', $slug ) ?></a>
+			<a href="<?php echo $require_license_key ? esc_url($freemius_plugin_terms_url) : esc_url($freemius_usage_tracking_url) ?>" target="_blank" rel="noopener" tabindex="1"><?php $require_license_key ? fs_echo_inline( 'License Agreement', 'license-agreement', $slug ) : fs_echo_inline( 'Terms of Service', 'tos', $slug ) ?></a>
 		</div>
 	</div>
 	<?php

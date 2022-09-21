@@ -36,7 +36,7 @@
 		}
 	}
 ?>
-<div<?php if ( ! empty( $VARS['id'] ) ) : ?> data-id="<?php echo $VARS['id'] ?>"<?php endif ?><?php if ( ! empty( $VARS['manager_id'] ) ) : ?> data-manager-id="<?php echo $VARS['manager_id'] ?>"<?php endif ?><?php if ( ! empty( $slug ) ) : ?> data-slug="<?php echo $slug ?>"<?php endif ?><?php if ( ! empty( $type ) ) : ?> data-type="<?php echo $type ?>"<?php endif ?>
+<div<?php if ( ! empty( $VARS['id'] ) ) : ?> data-id="<?php echo esc_attr($VARS['id']) ?>"<?php endif ?><?php if ( ! empty( $VARS['manager_id'] ) ) : ?> data-manager-id="<?php echo esc_attr($VARS['manager_id']); ?>"<?php endif ?><?php if ( ! empty( $slug ) ) : ?> data-slug="<?php echo esc_attr($slug) ?>"<?php endif ?><?php if ( ! empty( $type ) ) : ?> data-type="<?php echo $type ?>"<?php endif ?>
 	class="<?php
 		switch ( $VARS['type'] ) {
 			case 'error':
@@ -71,6 +71,6 @@
 	<?php endif ?>
 	<div class="fs-notice-body">
 		<?php if ( ! empty( $VARS['title'] ) ) : ?><b><?php echo $VARS['title'] ?></b> <?php endif ?>
-		<?php echo $VARS['message'] ?>
+		<?php echo wp_kses_post($VARS['message']) ?>
 	</div>
 </div>

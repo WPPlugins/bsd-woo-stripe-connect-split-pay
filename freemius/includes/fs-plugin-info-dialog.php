@@ -472,12 +472,12 @@
                 <div class="button-group">
                     <?php
                         // This should NOT be sanitized as the $actions are HTML buttons already.
-                        echo $actions[0] ?>
+                        echo wp_kses_post($actions[0]); ?>
                     <div class="button button-primary fs-dropdown-arrow-button">
                         <span class="fs-dropdown-arrow"></span>
                         <ul class="fs-dropdown-list" style="display: none">
                             <?php for ( $i = 1; $i < $total_actions; $i ++ ) : ?>
-                                <li><?php echo str_replace( 'button button-primary', '', $actions[ $i ] ) ?></li>
+                                <li><?php echo wp_kses_post(str_replace( 'button button-primary', '', $actions[ $i ] )) ?></li>
                             <?php endfor ?>
                         </ul>
                     </div>
@@ -933,7 +933,7 @@
             }
 
             $args = array(
-                'slug'   => wp_unslash( $_REQUEST['plugin'] ),
+                'slug'   => wp_unslash( sanitize_text_field($_REQUEST['plugin']) ),
                 'is_ssl' => is_ssl(),
                 'fields' => array(
                     'banners'         => true,
@@ -1024,7 +1024,7 @@
 
             $_tab = esc_attr( $tab );
 
-            $section = isset( $_REQUEST['section'] ) ? wp_unslash( $_REQUEST['section'] ) : 'description'; // Default to the Description tab, Do not translate, API returns English.
+            $section = isset( $_REQUEST['section'] ) ? wp_unslash( sanitize_text_field($_REQUEST['section']) ) : 'description'; // Default to the Description tab, Do not translate, API returns English.
             if ( empty( $section ) || ! isset( $api->sections[ $section ] ) ) {
                 $section_titles = array_keys( (array) $api->sections );
                 $section        = array_shift( $section_titles );
@@ -1082,7 +1082,7 @@
             echo "</div>\n";
 
             ?>
-        <div id="<?php echo $_tab; ?>-content" class='<?php echo $_with_banner; ?>'>
+        <div id="<?php echo $_tab; ?>-content" class='<?php echo esc_attr($_with_banner); ?>'>
             <div class="fyi">
                 <?php if ( $api->is_paid ) : ?>
                     <?php if ( isset( $api->plans ) ) : ?>
@@ -1124,7 +1124,7 @@
                                                     }
                                                 }
                                                 ?>
-                                                <a class="nav-tab" data-billing-cycle="<?php echo $cycle ?>"
+                                                <a class="nav-tab" data-billing-cycle="<?php echo esc_attr($cycle) ?>"
                                                    data-pricing="<?php echo esc_attr( json_encode( $prices ) ) ?>">
                                                     <?php if ( $is_featured ) : ?>
                                                         <label>
@@ -1438,14 +1438,14 @@
                             ?>
                             <div class="counter-container">
                               <span class="counter-label"><a
-                                href="https://wordpress.org/support/view/plugin-reviews/<?php echo $api->slug; ?>?filter=<?php echo $key; ?>"
+                                href="https://wordpress.org/support/view/plugin-reviews/<?php echo esc_attr($api->slug); ?>?filter=<?php echo esc_attr($key); ?>"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 title="<?php echo esc_attr( sprintf(
                                   /* translators: %s: # of stars (e.g. 5 stars) */
                                   fs_text_inline( 'Click to see reviews that provided a rating of %s', 'click-to-reviews', $api->slug ),
                                   $stars_label
-                                ) ) ?>"><?php echo $stars_label ?></a></span>
+                                ) ) ?>"><?php echo esc_attr($stars_label) ?></a></span>
                                 <span class="counter-back">
                                 <span class="counter-bar" style="width: <?php echo absint(92 * $_rating); ?>px;"></span>
                               </span>

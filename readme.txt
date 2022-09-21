@@ -1,10 +1,10 @@
 === Split Pay for Stripe Connect on Woocommerce ===
 Contributors: brandonfire, gauchoplugins, freemius
-Donate link: https://gauchoplugins.com
+Donate link: https://splitpayplugin.com
 Tags: split, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
-Tested up to: 6.0.1
-Stable tag: 3.2.1
+Tested up to: 6.1
+Stable tag: 3.2.2
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -13,9 +13,9 @@ Split payments made in WooCommerce stores between a Stripe Connected Account and
 
 == Description ==
 
-This plugin is used by platform accounts to transfer a percentage of WooCommerce sales to Stripe Connected Accounts. This is often referred to as "split-pay". Store owners have the ability to set the percentage of each sale to be transferred to a Stripe Connected Account.
+This plugin is used by Stripe Connect Platform accounts to transfer a percentage of WooCommerce sales to Stripe Connected Accounts. This is often referred to as "split-pay". Store owners have the ability to set the percentage of each sale to be transferred to a Stripe Connected Account.
 
-**What You Need**
+**Required Plugins**
 
 * WooCommerce
 * WooCommerce Stripe Payment Gateway
@@ -27,10 +27,14 @@ This plugin is used by platform accounts to transfer a percentage of WooCommerce
 * Optionally exclude taxes before calculating the transfer amount.
 * Support for WooCommerce Subscriptions.
 
-**Pro Features**
+**PRO Features**
 
-* WordPress dashboard showing a summary of all transactions.
 * Set custom transfer percentages at the product level.
+* Transfer tab available in WordPress dashboard displaying a summary of all transactions.
+
+🌱 [WEBSITE & PRICING](https://splitpayplugin.com/)
+
+📕 [DOCUMENTATION](https://docs.splitpayplugin.com/)
 
 == Installation ==
 
@@ -47,9 +51,13 @@ This plugin is used by platform accounts to transfer a percentage of WooCommerce
 
 == Changelog ==
 
+= 3.2.2 = 
+* Sanizations and escapes for WordPress.org compliance. 
+* Fixed bug preventing the saving of WooCommerce products. 
+
 = 3.2.1 = 
-* Updated Freemius SDK to v2.4.4.
-* General bug fix and security improvements. 
+* Updated Freemius SDK to v2.4.5.
+* General bug fixes and security improvements. 
 
 = 3.2.0 =
 * Added a premium feature allowing administrators to configure different split percentages at the product level.

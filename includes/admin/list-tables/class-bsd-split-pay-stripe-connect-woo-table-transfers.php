@@ -147,8 +147,8 @@ class BSD_SCSP_List_Table_Transfers extends BSD_SCSP_WP_List_Table {
 
       $table_name  = $wpdb->prefix . 'bsd_scsp_transfer_log';
 
-      $orderby = ( isset( $_REQUEST['orderby'] ) && in_array( $_REQUEST['orderby'], array_keys( $this->get_sortable_columns() ) ) ) ? $_REQUEST['orderby'] : 'wc_order_id';
-      $order = ( isset($_REQUEST['order'] ) && in_array( $_REQUEST['order'], array( 'asc', 'desc') ) ) ? $_REQUEST['order'] : 'desc';
+      $orderby = ( isset( $_REQUEST['orderby'] ) && in_array( $_REQUEST['orderby'], array_keys( $this->get_sortable_columns() ) ) ) ? sanitize_text_field($_REQUEST['orderby']) : 'wc_order_id';
+      $order = ( isset($_REQUEST['order'] ) && in_array( $_REQUEST['order'], array( 'asc', 'desc') ) ) ? sanitize_text_field($_REQUEST['order']) : 'desc';
         
       $sql = "SELECT
                   id

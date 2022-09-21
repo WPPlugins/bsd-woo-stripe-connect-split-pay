@@ -118,7 +118,7 @@
                 .appendTo($tabsWrapper)
                 // Remove any custom click events.
                 .off('click', '**')
-                .addClass('<?php echo $tab['slug'] ?>')
+                .addClass('<?php echo esc_attr($tab['slug']) ?>')
                 // Avoid tab click triggering parent events.
                 .click(function (e) {
                     e.stopPropagation();

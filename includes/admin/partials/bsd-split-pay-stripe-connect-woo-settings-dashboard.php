@@ -30,14 +30,14 @@ $GLOBALS['hide_save_button'] = true;
                           $metaData = json_decode($value->meta_value, true); ?>
                           <tr>
                               <td> 
-                                  <p><b>order Id: </b> <?php echo $metaData['order_id']; ?> </p>
-                                  <p><b>Customer Name: </b> <?php echo $metaData['custName']; ?> </p>
-                                  <p><b>Customer Email: </b><?php echo $metaData['custEmail']; ?> </p>
-                                  <p><b>Total Amunt Paid: </b>US$ <?php echo number_format($metaData['totalPaid']/100, 2); ?> </p>
+                                  <p><b>order Id: </b> <?php echo esc_attr($metaData['order_id']); ?> </p>
+                                  <p><b>Customer Name: </b> <?php echo esc_attr($metaData['custName']); ?> </p>
+                                  <p><b>Customer Email: </b><?php echo esc_attr($metaData['custEmail']); ?> </p>
+                                  <p><b>Total Amunt Paid: </b>US$ <?php echo number_format(esc_attr($metaData['totalPaid'])/100, 2); ?> </p>
                           </td>
                               <td>
-                                  <p><b>Connected Account Id: </b><?php echo $metaData['destinationAcc']; ?> </p>
-                                  <p><b>Amount Transfered to connected Account (<?php echo get_option("transfer_percentage"); ?>% of Total Amt.): </b>US$ <?php echo number_format($metaData['tranferAmt']/100, 2); ?> </p>
+                                  <p><b>Connected Account Id: </b><?php echo esc_attr($metaData['destinationAcc']); ?> </p>
+                                  <p><b>Amount Transfered to connected Account (<?php echo get_option("transfer_percentage"); ?>% of Total Amt.): </b>US$ <?php echo number_format(esc_attr($metaData['tranferAmt'])/100, 2); ?> </p>
                                   <p> </p>
                                   <p></p>
                               </td>

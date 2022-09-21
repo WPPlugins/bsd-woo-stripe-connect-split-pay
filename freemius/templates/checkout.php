@@ -236,7 +236,7 @@
 					var
 						// Keep track of the i-frame height.
 						frame_height = 800,
-						base_url     = '<?php echo FS_CHECKOUT__ADDRESS ?>',
+						base_url     = '<?php echo esc_url(FS_CHECKOUT__ADDRESS) ?>',
 						// Pass the parent page URL into the i-frame in a meaningful way (this URL could be
 						// passed via query string or hard coded into the child page, it depends on your needs).
 						src          = base_url + '/?<?php echo http_build_query( $query_params ) ?>#' + encodeURIComponent(document.location.href),

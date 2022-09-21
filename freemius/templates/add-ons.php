@@ -178,7 +178,7 @@
                             }
 						}
 						?>
-						<li class="fs-card fs-addon" data-slug="<?php echo $addon->slug ?>">
+						<li class="fs-card fs-addon" data-slug="<?php echo esc_attr($addon->slug) ?>">
 							<?php
 								$view_details_link = sprintf( '<a href="%s" aria-label="%s" data-title="%s"',
 									esc_url( network_admin_url( 'plugin-install.php?fs_allow_updater_and_dialog=true' . ( ! empty( $fs_blog_id ) ? '&fs_blog_id=' . $fs_blog_id : '' ) . '&tab=plugin-information&parent_plugin_id=' . $fs->get_id() . '&plugin=' . $addon->slug .
@@ -221,7 +221,7 @@
 							<div class="fs-inner">
 								<ul>
 									<li class="fs-card-banner"
-                                        style="background-image: url('<?php echo $addon->info->card_banner_url ?>');"><?php
+                                        style="background-image: url('<?php echo esc_url($addon->info->card_banner_url) ?>');"><?php
                                         if ( $is_plugin_active || $is_addon_installed ) {
                                             echo sprintf(
                                                 '<span class="fs-badge fs-installed-addon-badge">%s</span>',
@@ -233,7 +233,7 @@
                                         }
                                         ?></li>
 									<!-- <li class="fs-tag"></li> -->
-									<li class="fs-title"><?php echo $addon->title ?></li>
+									<li class="fs-title"><?php echo esc_attr($addon->title) ?></li>
 									<li class="fs-offer">
 									<span
 										class="fs-price"><?php
@@ -253,7 +253,7 @@
 
                                         } ?></span>
 									</li>
-									<li class="fs-description"><?php echo ! empty( $addon->info->short_description ) ? $addon->info->short_description : 'SHORT DESCRIPTION' ?></li>
+									<li class="fs-description"><?php echo ! empty( $addon->info->short_description ) ? wp_kses_post($addon->info->short_description) : 'SHORT DESCRIPTION' ?></li>
                                     <?php
                                         $is_free_only_wp_org_compliant = ( ! $has_paid_plan && $addon->is_wp_org_compliant );
 
@@ -332,11 +332,11 @@
                                                 }
                                             ?>
                                             <?php else : ?>
-                                            <a target="_blank" rel="noopener" class="button button-primary" href="<?php echo $latest_download_local_url ?>"><?php echo esc_html( $download_latest_text ) ?></a>
+                                            <a target="_blank" rel="noopener" class="button button-primary" href="<?php echo esc_url($latest_download_local_url) ?>"><?php echo esc_html( $download_latest_text ) ?></a>
                                             <?php endif ?>
                                             <div class="button button-primary fs-dropdown-arrow-button"><span class="fs-dropdown-arrow"></span><ul class="fs-dropdown-list" style="display: none">
 		                                            <?php if ( $is_allowed_to_install && ! empty( $latest_download_local_url ) ) : ?>
-			                                            <li><a target="_blank" rel="noopener" href="<?php echo $latest_download_local_url ?>"><?php echo esc_html( $download_latest_text ) ?></a></li>
+			                                            <li><a target="_blank" rel="noopener" href="<?php echo esc_url($latest_download_local_url) ?>"><?php echo esc_html( $download_latest_text ) ?></a></li>
 		                                            <?php endif ?>
 		                                            <li><?php
 				                                            echo sprintf(
@@ -389,7 +389,7 @@
 				 *     the plugin's add-ons slugs.
 				 */
 				?>
-				$('.fs-card[data-slug=<?php echo $open_addon_slug ?>] a').click();
+				$('.fs-card[data-slug=<?php echo esc_attr($open_addon_slug) ?>] a').click();
 				if ($('#TB_iframeContent').length > 0) {
 					clearInterval(interval);
 					interval = null;

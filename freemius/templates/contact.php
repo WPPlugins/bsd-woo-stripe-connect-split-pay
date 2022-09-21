@@ -94,7 +94,7 @@
 					var
 					// Keep track of the i-frame height.
 					frame_height = 800,
-					base_url = '<?php echo WP_FS__ADDRESS ?>',
+					base_url = '<?php echo esc_url(WP_FS__ADDRESS) ?>',
 					src = base_url + '/contact/?<?php echo http_build_query($query_params) ?>#' + encodeURIComponent(document.location.href),
 
 					// Append the i-frame into the DOM.

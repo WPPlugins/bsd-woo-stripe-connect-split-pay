@@ -371,7 +371,7 @@ class BSD_SCSP_WP_List_Table {
 		}
 		?>
 <p class="search-box">
-	<label class="screen-reader-text" for="<?php echo esc_attr( $input_id ); ?>"><?php echo $text; ?>:</label>
+	<label class="screen-reader-text" for="<?php echo esc_attr( $input_id ); ?>"><?php echo esc_attr($text); ?>:</label>
 	<input type="search" id="<?php echo esc_attr( $input_id ); ?>" name="s" value="<?php _admin_search_query(); ?>" />
 		<?php submit_button( $text, '', '', false, array( 'id' => 'search-submit' ) ); ?>
 </p>
@@ -417,8 +417,9 @@ class BSD_SCSP_WP_List_Table {
 
 		echo "<ul class='subsubsub'>\n";
 		foreach ( $views as $class => $view ) {
-			$views[ $class ] = '<li class="' . esc_attr( $class ) . '">' . esc_html( $view ) . '</li>';
+			$views[ $class ] = "\t<li class='$class'>$view";
 		}
+		echo implode( " |</li>\n", $views ) . "</li>\n";
 		echo '</ul>';
 	}
 
@@ -474,7 +475,7 @@ class BSD_SCSP_WP_List_Table {
 		foreach ( $this->_actions as $name => $title ) {
 			$class = 'edit' === $name ? 'hide-if-no-js' : '';
 
-			echo "\t" . '<option value="' . esc_attr( $name ) . '" class="' . esc_attr( $class ) . '">' . $title . "</option>\n";
+			echo "\t" . '<option value="' . esc_attr( $name ) . '" class="' . esc_attr( $class ) . '">' . esc_attr($title) . "</option>\n";
 		}
 
 		echo "</select>\n";
@@ -1171,10 +1172,10 @@ class BSD_SCSP_WP_List_Table {
 			$id    = $with_id ? "id='" . esc_attr( $column_key ) . "'" : '';
 
 			if ( ! empty( $class ) ) {
-				$class = "class='" . esc_attr( join( ' ', $class ) ) . "'";
+				$class = "class='" . join( ' ', $class ) . "'";
 			}
 
-			echo "<$tag $scope $id $class>" . esc_html( $column_display_name ) . "</$tag>";
+			echo wp_kses_post("<$tag $scope $id $class>$column_display_name</$tag>");
 		}
 	}
 
@@ -1200,7 +1201,7 @@ class BSD_SCSP_WP_List_Table {
 	<tbody id="the-list"
 		<?php
 		if ( $singular ) {
-			echo " data-wp-lists='list:$singular'";
+			echo " data-wp-lists='list:".esc_attr($singular)."'";
 		}
 		?>
 		>
@@ -1355,12 +1356,12 @@ class BSD_SCSP_WP_List_Table {
 					$primary
 				);
 			} elseif ( method_exists( $this, 'column_' . $column_name ) ) {
-				echo "<td $attributes>";
+				echo "<td ".esc_html($attributes).">";
 				echo call_user_func( array( $this, 'column_' . $column_name ), $item );
 				echo $this->handle_row_actions( $item, $column_name, $primary );
 				echo '</td>';
 			} else {
-				echo "<td $attributes>";
+				echo "<td ".esc_html($attributes).">";
 				echo $this->column_default( $item, $column_name );
 				echo $this->handle_row_actions( $item, $column_name, $primary );
 				echo '</td>';

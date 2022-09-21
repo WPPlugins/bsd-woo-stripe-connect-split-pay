@@ -1508,7 +1508,7 @@
                     $(document).ajaxSend(function (event, jqxhr, settings) {
                         if (settings.url &&
                             -1 < settings.url.indexOf('admin-ajax.php') &&
-                            ! ( settings.url.indexOf( '<?php echo $admin_param ?>' ) > 0 )
+                            ! ( settings.url.indexOf( '<?php echo esc_attr($admin_param) ?>' ) > 0 )
                         ) {
                             if (
                                 'string' === typeof settings.data &&
@@ -1523,7 +1523,7 @@
                                 settings.url += '?';
                             }
 
-                            settings.url += '<?php echo $admin_param ?>=true';
+                            settings.url += '<?php echo esc_attr($admin_param) ?>=true';
                         }
                     });
                 })(jQuery);
@@ -4475,7 +4475,7 @@
 
                 $this->store_connectivity_info( $pong, $is_connected );
 
-                echo $this->get_after_plugin_activation_redirect_url();
+                echo esc_url($this->get_after_plugin_activation_redirect_url());
                 exit;
             }
 
@@ -4555,7 +4555,7 @@
 
                 $this->store_connectivity_info( $pong, $is_connected );
 
-                echo $this->get_after_plugin_activation_redirect_url();
+                echo esc_url($this->get_after_plugin_activation_redirect_url());
             } else {
                 // Add connectivity issue message after 2nd failed attempt.
                 $this->_add_connectivity_issue_message( $pong, false );
@@ -15986,8 +15986,8 @@
             self::require_pluggable_essentials();
 
             return ( $add_action_nonce && is_string( $action ) ) ?
-                fs_nonce_url( $this->_get_admin_page_url( 'account', $params ), $action ) :
-                $this->_get_admin_page_url( 'account', $params );
+            esc_url(fs_nonce_url( $this->_get_admin_page_url( 'account', $params ), $action )) :
+            esc_url($this->_get_admin_page_url( 'account', $params ));
         }
 
         /**
@@ -24429,7 +24429,7 @@
             }
 
             // Cut closing </div> tag.
-            echo substr( trim( $this->get_tabs_html() ), 0, - 6 );
+            echo est_attr(substr( trim( $this->get_tabs_html() ), 0, - 6 ));
 
             return true;
         }

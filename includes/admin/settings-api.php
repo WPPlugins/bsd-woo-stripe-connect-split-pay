@@ -128,9 +128,9 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_set
     $text .= ' In the future, we plan to have a simple mechanism for onboarding vendors through the WordPress Dashboard.';
     $text .= ' For questions about how to configure the settings below, please refer to our';
     $text .= ' <a href="https://docs.splitpayplugin.com/" target="_blank">Documentation</a>.';
-    $text .= ' <a href="' . esc_url( $upgrade_url ) . '" target="_blank">' . esc_html( __('Upgrade Now!', 'bsd-split-pay-stripe-connect-woo') ) . '</a>';
+    $text .= ' <a href="' . esc_url( $upgrade_url ) . '" target="_blank">' . esc_html( __('Upgrade Now >', 'bsd-split-pay-stripe-connect-woo') ) . '</a>';
 
-    echo '<p>' . $text . ' </p>';
+    echo '<p>' . wp_kses_post($text) . ' </p>';
 
   }
 }

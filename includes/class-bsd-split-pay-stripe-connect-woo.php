@@ -2,11 +2,13 @@
 
 /**
  * Main plugin class
+ *
+ * @package     bspscw
  */
 namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc;
 
 if ( !defined( 'ABSPATH' ) ) {
-    exit;
+    exit( 'Sorry!' );
 }
 // Exit if accessed directly
 if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin' ) ) {
@@ -90,7 +92,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 'description'       => __( 'Enter the percentage of the product price to transfer to a Stripe connected account.', 'bsd-split-pay-stripe-connect-woo' ),
                 'type'              => 'number',
                 'custom_attributes' => array(
-                'min'  => '1',
+                'min'  => '0',
                 'step' => '1',
             ),
             ) );
@@ -105,7 +107,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
          */
         public function bsd_product_data_fields_save( $post_id )
         {
-            $transfer_percentage = $_POST['_stripe_connect_split_pay_transfer_percentage'] ?? null;
+            $transfer_percentage = esc_attr( $_POST['_stripe_connect_split_pay_transfer_percentage'] ) ?? null;
             
             if ( $transfer_percentage === null ) {
                 delete_post_meta( $post_id, '_stripe_connect_split_pay_transfer_percentage' );
