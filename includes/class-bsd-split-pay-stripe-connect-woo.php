@@ -7,6 +7,7 @@
  */
 namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc;
 
+use  Exception ;
 if ( !defined( 'ABSPATH' ) ) {
     exit( 'Sorry!' );
 }
@@ -14,6 +15,7 @@ if ( !defined( 'ABSPATH' ) ) {
 if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin' ) ) {
     class BSD_SCSP_Main_Plugin
     {
+        public  $log_prefix = '[BSD Split Pay for Stripe Connect on Woo] ' ;
         public function run()
         {
             add_action( 'woocommerce_api_wc_stripe', array( $this, 'check_for_webhook' ), 9 );
@@ -82,9 +84,9 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         {
             global  $woocommerce, $post ;
             ?>
-    
-    <div id='stripe_connect_split_pay_product_data' class='panel woocommerce_options_panel'>
-      <?php 
+
+            <div id='stripe_connect_split_pay_product_data' class='panel woocommerce_options_panel'>
+                <?php 
             woocommerce_wp_text_input( array(
                 'id'                => '_stripe_connect_split_pay_transfer_percentage',
                 'label'             => __( 'Transfer Percentage', 'bsd-split-pay-stripe-connect-woo' ),
@@ -97,8 +99,8 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             ),
             ) );
             ?>
-    </div>
-    <?php 
+            </div>
+<?php 
         }
         
         /*
@@ -212,7 +214,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
          ***************************************/
         private function calculate_transfer_amount( $order_id, $default_percentage )
         {
-            $total_transfer_amount = null;
+            $total_transfer_amount = 0;
             $order = wc_get_order( $order_id );
             $order_items = array();
             $ordered_items = $order->get_items();
@@ -230,12 +232,17 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     $product_transfer_percentage = $product_transfer_percentage / 100;
                     $product_transfer_amount = $product_price * $product_transfer_percentage;
                 } else {
+                    // $default_percentage = $default_percentage / 100;
                     $product_transfer_amount = $product_price * $default_percentage;
+                    \WC_Stripe_Logger::log( $this->log_prefix . ': product_transfer_amount ' . print_r( $product_transfer_amount, true ) );
                 }
                 
+                \WC_Stripe_Logger::log( $this->log_prefix . ': product_price ' . print_r( $product_price, true ) );
                 $total_transfer_amount = $total_transfer_amount + $product_transfer_amount;
             }
-            $total_transfer_amount = $total_transfer_amount * 100;
+            \WC_Stripe_Logger::log( $this->log_prefix . ': total_transfer_amount ' . print_r( $total_transfer_amount, true ) );
+            // $total_transfer_amount = $total_transfer_amount * 100;
+            $total_transfer_amount = bsd_wcsc_get_amount( $total_transfer_amount );
             return $total_transfer_amount;
         }
         
@@ -277,25 +284,106 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         {
             $data = NULL;
             $event = json_decode( $request_body );
+            $charge_description = "";
+            $total_amount = "";
+            $source_charge_id = "";
+            $source_transaction = "";
+            $wc_order_id = "";
             try {
+                if ( $event->object == "event" ) {
+                    if ( $event->data->object->id ) {
+                        $event = $this->get_payment_intent_object( $event->data->object->id );
+                    }
+                }
+                /* if ($event->object == "payment_intent") {
+                       if ($event->id) {
+                           $event = $this->get_payment_intent_object($event->id);
+                       }
+                   } */
+                \WC_Stripe_Logger::log( $this->log_prefix . ': event_data ' . print_r( $event, true ) );
+                \WC_Stripe_Logger::log( $this->log_prefix . ': event->charges->data[0]->created ' . print_r( $event->charges->data[0]->created, true ) );
+                \WC_Stripe_Logger::log( $this->log_prefix . ': event->data->object->charges->data[0]->created ' . print_r( $event->data->object->charges->data[0]->created, true ) );
                 
-                if ( $event->data->object->charges->data[0]->created ) {
-                    $charge_created = $event->data->object->charges->data[0]->created;
+                if ( $event->object == "payment_intent" ) {
+                    $charge_created = $event->created;
                     $charge_created = date( 'Y-m-d H:i:s', $charge_created );
+                    
+                    if ( $event->amount ) {
+                        $order_amount = $event->amount;
+                        $order_amount = $order_amount / 100;
+                    } else {
+                        \WC_Stripe_Logger::log( $this->log_prefix . ': get_event_meta amount not found ' );
+                        return NULL;
+                    }
+                    
+                    $charge_description = $event->description;
+                    $total_amount = $event->amount;
+                    $source_charge_id = $event->latest_charge;
+                    $source_transaction = $event->source;
+                    $wc_order_id = $event->metadata->order_id;
                 } else {
-                    error_log( "[BSD Split Pay for Stripe Connect on Woo]  get_event_meta created not found" );
-                    return NULL;
+                    
+                    if ( $event->charges->data[0]->created ) {
+                        $charge_created = $event->charges->data[0]->created;
+                        $charge_created = date( 'Y-m-d H:i:s', $charge_created );
+                        
+                        if ( $event->charges->data[0]->amount ) {
+                            $order_amount = $event->charges->data[0]->amount;
+                            $order_amount = $order_amount / 100;
+                        } else {
+                            \WC_Stripe_Logger::log( $this->log_prefix . ': get_event_meta amount not found ' );
+                            return NULL;
+                        }
+                        
+                        $charge_description = $event->charges->data[0]->description;
+                        $total_amount = $event->amount;
+                        $source_charge_id = $event->charges->data[0]->id;
+                        $source_transaction = $event->source;
+                        $wc_order_id = $event->charges->data[0]->metadata->order_id;
+                    } else {
+                        
+                        if ( $event->data->object->charges->data[0]->created ) {
+                            $charge_created = $event->data->object->charges->data[0]->created;
+                            $charge_created = date( 'Y-m-d H:i:s', $charge_created );
+                            
+                            if ( $event->data->object->charges->data[0]->amount ) {
+                                $order_amount = $event->data->object->charges->data[0]->amount;
+                                $order_amount = $order_amount / 100;
+                            } else {
+                                \WC_Stripe_Logger::log( $this->log_prefix . ': get_event_meta amount not found ' );
+                                return NULL;
+                            }
+                            
+                            $charge_description = $event->data->object->charges->data[0]->description;
+                            $total_amount = $event->data->object->amount;
+                            $source_charge_id = $event->data->object->charges->data[0]->id;
+                            $source_transaction = $event->data->object->source;
+                            $wc_order_id = $event->data->object->charges->data[0]->metadata->order_id;
+                        } else {
+                            \WC_Stripe_Logger::log( $this->log_prefix . ': get_event_meta created not found ' );
+                            return NULL;
+                        }
+                    
+                    }
+                
                 }
                 
-                
-                if ( $event->data->object->charges->data[0]->amount ) {
-                    $order_amount = $event->data->object->charges->data[0]->amount;
-                    $order_amount = $order_amount / 100;
-                } else {
-                    error_log( "[BSD Split Pay for Stripe Connect on Woo] get_event_meta amount not found" );
-                    return NULL;
-                }
-                
+                /* if ($event->data->object->charges->data[0]->created) {
+                       $charge_created = $event->data->object->charges->data[0]->created;
+                       $charge_created = date('Y-m-d H:i:s', $charge_created);
+                   } else {
+                       
+                       \WC_Stripe_Logger::log($this->log_prefix . ': get_event_meta created not found ');
+                       return NULL;
+                   } */
+                /* if ($event->data->object->charges->data[0]->amount) {
+                       $order_amount = $event->data->object->charges->data[0]->amount;
+                       $order_amount = $order_amount / 100;
+                   } else {
+                       \WC_Stripe_Logger::log($this->log_prefix . ': get_event_meta amount not found ');
+                       
+                       return NULL;
+                   } */
                 
                 if ( $event->livemode && $event->livemode == 'true' ) {
                     $stripe_mode = 'live';
@@ -306,17 +394,42 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 $data = array(
                     'charge_amount'      => $order_amount,
                     'charge_created'     => $charge_created,
-                    'charge_description' => $event->data->object->charges->data[0]->description,
-                    'total_amount'       => $event->data->object->amount,
-                    'source_charge_id'   => $event->data->object->charges->data[0]->id,
-                    'source_transaction' => $event->data->object->source,
+                    'charge_description' => $charge_description,
+                    'total_amount'       => $total_amount,
+                    'source_charge_id'   => $source_charge_id,
+                    'source_transaction' => $source_transaction,
                     'stripe_mode'        => $stripe_mode,
-                    'wc_order_id'        => $event->data->object->charges->data[0]->metadata->order_id,
+                    'wc_order_id'        => $wc_order_id,
                 );
             } catch ( Exception $e ) {
                 error_log( "[BSD Split Pay for Stripe Connect on Woo] Exception in get_event_meta: {$e}" );
             }
             return $data;
+        }
+        
+        private function get_payment_intent_object( $id )
+        {
+            $data_keys = $this->stp_retrieve_keys();
+            
+            if ( !$data_keys ) {
+                $result_message = 'Missing WooCommerce Stripe settings';
+                \WC_Stripe_Logger::log( $this->log_prefix . ': keys not found ' . print_r( $result_message, true ) );
+                return NULL;
+            }
+            
+            try {
+                $stripe_test_mode = $data_keys['stripeInTestMode'] == 'yes';
+                
+                if ( $stripe_test_mode ) {
+                    $stripe = new \Stripe\StripeClient( $data_keys['secretTestKey'] );
+                } else {
+                    $stripe = new \Stripe\StripeClient( $data_keys['secretLiveKey'] );
+                }
+                
+                return $stripe->paymentIntents->retrieve( $id, [] );
+            } catch ( Exception $e ) {
+                \WC_Stripe_Logger::log( $this->log_prefix . ': get_payment_intent_object exception ' . print_r( $e, true ) );
+            }
         }
         
         /**
@@ -550,7 +663,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     $this->log_transfer_request( $request_body, $transfer );
                 } else {
                     // TODO: Notify administrator. For now, error_log it
-                    error_log( "[BSD Split Pay for Stripe Connect on Woo] Exception: {$result_message}" );
+                    \WC_Stripe_Logger::log( $this->log_prefix . ': ' . print_r( $result_message, true ) );
                 }
             
             }
@@ -584,6 +697,8 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     $order_id = $event_data['wc_order_id'];
                     $source_transaction = $event_data['source_charge_id'];
                     $total_amount = $event_data['charge_amount'];
+                    \WC_Stripe_Logger::log( $this->log_prefix . ': order_id ' . print_r( $order_id, true ) );
+                    \WC_Stripe_Logger::log( $this->log_prefix . ': source_transaction ' . print_r( $source_transaction, true ) );
                     
                     if ( !$order_id || !$source_transaction ) {
                         $result_message = 'Missing order data.';
@@ -612,12 +727,14 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                         'source_transaction' => $source_transaction,
                         'destination'        => $data_keys['connectedKey'],
                     ] );
+                    \WC_Stripe_Logger::log( $this->log_prefix . ': transfer ' . print_r( $transfer, true ) );
                     $success = true;
                     $result_message = 'Transfer successful';
                     return array( $success, $result_message, $transfer );
                 } catch ( \InvalidRequestException $e ) {
                     // Invalid request
                     $result_message = "Invalid request: {$e}";
+                    \WC_Stripe_Logger::log( $this->log_prefix . ': transfer Invalid request' . print_r( $result_message, true ) );
                     return array( $success, $result_message, $transfer );
                 } catch ( Exception $e ) {
                     
@@ -626,15 +743,18 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                         $account_number = explode( ' ', trim( $account_number ) );
                         $account_number = $account_number[0];
                         $result_message = "Ignored; cannot find account number: {$account_number}. Stripe replied 'No such destination.'";
+                        \WC_Stripe_Logger::log( $this->log_prefix . ': ' . print_r( $result_message, true ) );
                         return array( $success, $result_message, $transfer );
                     } else {
                         $result_message = "Exception: {$e}";
+                        \WC_Stripe_Logger::log( $this->log_prefix . ': ' . print_r( $result_message, true ) );
                         return array( $success, $result_message, $transfer );
                     }
                 
                 }
             } else {
                 $result_message = 'Could not retreive order meta data.';
+                \WC_Stripe_Logger::log( $this->log_prefix . ': ' . print_r( $result_message, true ) );
                 return array( $success, $result_message, $transfer );
             }
         
@@ -660,3 +780,34 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
     }
 }
 // class_exists check
+if ( !function_exists( 'bsd_wcsc_get_amount' ) ) {
+    function bsd_wcsc_get_amount( $total, $currency = '' )
+    {
+        $zero_decimals = array(
+            'BIF',
+            'CLP',
+            'DJF',
+            'GNF',
+            'JPY',
+            'KMF',
+            'KRW',
+            'MGA',
+            'PYG',
+            'RWF',
+            'VND',
+            'VUV',
+            'XAF',
+            'XOF',
+            'XPF'
+        );
+        if ( empty($currency) ) {
+            $currency = get_woocommerce_currency();
+        }
+        $currency = strtoupper( $currency );
+        if ( !in_array( $currency, $zero_decimals ) ) {
+            $total *= 100;
+        }
+        return round( $total );
+    }
+
+}

@@ -34,19 +34,21 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_opt
               </div>      
 
               <!-- <form method='POST' action='admin-post.php'> -->
-              <form method='POST' action='options.php'>
+              
 
                 <?php
                 switch ( $active_tab ) {
                   case 'main':
-                    include_once( 'partials/tab-main.php' );
+                  	echo "<form method='POST' action='options.php'>";
+                    	include_once( 'partials/tab-main.php' );
+                    echo '</form>';
                     break;
                   case 'transfers':
                     include_once( 'partials/tab-transfers.php' );
                     break;
                 }
                 ?>
-              </form>
+              
             </div>
           </div>
         </div>

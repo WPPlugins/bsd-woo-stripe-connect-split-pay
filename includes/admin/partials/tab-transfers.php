@@ -39,4 +39,3 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
 
 ?>
 </div>
-

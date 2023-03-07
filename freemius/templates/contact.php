@@ -69,7 +69,7 @@
 	$query_params = array_merge( $_GET, array_merge( $context_params, array(
 		'plugin_version' => $fs->get_plugin_version(),
 		'wp_login_url'   => wp_login_url(),
-		'site_url'       => get_site_url(),
+		'site_url'       => Freemius::get_unfiltered_site_url(),
 //		'wp_admin_css' => get_bloginfo('wpurl') . "/wp-admin/load-styles.php?c=1&load=buttons,wp-admin,dashicons",
 	) ) );
 
@@ -94,7 +94,7 @@
 					var
 					// Keep track of the i-frame height.
 					frame_height = 800,
-					base_url = '<?php echo esc_url(WP_FS__ADDRESS) ?>',
+					base_url = '<?php echo WP_FS__ADDRESS ?>',
 					src = base_url + '/contact/?<?php echo http_build_query($query_params) ?>#' + encodeURIComponent(document.location.href),
 
 					// Append the i-frame into the DOM.

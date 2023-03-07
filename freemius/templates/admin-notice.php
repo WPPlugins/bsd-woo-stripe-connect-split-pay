@@ -36,7 +36,7 @@
 		}
 	}
 ?>
-<div<?php if ( ! empty( $VARS['id'] ) ) : ?> data-id="<?php echo esc_attr($VARS['id']) ?>"<?php endif ?><?php if ( ! empty( $VARS['manager_id'] ) ) : ?> data-manager-id="<?php echo esc_attr($VARS['manager_id']); ?>"<?php endif ?><?php if ( ! empty( $slug ) ) : ?> data-slug="<?php echo esc_attr($slug) ?>"<?php endif ?><?php if ( ! empty( $type ) ) : ?> data-type="<?php echo $type ?>"<?php endif ?>
+<div<?php if ( ! empty( $VARS['id'] ) ) : ?> data-id="<?php echo $VARS['id'] ?>"<?php endif ?><?php if ( ! empty( $VARS['manager_id'] ) ) : ?> data-manager-id="<?php echo $VARS['manager_id'] ?>"<?php endif ?><?php if ( ! empty( $slug ) ) : ?> data-slug="<?php echo $slug ?>"<?php endif ?><?php if ( ! empty( $type ) ) : ?> data-type="<?php echo $type ?>"<?php endif ?>
 	class="<?php
 		switch ( $VARS['type'] ) {
 			case 'error':
@@ -45,6 +45,9 @@
 			case 'promotion':
 				echo 'updated promotion';
 				break;
+			case 'warn':
+			    echo 'notice notice-warning';
+			    break;
 			case 'update':
 //			echo 'update-nag update';
 //			break;
@@ -64,13 +67,13 @@
 	} ?>"><?php if ( ! empty( $VARS['plugin'] ) ) : ?>
 		<label class="fs-plugin-title"><?php echo $VARS['plugin'] ?></label>
 	<?php endif ?>
-	<?php if ( ! empty( $VARS['sticky'] ) ) : ?>
+	<?php if ( ! empty( $VARS['sticky'] ) && ( ! isset( $VARS['dismissible'] ) || false !== $VARS['dismissible'] ) ) : ?>
 		<div class="fs-close"><i class="dashicons dashicons-no"
 		                         title="<?php echo esc_attr( $dismiss_text ) ?>"></i> <span><?php echo esc_html( $dismiss_text ) ?></span>
 		</div>
 	<?php endif ?>
 	<div class="fs-notice-body">
 		<?php if ( ! empty( $VARS['title'] ) ) : ?><b><?php echo $VARS['title'] ?></b> <?php endif ?>
-		<?php echo wp_kses_post($VARS['message']) ?>
+		<?php echo $VARS['message'] ?>
 	</div>
 </div>
