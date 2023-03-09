@@ -168,7 +168,7 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_sync_stripe
 	{
         $woocommerce_stripe_settings = get_option("woocommerce_stripe_settings");
         if(empty($woocommerce_stripe_settings)){
-            echo esc_html("Please add strip details.", 'bsd-split-pay-stripe-connect-woo');
+            // echo esc_html("Please add strip details.", 'bsd-split-pay-stripe-connect-woo');
             return "";
         }
 		$is_all_sca_fetched = get_option('is_all_sca_fetched', false);
@@ -215,7 +215,9 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_split_pay_s
 	{
 		global $bsd_sca;
 		$bsd_split_pay_stripe_connect_woo_stripe_connected_account = get_option('bsd_split_pay_stripe_connect_woo_stripe_connected_account');
-		$get_accounts = $bsd_sca->get_stored_accounts();
+		if(!empty($bsd_sca)){
+            $get_accounts = $bsd_sca->get_stored_accounts();
+        }
 
 
 	?>

@@ -4,7 +4,7 @@ Donate link: https://splitpayplugin.com
 Tags: split, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.1
-Stable tag: 3.2.3
+Stable tag: 3.2.4
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -50,6 +50,10 @@ This plugin is used by Stripe Connect Platform accounts to transfer a percentage
 * Amount transferred in Stripe
 
 == Changelog ==
+
+= 3.2.4 =
+* Fixed pagination issue with transfers tab.
+* Fixed multiple-quantity order miscalculations. 
 
 = 3.2.3 = 
 * Implemented Stripe Connect mechanism.

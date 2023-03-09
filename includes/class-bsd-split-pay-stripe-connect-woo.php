@@ -222,6 +222,8 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 $product = $item->get_product();
                 $product_id = $item->get_product_id();
                 $product_price = $product->get_price();
+                $quantity = $item->get_quantity();
+                $product_price = $product_price * $quantity;
                 $product_transfer_amount = 0;
                 $product_transfer_percentage = floatval( get_post_meta( $product_id, '_stripe_connect_split_pay_transfer_percentage', true ) );
                 if ( !$product_price ) {
