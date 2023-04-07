@@ -204,8 +204,8 @@ class BSD_SCSP_List_Table_Transfers extends BSD_SCSP_WP_List_Table {
         'per_page'    => $per_page,
         'total_pages' => ceil( $total_items / $per_page )
       ));
-    } 
-
+    }
+    
     protected function pagination( $which ) {
         if ( empty( $this->_pagination_args ) ) {
             return;

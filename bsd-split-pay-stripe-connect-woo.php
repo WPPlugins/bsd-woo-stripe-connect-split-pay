@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Split Pay for Stripe Connect on Woocommerce Professional
  * Description:       Split payments made in WooCommerce stores between a Stripe Connected Account and a Stripe Platform Account
- * Version:           3.2.4
+ * Version:           3.2.5
  * Author:            Gaucho Plugins
  * Author URI:        https://gauchoplugins.com
  * License:           GPL-3.0+
@@ -77,7 +77,7 @@ if ( function_exists( 'bsdwcscsp_fs' ) ) {
         if ( SCRIPT_DEBUG ) {
             define( 'BSD_SCSP_PLUGIN_VER', time() );
         } else {
-            define( 'BSD_SCSP_PLUGIN_VER', "3.2.4" );
+            define( 'BSD_SCSP_PLUGIN_VER', "3.2.5" );
         }
     
     }
@@ -87,6 +87,7 @@ if ( function_exists( 'bsdwcscsp_fs' ) ) {
     defined( 'BSD_SCSP_PLUGIN_ASSETS' ) or define( 'BSD_SCSP_PLUGIN_ASSETS', plugin_dir_url( __FILE__ ) . 'assets' );
     defined( 'BSD_SCSP_PLUGIN_BASE_NAME' ) or define( 'BSD_SCSP_PLUGIN_BASE_NAME', plugin_basename( __FILE__ ) );
     defined( 'BSD_SCSP_PLUGIN_INCLUDES' ) or define( 'BSD_SCSP_PLUGIN_INCLUDES', BSD_SCSP_PLUGIN_DIR . '/includes' );
+    defined( 'BSD_SCSP_PLUGIN_UPGRADE_URL' ) or define( 'BSD_SCSP_PLUGIN_UPGRADE_URL', '?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing' );
     if ( !defined( 'BSD_SCSP_STRP_ACCNT_TABLE' ) ) {
         define( 'BSD_SCSP_STRP_ACCNT_TABLE', "bsd_strp_accnt" );
     }

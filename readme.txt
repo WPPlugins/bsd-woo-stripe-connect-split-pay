@@ -1,10 +1,10 @@
 === Split Pay for Stripe Connect on Woocommerce ===
 Contributors: brandonfire, gauchoplugins, freemius
 Donate link: https://splitpayplugin.com
-Tags: split, payments, stripe, connect, woocommerce
+Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
-Tested up to: 6.1
-Stable tag: 3.2.4
+Tested up to: 6.2
+Stable tag: 3.2.5
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -13,24 +13,45 @@ Split payments made in WooCommerce stores between a Stripe Connected Account and
 
 == Description ==
 
-This plugin is used by Stripe Connect Platform accounts to transfer a percentage of WooCommerce sales to Stripe Connected Accounts. This is often referred to as "split-pay". Store owners have the ability to set the percentage of each sale to be transferred to a Stripe Connected Account.
+The Split Pay plugin is used by Stripe Connect Platform accounts to transfer a percentage of WooCommerce sales to Connected Stripe Accounts. This is often referred to as "split-pay". Store owners have the ability to set the percentage or a fixed amount of each sale to be transferred to a Stripe Connected Account. 
 
-**Required Plugins**
+Splitting payments is perfect for a wide variety of use-cases, including **multi-vendor marketplaces**, **business partnerships**, and other situations where WooCommerce store owners may want to automatically deduct a portion of sales to another person or business. 
 
+## Required Plugins
+The following plugins are required to use the Split Pay Plugin: 
 * WooCommerce
 * WooCommerce Stripe Payment Gateway
 
-**Free Features**
+## Free Features
 
-* Transfer a percentage of each sale to a connected Stripe account.
-* Optionally exclude shipping before calculating the transfer amount.
-* Optionally exclude taxes before calculating the transfer amount.
-* Support for WooCommerce Subscriptions.
+## ％ PERCENTAGE-BASED TRANSFERS
+* Transfer a percentage of each sale to a connected Stripe account globally throughout your store. This means every sale can be split based on a pre-defined percentage. 
+
+## 🔁 SUBSCRIPTIONS SUPPORTED
+* Selling subscriptions? We’ve built the plugin to ensure full support for recurring payments, so every renewal payment as part of your sold subscriptions will continue to be split. 
+
+## 💱 CURRENCY AGNOSTIC
+* Sell with any currency supported by Stripe + WooCommerce. The calculations all happen in the background, regardless of the selected store currency. 
 
 **PRO Features**
 
-* Set custom transfer percentages at the product level.
-* Transfer tab available in WordPress dashboard displaying a summary of all transactions.
+## 🔍 PRODUCT-SPECIFIC TRANSFER PERCENTAGES
+* Set transfer percentages globally or at the product level. For instance, split all sales with 5% to the connected account, or split Product X with 10% and Product Y with 25%. 
+
+## 📊 GLOBAL OR PRODUCT-SPECIFIC FIXED TRANSFER AMOUNTS
+* Set fixed transfer amounts globally or at the product level. For instance, split all sales with $5 to the connected account, or split Product X with $10 and Product Y with $25. 
+
+## 🃏 COMBINE PERCENTAGES AND FIXED AMOUNTS
+* Sell some products with a percentage split and some products with a fixed amount split. For instance, transfer $10 from sales of Product X and 25% from sales of Product Y. 
+
+## 🍒 VARIABLE PRODUCTS SUPPORTED 
+* Support for variable WooCommerce products - set transfer values for each variation you have configured in WooCommerce. 
+
+## 🚢 OPTIONALLY TRANSFER SHIPPING FEES
+* Are your vendors offering product fulfillment? Transfer shipping fees associated with each product to connected accounts. 
+
+## 📃 VIEW TRANSFERS EASILY
+* The transfers tab available directly in the WordPress Dashboard displays a summary of all split pay transactions, so you don’t have to go digging through your Stripe payment history. 
 
 🌱 [WEBSITE & PRICING](https://splitpayplugin.com/)
 
@@ -40,7 +61,7 @@ This plugin is used by Stripe Connect Platform accounts to transfer a percentage
 
 1. Upload "bsd-split-pay-stripe-connect-woo.zip" through the WordPress plugins menu.
 2. Click **Activate**.
-3. Navigate to **WooCommerce** > **Stripe Connect Split Pay** to configure options.
+3. Navigate to **WooCommerce** > **Split Payments** to configure options.
 4. Check out our [documentation](https://docs.splitpayplugin.com) for additional information.
 
 == Screenshots ==
@@ -50,6 +71,11 @@ This plugin is used by Stripe Connect Platform accounts to transfer a percentage
 * Amount transferred in Stripe
 
 == Changelog ==
+
+= 3.2.5 =
+* Added Fixed Amount split payments.
+* Added percentage-based and fixed amount split transfers to variable products in WooCommerce. 
+* Added option to transfer shipping fees to connected accounts. 
 
 = 3.2.4 =
 * Fixed pagination issue with transfers tab.

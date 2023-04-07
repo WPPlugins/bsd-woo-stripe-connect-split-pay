@@ -1,171 +1,169 @@
 /* Structure */
 .bsd-scsp-settings .row {
-    display: flex;
-    display: -ms-flexbox;
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    width: 100%;
-    padding-top: .5rem;
-    padding-bottom: .5rem;
+  display: flex;
+  display: -ms-flexbox;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  padding-top: .5rem;
+  padding-bottom: .5rem;
 }
 
 .bsd-scsp-settings .row.align-top {
-    align-items: baseline;
+  align-items: baseline;
 }
 
 .bsd-scsp-settings .column.left {
-    width: 30%;
-    flex: 0 0 30%;
+  width: 30%;
+  flex: 0 0 30%;
 }
 
 .bsd-scsp-settings .column.right {
-    width: 70%;
-    flex: 0 0 70%;
+  width: 70%;
+  flex: 0 0 70%;
 }
 
 /* Typography */
 #post-body-content div.nav-tab-wrapper.bsd-split-pay-stripe-connect-woo-settings-header {
-    padding-bottom: 0;
+  padding-bottom: 0;
 }
 
 .bsd-scsp-settings h3 {
-    font-size: 1.3em;
-    margin-bottom: 0;
+  font-size: 1.3em;
+  margin-bottom: 0;
 }
 
 .bsd-scsp-settings h4 {
-    font-size: 1.15em;
-    margin-bottom: 0;
+  font-size: 1.15em;
+  margin-bottom: 0;
 }
 
 .bsd-scsp-settings p {
-    padding-left: 12px;
+  padding-left: 12px;
 }
 
 .bsd-scsp-settings table.form-table {
-    margin-left: 12px;
+  margin-left: 12px;
 }
 
 .bsd-scsp-updated {
-    margin: 10px 0;
-    background: #fff;
-    border: 1px solid #ccd0d4;
-    border-left: 4px solid #46b450;
-    box-shadow: 0 1px 1px 0 rgba(0, 0, 0, .1);
-    padding: 1px 12px;
+  margin: 10px 0;
+  background: #fff;
+  border: 1px solid #ccd0d4;
+  border-left: 4px solid #46b450;
+  box-shadow: 0 1px 1px 0 rgba(0, 0, 0, .1);
+  padding: 1px 12px;
 }
 
 .bsd-scsp-label {
-    font-size: 110%;
-    cursor: default;
+  font-size: 110%;
+  cursor: default;
 }
 
 p.bsd-scsp-helper-text {
-    font-size: 85%;
-    line-height: 1;
-    margin-top: .5em;
-    padding-left: 0;
+  font-size: 85%;
+  line-height: 1;
+  margin-top: .5em;
+  padding-left: 0;
 }
 
 #bsd-split-pay-stripe-connect-woo-stripe-mode {
-    font-weight: 500;
+  font-weight: 500;
 }
 
 p#bsd-split-pay-stripe-connect-woo-stripe-mode {
-    display: inline-block;
+  display: inline-block;
 }
 
 /* Components */
 .bsd-scsp-form-group {
-    margin: 1em 0;
+  margin: 1em 0;
 }
 
 .bsd-scsp-label-block {
-    display: block;
+  display: block;
 }
 
 .bsd-checkbox-select {
-    background-color: #fff;
-    padding: 8px;
-    border-radius: 4px;
-    border: 1px solid #7e8993;
+  background-color: #fff;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #7e8993;
 }
 
 /* Settings: Transfers */
 table.wp-list-table.widefat.fixed.striped.transfers {
-    margin-left: 12px;
+  margin-left: 12px;
 }
 
 td.bsd-scsp.column-id,
 th#id {
-    width: 5%;
+  width: 5%;
 }
 
 td.bsd-scsp.column-wc_order_id,
 th#wc_order_id {
-    width: 5%;
+  width: 5%;
 }
 
 td.bsd-scsp.column-charge_date,
 th#charge_date {
-    width: 10%;
+  width: 10%;
 }
 
 td.bsd-scsp.column-charge_amount,
 th#charge_amount {
-    width: 10%;
+  width: 10%;
 }
 
 td.bsd-scsp.column-transfer_amount,
 th#transfer_amount {
-    width: 10%;
+  width: 10%;
 }
 
 td.bsd-scsp.column-transfer_destination,
 th#transfer_destination {
-    width: 20%;
+  width: 20%;
 }
 
 td.bsd-scsp.column-charge_id,
 th#charge_id {
-    width: 20%;
+  width: 20%;
 }
 
 td.bsd-scsp.column-transfer_id,
 th#transfer_id {
-    width: 20%;
+  width: 20%;
 }
 
 td.bsd-scsp.column-transfer_destination input {
-    border: none;
-    background: transparent;
-    color: inherit;
-    outline: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  outline: none;
 }
 
 td.bsd-scsp.column-transfer_destination input,
 td.bsd-scsp.column-transfer_destination input:focus {
-    box-shadow: none;
+  box-shadow: none;
 }
 
 /* Product-Level Settings */
-#_stripe_connect_split_pay_transfer_percentage {
-    width: 7em;
-}
+
 
 input#bsd_split_pay_stripe_connect_woo_stripe_connected_account {
-    display: none;
-    width: 40%;
+  display: none;
+  width: 40%;
 }
 
 .sspscwsca_select {
-    width: 40%;
+  width: 60%;
 }
 
 .select2-result-repository__title {
-    font-size: 18px;
-    font-weight: 700;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .select2-result-repository__description {
@@ -179,27 +177,58 @@ input#bsd_split_pay_stripe_connect_woo_stripe_connected_account {
 }
 
 .select2-container--default .select2-results>.select2-results__options {
-    max-height: 400px !important;
+  max-height: 400px !important;
 }
 
 .select2-container--default .select2-results__option[aria-selected=true] .select2-result-repository__description {
-    color: #2a2424;
+  color: #2a2424;
 }
 
 .bsd_loader {
-    width: 30px;
-    display: none;
+  width: 30px;
+  display: none;
 }
-
 #sync_accounts_btn,
 #csync_accounts_btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 
 #sync_accounts_btn.disabled,
 #csync_accounts_btn.disabled {
-    pointer-events: none;
+  pointer-events: none;
+}
+
+
+.bsd_hidden{
+    display: none;
+}
+.bsd_spscwt_type_row select{
+    float: left;
+    margin-right: 15px;
+}
+.bsd_spscwt_type_row input{
+    width: 120px;
+}
+._bsd_spscwt_product_type_field .select.short {
+    width: 20%;
+    margin-right: 15px;
+}
+._bsd_spscwt_product_type_field input[type="number"].short {
+    width: 7em;
+}
+.bsd_spscwt_type_row select option:disabled {
+    background: grey;
+    color: #ffffff;
+}
+.variation_upgrade_wrapper{
+    float: left;
+}
+
+.bsd_stripe_select_wrapper{
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }

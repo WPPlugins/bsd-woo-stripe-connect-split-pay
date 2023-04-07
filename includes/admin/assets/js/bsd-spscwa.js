@@ -23,7 +23,13 @@ $(document).ready(function () {
             escapeMarkup: function (markup) {
                 return markup;
             },
-            closeOnSelect: false
+            // closeOnSelect: false,
+            templateSelection: function(data) {
+                if(data.id !== ""){
+                    return data.text + " - "+ data.id;
+                }
+                return data.text;
+            }
 
         }).on('select2-open', function() {
 
@@ -46,6 +52,7 @@ $(document).ready(function () {
                 }, 1000);
             }
         });
+        
         $(document).on("click", "#no-results-btn", function(){
             
             var data = {
@@ -99,6 +106,56 @@ $(document).ready(function () {
         $("#csync_accounts_btn .bsd_loader").show();
         $("#csync_accounts_btn").addClass("disabled");
         
+    });
+
+    $(document).on("click", "#copy_account_id", function() {
+        
+        var copyText = $('#sspscwsca_select').select2('data')[0].id;
+        if(copyText != ""){
+            var value= `<input value="${copyText}" id="selVal" />`;
+            $(value).insertAfter('#sspscwsca_select');
+            $("#selVal").select();
+            document.execCommand("Copy");
+            $('body').find("#selVal").remove();
+        }
+    });
+
+    $("#bsd_spscwt_type").on("change", function(){
+        var selected_type = $(this).val();
+        if(selected_type == "amount"){
+            $(".bsd_spscwtp_input").hide();
+            // $(".bsd_spscwt_amount").css("display", "table-row");
+            $(".bsd_spscwt_amount").show();
+            
+        }else {
+            $(".bsd_spscwt_amount").hide();
+            // $(".bsd_spscwtp_input").css("display", "table-row");
+            $(".bsd_spscwtp_input").show();
+        }
+    });
+
+    $("#_bsd_spscwt_product_type").on("change", function(){
+        var selected_type = $(this).val();
+        if(selected_type == "amount"){
+            $(".bsd_scsptp").hide();
+            $(".bsd_spscwt_product_amount").show();
+            
+        }else {
+            $(".bsd_spscwt_product_amount").hide();
+            $(".bsd_scsptp").show();
+        }
+    });
+
+    $(document).on("change", "._bsd_spscwt_product_type", function(){
+        var selected_type = $(this).val();
+        if(selected_type == "amount"){
+            $(this).parent().siblings(".bsd_scsptp").hide();
+            $(this).parent().siblings(".bsd_spscwt_product_amount").show();
+            
+        }else {
+            $(this).parent().siblings(".bsd_spscwt_product_amount").hide();
+            $(this).parent().siblings(".bsd_scsptp").show();
+        }
     });
 
 });

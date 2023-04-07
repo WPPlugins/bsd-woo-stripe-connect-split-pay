@@ -20,7 +20,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_adm
     wp_register_script( 'bsd_select2_script', BSD_SCSP_PLUGIN_URI . "/includes/vendor/select2/select2.min.js", array("jquery"), BSD_SCSP_PLUGIN_VER, true );
     wp_enqueue_script( 'bsd_select2_script' );
 
-    wp_register_script( 'bsd_plugin_admin_script', BSD_SCSP_PLUGIN_URI . "/includes/admin/assets/js/bsd-spscwa.js", time(), true );
+    wp_register_script( 'bsd_plugin_admin_script', BSD_SCSP_PLUGIN_URI . "includes/admin/assets/js/bsd-spscwa.js", time(), true );
     wp_enqueue_script( 'bsd_plugin_admin_script' );
 
     $bsd_admin_plugin_vars = array(

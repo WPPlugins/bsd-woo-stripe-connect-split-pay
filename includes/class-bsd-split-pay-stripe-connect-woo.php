@@ -34,6 +34,28 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             }
             if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
             }
+            /* if (function_exists('BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs')) {
+               if (\BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code()) { */
+            // variable product fields
+            add_action(
+                'woocommerce_variation_options_pricing',
+                array( $this, 'bsd_variable_product_fields' ),
+                10,
+                3
+            );
+            /* }
+               } */
+            if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
+                if ( \BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code() ) {
+                    // variable product fields
+                    add_action(
+                        'woocommerce_save_product_variation',
+                        array( $this, 'bsd_variable_product_fields_save' ),
+                        10,
+                        2
+                    );
+                }
+            }
         }
         
         /*
@@ -69,6 +91,11 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
          */
         public function bsd_product_data_tab( $product_data_tabs )
         {
+            global  $post ;
+            $product = wc_get_product( $post->ID );
+            if ( !$product->is_type( 'simple' ) ) {
+                return $product_data_tabs;
+            }
             $product_data_tabs['stripe-connect-split-pay-tab'] = array(
                 'label'  => __( 'Stripe Connect Split Pay', 'bsd-split-pay-stripe-connect-woo' ),
                 'target' => 'stripe_connect_split_pay_product_data',
@@ -87,17 +114,63 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
 
             <div id='stripe_connect_split_pay_product_data' class='panel woocommerce_options_panel'>
                 <?php 
-            woocommerce_wp_text_input( array(
-                'id'                => '_stripe_connect_split_pay_transfer_percentage',
-                'label'             => __( 'Transfer Percentage', 'bsd-split-pay-stripe-connect-woo' ),
-                'desc_tip'          => 'true',
-                'description'       => __( 'Enter the percentage of the product price to transfer to a Stripe connected account.', 'bsd-split-pay-stripe-connect-woo' ),
-                'type'              => 'number',
-                'custom_attributes' => array(
-                'min'  => '0',
-                'step' => '1',
-            ),
-            ) );
+            $_bsd_spscwt_product_type = get_post_meta( $post->ID, '_bsd_spscwt_product_type', true );
+            $_stripe_connect_split_pay_transfer_percentage = get_post_meta( $post->ID, '_stripe_connect_split_pay_transfer_percentage', true );
+            $_bsd_spscwt_product_amount = get_post_meta( $post->ID, '_bsd_spscwt_product_amount', true );
+            /* $options['percentage'] = __( 'Percentage', 'woocommerce');
+               $options['amount'] = __( 'Fixed Amount', 'woocommerce');
+               woocommerce_wp_select(
+                   array(
+                       'id'      => '_bsd_spscwt_product_type',
+                       'label'   => __( 'My Select Field', 'woocommerce' ),
+                       'options' =>  $options, //this is where I am having trouble
+                       'value'   => $value,
+                   ) 
+               ); */
+            ?>
+                <p class=" form-field _bsd_spscwt_product_type_field">
+                    <label for="_bsd_spscwt_product_type"><?php 
+            esc_html_e( 'Product-Specific Transfer', 'bsd-split-pay-stripe-connect-woo' );
+            ?></label>
+                    <select id="_bsd_spscwt_product_type" name="_bsd_spscwt_product_type" class="select short">
+                        <option value=""><?php 
+            esc_html_e( 'Select', 'bsd-split-pay-stripe-connect-woo' );
+            ?></option>
+                        <option value="percentage" <?php 
+            echo  ( $_bsd_spscwt_product_type == "percentage" ? "selected='selected'" : "" ) ;
+            ?>><?php 
+            esc_html_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
+            ?></option>
+                        <option value="amount" <?php 
+            echo  ( $_bsd_spscwt_product_type == "amount" ? "selected='selected'" : "" ) ;
+            ?>><?php 
+            esc_html_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
+            ?></option>
+                    </select>
+                    <input type="number" class="short bsd_scsptp <?php 
+            echo  ( empty($_bsd_spscwt_product_type) || $_bsd_spscwt_product_type == "percentage" ? "" : "bsd_hidden" ) ;
+            ?>" name="_stripe_connect_split_pay_transfer_percentage" id="_stripe_connect_split_pay_transfer_percentage" placeholder="" min="0" step="1" value="<?php 
+            echo  $_stripe_connect_split_pay_transfer_percentage ;
+            ?>">
+
+                    <input type="number" class="short bsd_spscwt_product_amount <?php 
+            echo  ( $_bsd_spscwt_product_type == "amount" ? "" : "bsd_hidden" ) ;
+            ?>" name="_bsd_spscwt_product_amount" id="_bsd_spscwt_product_amount" placeholder="" min="0" step="1" value="<?php 
+            echo  $_bsd_spscwt_product_amount ;
+            ?>">
+                </p>
+                <?php 
+            /* woocommerce_wp_text_input(array(
+                   'id'                => '_stripe_connect_split_pay_transfer_percentage',
+                   'label'             => __('Transfer Percentage', 'bsd-split-pay-stripe-connect-woo'),
+                   'desc_tip'          => 'true',
+                   'description'       => __('Enter the percentage of the product price to transfer to a Stripe connected account.', 'bsd-split-pay-stripe-connect-woo'),
+                   'type'              => 'number',
+                   'custom_attributes' => array(
+                       'min'   => '0',
+                       'step'  => '1',
+                   ),
+               )); */
             ?>
             </div>
 <?php 
@@ -109,12 +182,30 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
          */
         public function bsd_product_data_fields_save( $post_id )
         {
+            $_bsd_spscwt_product_type = esc_attr( $_POST['_bsd_spscwt_product_type'] ) ?? null;
             $transfer_percentage = esc_attr( $_POST['_stripe_connect_split_pay_transfer_percentage'] ) ?? null;
+            $_bsd_spscwt_product_amount = esc_attr( $_POST['_bsd_spscwt_product_amount'] ) ?? null;
+            
+            if ( empty($_bsd_spscwt_product_type) ) {
+                delete_post_meta( $post_id, '_bsd_spscwt_product_type' );
+                delete_post_meta( $post_id, '_stripe_connect_split_pay_transfer_percentage' );
+                delete_post_meta( $post_id, '_bsd_spscwt_product_amount' );
+            } else {
+                update_post_meta( $post_id, '_bsd_spscwt_product_type', $_bsd_spscwt_product_type );
+            }
+            
             
             if ( $transfer_percentage === null ) {
                 delete_post_meta( $post_id, '_stripe_connect_split_pay_transfer_percentage' );
             } else {
                 update_post_meta( $post_id, '_stripe_connect_split_pay_transfer_percentage', floatval( $transfer_percentage ) );
+            }
+            
+            
+            if ( empty($_bsd_spscwt_product_amount) ) {
+                delete_post_meta( $post_id, '_bsd_spscwt_product_amount' );
+            } else {
+                update_post_meta( $post_id, '_bsd_spscwt_product_amount', floatval( $_bsd_spscwt_product_amount ) );
             }
         
         }
@@ -212,7 +303,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         /***************************************
          * END Modified WooCommerce Functions
          ***************************************/
-        private function calculate_transfer_amount( $order_id, $default_percentage )
+        private function calculate_transfer_amount( $order_id, $default_percentage, $data_keys )
         {
             $total_transfer_amount = 0;
             $order = wc_get_order( $order_id );
@@ -225,60 +316,105 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 $quantity = $item->get_quantity();
                 $product_price = $product_price * $quantity;
                 $product_transfer_amount = 0;
-                $product_transfer_percentage = floatval( get_post_meta( $product_id, '_stripe_connect_split_pay_transfer_percentage', true ) );
+                // \WC_Stripe_Logger::log($this->log_prefix . ': product is_type id ' . print_r($product->get_type(), true));
+                
+                if ( $product->is_type( 'simple' ) ) {
+                    $_bsd_spscwt_product_type = get_post_meta( $product_id, '_bsd_spscwt_product_type', true );
+                    $product_transfer_percentage = floatval( get_post_meta( $product_id, '_stripe_connect_split_pay_transfer_percentage', true ) );
+                    $_bsd_spscwt_product_amount = floatval( get_post_meta( $product_id, '_bsd_spscwt_product_amount', true ) );
+                } else {
+                    
+                    if ( $product->is_type( 'variation' ) ) {
+                        $variation_id = $product->get_variation_id();
+                        $_bsd_spscwt_product_type = get_post_meta( $variation_id, '_bsd_spscwt_product_type', true );
+                        $product_transfer_percentage = floatval( get_post_meta( $variation_id, '_stripe_connect_split_pay_transfer_percentage', true ) );
+                        $_bsd_spscwt_product_amount = floatval( get_post_meta( $variation_id, '_bsd_spscwt_product_amount', true ) );
+                        \WC_Stripe_Logger::log( $this->log_prefix . ': variable product id ' . print_r( $variation_id, true ) );
+                    }
+                
+                }
+                
                 if ( !$product_price ) {
                     continue;
                 }
                 
-                if ( $product_transfer_percentage ) {
-                    $product_transfer_percentage = $product_transfer_percentage / 100;
-                    $product_transfer_amount = $product_price * $product_transfer_percentage;
+                if ( empty($_bsd_spscwt_product_type) ) {
+                    
+                    if ( $data_keys["bsd_spscwt_type"] == "amount" ) {
+                        \WC_Stripe_Logger::log( $this->log_prefix . ': global level fixed transfer amount without quantity ' . print_r( $data_keys["bsd_spscwt_amount"], true ) );
+                        $product_transfer_amount = floatval( $data_keys["bsd_spscwt_amount"] ) * $quantity;
+                        \WC_Stripe_Logger::log( $this->log_prefix . ': global level fixed transfer amount ' . print_r( $product_transfer_amount, true ) );
+                    } else {
+                        
+                        if ( !empty($product_transfer_percentage) ) {
+                            $product_transfer_percentage = $product_transfer_percentage / 100;
+                            $product_transfer_amount = $product_price * $product_transfer_percentage;
+                            \WC_Stripe_Logger::log( $this->log_prefix . ': product level percentage transfer amount ' . print_r( $product_transfer_amount, true ) );
+                        } else {
+                            $product_transfer_amount = $product_price * $default_percentage;
+                            \WC_Stripe_Logger::log( $this->log_prefix . ': global level percentage transfer amount ' . print_r( $product_transfer_amount, true ) );
+                        }
+                    
+                    }
+                
                 } else {
-                    // $default_percentage = $default_percentage / 100;
-                    $product_transfer_amount = $product_price * $default_percentage;
-                    \WC_Stripe_Logger::log( $this->log_prefix . ': product_transfer_amount ' . print_r( $product_transfer_amount, true ) );
+                    
+                    if ( $_bsd_spscwt_product_type == "percentage" ) {
+                        
+                        if ( $product_transfer_percentage ) {
+                            $product_transfer_percentage = $product_transfer_percentage / 100;
+                            $product_transfer_amount = $product_price * $product_transfer_percentage;
+                            \WC_Stripe_Logger::log( $this->log_prefix . ': product level percentage transfer amount ' . print_r( $product_transfer_amount, true ) );
+                        }
+                    
+                    } else {
+                        if ( $_bsd_spscwt_product_type == "amount" ) {
+                            
+                            if ( $_bsd_spscwt_product_amount ) {
+                                $_bsd_spscwt_product_amount = $_bsd_spscwt_product_amount * $quantity;
+                                
+                                if ( $product_price > $_bsd_spscwt_product_amount ) {
+                                    $product_transfer_amount = $_bsd_spscwt_product_amount;
+                                    \WC_Stripe_Logger::log( $this->log_prefix . ': product level fixed transfer amount ' . print_r( $product_transfer_amount, true ) );
+                                } else {
+                                    $product_transfer_amount = $product_price;
+                                    \WC_Stripe_Logger::log( $this->log_prefix . ': product level fixed transfer amount exceeds ' . print_r( $product_transfer_amount, true ) );
+                                }
+                            
+                            }
+                        
+                        }
+                    }
+                
                 }
                 
                 \WC_Stripe_Logger::log( $this->log_prefix . ': product_price ' . print_r( $product_price, true ) );
                 $total_transfer_amount = $total_transfer_amount + $product_transfer_amount;
             }
-            \WC_Stripe_Logger::log( $this->log_prefix . ': total_transfer_amount ' . print_r( $total_transfer_amount, true ) );
+            \WC_Stripe_Logger::log( $this->log_prefix . ': total_transfer_amount before subtotal ' . print_r( $total_transfer_amount, true ) );
             // $total_transfer_amount = $total_transfer_amount * 100;
+            $subtotal = $order->get_subtotal();
+            if ( $total_transfer_amount > $subtotal ) {
+                $total_transfer_amount = $subtotal;
+            }
+            \WC_Stripe_Logger::log( $this->log_prefix . ': total_transfer_amount after subtotal ' . print_r( $total_transfer_amount, true ) );
+            $bsd_trnsfr_shpng_fees = get_option( 'bsd_trnsfr_shpng_fees' );
+            
+            if ( !empty($bsd_trnsfr_shpng_fees) && $bsd_trnsfr_shpng_fees == "1" ) {
+                $shipping_total = $order->get_shipping_total();
+                \WC_Stripe_Logger::log( $this->log_prefix . ': shipping total ' . print_r( $shipping_total, true ) );
+                
+                if ( $shipping_total ) {
+                    $total_transfer_amount = $total_transfer_amount + $shipping_total;
+                    \WC_Stripe_Logger::log( $this->log_prefix . ': total_transfer_amount after shipping ' . print_r( $total_transfer_amount, true ) );
+                }
+            
+            }
+            
             $total_transfer_amount = bsd_wcsc_get_amount( $total_transfer_amount );
             return $total_transfer_amount;
         }
         
-        /**
-         * Deduct shipping cost from order net
-         */
-        /*  private function deduct_shipping( $order_net, $order_id ) {
-            try {
-              $shipping_cost = $this->get_shipping_cost( $order_id );
-              $order_net = $order_net - $shipping_cost;
-        
-              return $order_net;
-            } catch (Exception $e) {
-              error_log("[BSD Split Pay for Stripe Connect on Woo] Exception in deduct_shipping: {$e}");
-              return $order_net;
-            }
-          }*/
-        /**
-         * Deduct tax from order net
-         * Author: Battlestar Digital
-         * @version    1.1.0
-         */
-        /*  private function deduct_tax( $order_net, $order_id ) {
-            try {
-              $tax_cost = $this->get_tax_cost( $order_id );
-              $order_net = round( $order_net - $tax_cost, 2 );
-        
-              return $order_net;
-            } catch (Exception $e) {
-              error_log("[BSD Split Pay for Stripe Connect on Woo] Exception in deduct_tax: {$e}");
-              return $order_net;
-            }
-          }
-        */
         /**
          * Get event meta data (payment_intent.succeeded)
          */
@@ -297,11 +433,6 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                         $event = $this->get_payment_intent_object( $event->data->object->id );
                     }
                 }
-                /* if ($event->object == "payment_intent") {
-                       if ($event->id) {
-                           $event = $this->get_payment_intent_object($event->id);
-                       }
-                   } */
                 \WC_Stripe_Logger::log( $this->log_prefix . ': event_data ' . print_r( $event, true ) );
                 \WC_Stripe_Logger::log( $this->log_prefix . ': event->charges->data[0]->created ' . print_r( $event->charges->data[0]->created, true ) );
                 \WC_Stripe_Logger::log( $this->log_prefix . ': event->data->object->charges->data[0]->created ' . print_r( $event->data->object->charges->data[0]->created, true ) );
@@ -370,22 +501,6 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 
                 }
                 
-                /* if ($event->data->object->charges->data[0]->created) {
-                       $charge_created = $event->data->object->charges->data[0]->created;
-                       $charge_created = date('Y-m-d H:i:s', $charge_created);
-                   } else {
-                       
-                       \WC_Stripe_Logger::log($this->log_prefix . ': get_event_meta created not found ');
-                       return NULL;
-                   } */
-                /* if ($event->data->object->charges->data[0]->amount) {
-                       $order_amount = $event->data->object->charges->data[0]->amount;
-                       $order_amount = $order_amount / 100;
-                   } else {
-                       \WC_Stripe_Logger::log($this->log_prefix . ': get_event_meta amount not found ');
-                       
-                       return NULL;
-                   } */
                 
                 if ( $event->livemode && $event->livemode == 'true' ) {
                     $stripe_mode = 'live';
@@ -441,47 +556,9 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         {
             $request_body = json_decode( $request_body );
             $event_type = ( $request_body->type ? strtolower( $request_body->type ) : NULL );
-            /* Should return a value for the following event type:
-                   source.chargeable
-                   charge.succeeded
-                   payment_intent.succeeded
-               */
             return $event_type;
         }
         
-        /**
-         * Retrieve shipping cost from order meta   
-         */
-        /*  private function get_shipping_cost( $wc_order_id ) {
-            try {
-              global $table_prefix;
-              global $wpdb;
-        
-              $table_prefix = $wpdb->prefix;
-              $order_item_table = $table_prefix . 'woocommerce_order_items';
-              $item_meta_table = $table_prefix . 'woocommerce_order_itemmeta';
-        
-              $result = $wpdb->get_row("SELECT      
-                SUM(meta.meta_value) AS shippingCost
-                FROM {$item_meta_table} AS meta
-                JOIN {$order_item_table} AS item ON
-                    meta.order_item_id = item.order_item_id
-                WHERE item.order_id = {$wc_order_id}
-                AND item.order_item_type = 'shipping'
-                AND meta.meta_key = 'cost';"
-              );
-        
-              if ( $result->shippingCost ) {
-                $shippingCost = $result->shippingCost;
-              } else {
-                $shippingCost = 0;
-              }
-        
-              return $shippingCost;
-            } catch (Exception $e) {                
-                error_log("[BSD Split Pay for Stripe Connect on Woo] Exception in get_shipping_cost: {$e}");
-            }
-          } */
         /**
          * Gets the Stripe source ID
          */
@@ -507,39 +584,6 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             return $source_id;
         }
         
-        /**
-         * Retrieve tax cost from order meta
-         */
-        /*  private function get_tax_cost( $wc_order_id ) {
-            try {
-              global $table_prefix;
-              global $wpdb;
-        
-              $table_prefix = $wpdb->prefix;
-              $order_item_table = $table_prefix . 'woocommerce_order_items';
-              $item_meta_table = $table_prefix . 'woocommerce_order_itemmeta';
-        
-              $result = $wpdb->get_row("SELECT
-                SUM(meta.meta_value) AS tax_cost
-                FROM {$item_meta_table} AS meta
-                JOIN {$order_item_table} AS item ON
-                    meta.order_item_id = item.order_item_id
-                WHERE item.order_id = {$wc_order_id}
-                AND item.order_item_type = 'tax'
-                AND meta.meta_key IN('tax_amount','shipping_tax_amount');"
-              );
-        
-              if ( $result->tax_cost ) {
-                  $tax_cost = $result->tax_cost;
-              } else {
-                  $tax_cost = 0;
-              }
-        
-              return $tax_cost;
-            } catch (Exception $e) {
-                error_log("[BSD Split Pay for Stripe Connect on Woo] Exception in get_tax_cost: {$e}");
-            }
-          }*/
         /**
          * Get data from the transfer request
          */
@@ -641,11 +685,13 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             $wc_stripe_test_secret_key = ( isset( $woocommerce_stripe_settings['test_secret_key'] ) ? $woocommerce_stripe_settings['test_secret_key'] : null );
             // Get our settings and theirs
             $data = array(
-                'connectedKey'     => get_option( 'bsd_split_pay_stripe_connect_woo_stripe_connected_account' ),
-                'percentage'       => get_option( 'bsd_split_pay_stripe_connect_woo_transfer_percentage' ),
-                'secretTestKey'    => $wc_stripe_test_secret_key,
-                'secretLiveKey'    => $wc_stripe_live_secret_key,
-                'stripeInTestMode' => $wc_stripe_test_mode,
+                'connectedKey'      => get_option( 'bsd_split_pay_stripe_connect_woo_stripe_connected_account' ),
+                'bsd_spscwt_type'   => get_option( 'bsd_spscwt_type' ),
+                'percentage'        => get_option( 'bsd_split_pay_stripe_connect_woo_transfer_percentage' ),
+                'bsd_spscwt_amount' => get_option( 'bsd_spscwt_amount' ),
+                'secretTestKey'     => $wc_stripe_test_secret_key,
+                'secretLiveKey'     => $wc_stripe_live_secret_key,
+                'stripeInTestMode'  => $wc_stripe_test_mode,
             );
             return $data;
         }
@@ -707,7 +753,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                         return array( $success, $result_message, $transfer );
                     }
                     
-                    $transfer_amount = $this->calculate_transfer_amount( $order_id, $default_percentage );
+                    $transfer_amount = $this->calculate_transfer_amount( $order_id, $default_percentage, $data_keys );
                     
                     if ( !$transfer_amount ) {
                         $result_message = 'Error calculating transfer amount.';
@@ -778,38 +824,164 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             // If no return false
             return false;
         }
+        
+        public function bsd_variable_product_fields( $loop, $variation_data, $variation )
+        {
+            if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
+                
+                if ( \BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code() ) {
+                    $_bsd_spscwt_product_type = get_post_meta( $variation->ID, '_bsd_spscwt_product_type', true );
+                    $_stripe_connect_split_pay_transfer_percentage = get_post_meta( $variation->ID, '_stripe_connect_split_pay_transfer_percentage', true );
+                    $_bsd_spscwt_product_amount = get_post_meta( $variation->ID, '_bsd_spscwt_product_amount', true );
+                    ?>
+                            <p class="form-field form-row form-row-first">
+                                <label><?php 
+                    esc_html_e( 'Variable Product-Specific Transfer', 'bsd-split-pay-stripe-connect-woo' );
+                    ?></label>
+                                <select name="_bsd_spscwt_product_type[<?php 
+                    echo  $variation->ID ;
+                    ?>]" id="_bsd_spscwt_product_type[<?php 
+                    echo  $variation->ID ;
+                    ?>]" class="postform _bsd_spscwt_product_type">
+                                <option value=""><?php 
+                    esc_html_e( 'Select', 'bsd-split-pay-stripe-connect-woo' );
+                    ?></option>
+                                    <option value="percentage" <?php 
+                    echo  ( $_bsd_spscwt_product_type == "percentage" ? "selected='selected'" : "" ) ;
+                    ?>><?php 
+                    esc_html_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
+                    ?></option>
+                                    <option value="amount" <?php 
+                    echo  ( $_bsd_spscwt_product_type == "amount" ? "selected='selected'" : "" ) ;
+                    ?>><?php 
+                    esc_html_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
+                    ?></option>
+                                </select>
+                            </p>
+                            <p class="form-field form-row form-row-last bsd_scsptp <?php 
+                    echo  ( empty($_bsd_spscwt_product_type) || $_bsd_spscwt_product_type == "percentage" ? "" : "bsd_hidden" ) ;
+                    ?>"> 
+                                <label for="_stripe_connect_split_pay_transfer_percentage[<?php 
+                    echo  $variation->ID ;
+                    ?>]"><?php 
+                    esc_html_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
+                    ?></label>
+                                <input type="number" class="short wc_input_price " name="_stripe_connect_split_pay_transfer_percentage[<?php 
+                    echo  $variation->ID ;
+                    ?>]" id="_stripe_connect_split_pay_transfer_percentage[<?php 
+                    echo  $variation->ID ;
+                    ?>]" value="<?php 
+                    echo  $_stripe_connect_split_pay_transfer_percentage ;
+                    ?>" min="0" step="1">
+                            </p>
+            
+                            <p class="form-field form-row form-row-last bsd_spscwt_product_amount <?php 
+                    echo  ( $_bsd_spscwt_product_type == "amount" ? "" : "bsd_hidden" ) ;
+                    ?>">
+                                <label for="_bsd_spscwt_product_amount[<?php 
+                    echo  $variation->ID ;
+                    ?>]"><?php 
+                    esc_html_e( 'Fixed amount', 'bsd-split-pay-stripe-connect-woo' );
+                    ?></label> 
+                                <input type="number" class="short wc_input_price " name="_bsd_spscwt_product_amount[<?php 
+                    echo  $variation->ID ;
+                    ?>]" id="_bsd_spscwt_product_amount[<?php 
+                    echo  $variation->ID ;
+                    ?>]" value="<?php 
+                    echo  $_bsd_spscwt_product_amount ;
+                    ?>" min="0" step="1">
+                            </p>
+                        <?php 
+                } else {
+                    $image_path = BSD_SCSP_PLUGIN_ASSETS . '/variation-pro-features.png';
+                    $upgrade_url = '?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing';
+                    if ( function_exists( 'bsdwcscsp_fs' ) ) {
+                        $upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
+                    }
+                    ?>
+                            
+                            <div class="variation_upgrade_wrapper">
+                                <?php 
+                    echo  esc_html__( 'For variable product split transfers, please', 'bsd-split-pay-stripe-connect-woo' ) ;
+                    ?>
+                                <a href="<?php 
+                    echo  esc_url( $upgrade_url ) ;
+                    ?>"><?php 
+                    echo  esc_html__( ' Upgrade >', 'bsd-split-pay-stripe-connect-woo' ) ;
+                    ?></a>.
+                                <br/>
+                                <img src="<?php 
+                    echo  esc_attr( $image_path ) ;
+                    ?>" alt="Blurred example of Stripe Connect transfer" style="width:100%">
+                            </div>
+                        <?php 
+                }
+            
+            }
+        }
+        
+        public function bsd_variable_product_fields_save( $variation_id, $i )
+        {
+            $custom_field = $_POST['custom_field'][$variation_id];
+            if ( isset( $custom_field ) ) {
+                update_post_meta( $variation_id, 'custom_field', esc_attr( $custom_field ) );
+            }
+            $_bsd_spscwt_product_type = esc_attr( $_POST['_bsd_spscwt_product_type'][$variation_id] ) ?? null;
+            $transfer_percentage = esc_attr( $_POST['_stripe_connect_split_pay_transfer_percentage'][$variation_id] ) ?? null;
+            $_bsd_spscwt_product_amount = esc_attr( $_POST['_bsd_spscwt_product_amount'][$variation_id] ) ?? null;
+            
+            if ( empty($_bsd_spscwt_product_type) ) {
+                delete_post_meta( $variation_id, '_bsd_spscwt_product_type' );
+                delete_post_meta( $variation_id, '_stripe_connect_split_pay_transfer_percentage' );
+                delete_post_meta( $variation_id, '_bsd_spscwt_product_amount' );
+            } else {
+                update_post_meta( $variation_id, '_bsd_spscwt_product_type', $_bsd_spscwt_product_type );
+            }
+            
+            
+            if ( $transfer_percentage === null ) {
+                delete_post_meta( $variation_id, '_stripe_connect_split_pay_transfer_percentage' );
+            } else {
+                update_post_meta( $variation_id, '_stripe_connect_split_pay_transfer_percentage', floatval( $transfer_percentage ) );
+            }
+            
+            
+            if ( empty($_bsd_spscwt_product_amount) ) {
+                delete_post_meta( $variation_id, '_bsd_spscwt_product_amount' );
+            } else {
+                update_post_meta( $variation_id, '_bsd_spscwt_product_amount', floatval( $_bsd_spscwt_product_amount ) );
+            }
+        
+        }
     
     }
 }
 // class_exists check
-if ( !function_exists( 'bsd_wcsc_get_amount' ) ) {
-    function bsd_wcsc_get_amount( $total, $currency = '' )
-    {
-        $zero_decimals = array(
-            'BIF',
-            'CLP',
-            'DJF',
-            'GNF',
-            'JPY',
-            'KMF',
-            'KRW',
-            'MGA',
-            'PYG',
-            'RWF',
-            'VND',
-            'VUV',
-            'XAF',
-            'XOF',
-            'XPF'
-        );
-        if ( empty($currency) ) {
-            $currency = get_woocommerce_currency();
-        }
-        $currency = strtoupper( $currency );
-        if ( !in_array( $currency, $zero_decimals ) ) {
-            $total *= 100;
-        }
-        return round( $total );
+function bsd_wcsc_get_amount( $total, $currency = '' )
+{
+    $zero_decimals = array(
+        'BIF',
+        'CLP',
+        'DJF',
+        'GNF',
+        'JPY',
+        'KMF',
+        'KRW',
+        'MGA',
+        'PYG',
+        'RWF',
+        'VND',
+        'VUV',
+        'XAF',
+        'XOF',
+        'XPF'
+    );
+    if ( empty($currency) ) {
+        $currency = get_woocommerce_currency();
     }
-
+    $currency = strtoupper( $currency );
+    if ( !in_array( $currency, $zero_decimals ) ) {
+        $total *= 100;
+    }
+    return round( $total );
 }
