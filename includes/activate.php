@@ -3,13 +3,45 @@
 namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc;
 
 if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_plugin')) {
-	function bsd_scsp_activate_plugin()
-	{
-		if (version_compare(get_bloginfo('version'), '5.0', '<')) {
-			wp_die(__('You must update WordPress to use this plugin.', 'bsd-split-pay-stripe-connect-woo'));
-		}
+    function bsd_scsp_activate_plugin()
+    {
+        if (version_compare(get_bloginfo('version'), '5.0', '<')) {
+            wp_die(__('You must update WordPress to use this plugin.', 'bsd-split-pay-stripe-connect-woo'));
+        }
+        try {
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            global $wpdb;
+            $table_prefix = $wpdb->prefix;
+            $table_name = $table_prefix . 'bsd_scsp_transfer_log';
 
-		/* global $wpdb, $bsd_stripe_account_tbl_ver;
+            if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") != $table_name) {
+                // dbDelta( "SET sql_mode = '';" );
+                $sql = 'CREATE TABLE ' . $table_name . '(
+                        id INT NOT NULL AUTO_INCREMENT
+                        , wc_order_id BIGINT UNSIGNED
+                        , charge_amount decimal(10,2)
+                        , transfer_amount decimal(10,2)
+                        , charge_id VARCHAR(50)
+                        , charge_date DATETIME
+                        , charge_description VARCHAR(200)
+                        , transfer_id VARCHAR(50)
+                        , transfer_destination VARCHAR(50)
+                        , stripe_mode VARCHAR(5)
+                        , date_created DATETIME NOT NULL DEFAULT "0000-00-00 00:00:00"
+                        , date_modified DATETIME NOT NULL DEFAULT "0000-00-00 00:00:00"
+                        , PRIMARY KEY (id)
+              ) ENGINE=InnoDB ' .  $wpdb->get_charset_collate() . ';';
+
+                $is_table_created = dbDelta($sql);
+            }
+
+            return true;
+        } catch (\Exception $e) {
+            error_log('[BSD Split Pay for Stripe Connect on Woo Activation] Error creating database table: ' . $table_name);
+            return false;
+        }
+
+        /* global $wpdb, $bsd_stripe_account_tbl_ver;
 		$bsd_stripe_account_tbl_installed_ver = get_option("bsd_stripe_account_tbl_ver");
 		if ($bsd_stripe_account_tbl_installed_ver != $bsd_stripe_account_tbl_ver) {
 			$charset_collate = $wpdb->get_charset_collate();
@@ -26,5 +58,5 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_plu
 
 			add_option('bsd_stripe_account_tbl_ver', $bsd_stripe_account_tbl_ver);
 		} */
-	}
+    }
 }

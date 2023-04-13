@@ -154,19 +154,23 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_settin
 if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_settings_section')) {
 	function bsd_scsp_settings_section()
 	{
-		$upgrade_url = '?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing';
+        
+            $upgrade_url = '?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing';
 
-		if (function_exists('bsdwcscsp_fs')) {
-			$upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
-		}
+            if (function_exists('bsdwcscsp_fs')) {
+                $upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
+            }
 
-		$text = 'The Connected Stripe Account ID should be the Account ID for one of your connected accounts. You can easily onboard connected accounts in the Stripe Dashboard.';
-		$text .= ' In the future, we plan to have a simple mechanism for onboarding vendors through the WordPress Dashboard.';
-		$text .= ' For questions about how to configure the settings below, please refer to our';
-		$text .= ' <a href="https://docs.splitpayplugin.com/" target="_blank">Documentation</a>.';
-		$text .= ' <a href="' . esc_url($upgrade_url) . '" target="_blank">' . esc_html(__('Upgrade Now >', 'bsd-split-pay-stripe-connect-woo')) . '</a>';
+            $text = 'The Connected Stripe Account ID should be the Account ID for one of your connected accounts. You can easily onboard connected accounts in the Stripe Dashboard.';
+            $text .= ' In the future, we plan to have a simple mechanism for onboarding vendors through the WordPress Dashboard.';
+            $text .= ' For questions about how to configure the settings below, please refer to our';
+            $text .= ' <a href="https://docs.splitpayplugin.com/" target="_blank">Documentation</a>.';
+            if (!(\BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code())) {
+                $text .= ' <a href="' . esc_url($upgrade_url) . '" target="_blank">' . esc_html(__('Upgrade Now >', 'bsd-split-pay-stripe-connect-woo')) . '</a>';
+            }
 
-		echo '<p>' . wp_kses_post($text) . ' </p>';
+            echo '<p>' . wp_kses_post($text) . ' </p>';
+        
 	}
 }
 
