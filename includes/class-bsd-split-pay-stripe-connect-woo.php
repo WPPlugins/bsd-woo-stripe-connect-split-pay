@@ -572,13 +572,19 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             $request_body = json_decode( $request_body );
             switch ( $event_type ) {
                 case 'charge.succeeded':
-                    $source_id = $request_body->data->object->source->id;
+                    $source_id = ( isset( $request_body->data->object->source->id ) ? $request_body->data->object->source->id : "" );
                     break;
                 case 'payment_intent.succeeded':
-                    $source_id = $request_body->data->object->source;
+                    $source_id = ( isset( $request_body->data->object->source ) ? $request_body->data->object->source : "" );
+                    
+                    if ( empty($source_id) ) {
+                        \WC_Stripe_Logger::log( $this->log_prefix . ' payment_method : ' . print_r( $request_body->data->object->payment_method, true ) );
+                        $source_id = ( isset( $request_body->data->object->payment_method ) ? $request_body->data->object->payment_method : "" );
+                    }
+                    
                     break;
                 case 'source.chargeable':
-                    $source_id = $request_body->data->object->id;
+                    $source_id = ( isset( $request_body->data->object->id ) ? $request_body->data->object->id : "" );
                     break;
             }
             return $source_id;
@@ -815,6 +821,13 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         {
             // Look for source id
             $source_id = $this->get_source_id( $request_body );
+            
+            if ( empty($source_id) ) {
+                \WC_Stripe_Logger::log( $this->log_prefix . ' source_id not found: ' . print_r( $source_id, true ) );
+                return false;
+            }
+            
+            \WC_Stripe_Logger::log( $this->log_prefix . ' source_id : ' . print_r( $source_id, true ) );
             // Check with Woo to see if it's a valid order
             $order = \WC_Stripe_Helper::get_order_by_source_id( $source_id );
             // If yes return true
