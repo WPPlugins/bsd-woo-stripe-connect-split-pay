@@ -74,7 +74,7 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_settin
 			array(
 				'type'              => 'number',
 				'show_in_rest'      => true,
-				'sanitize_callback' => __NAMESPACE__ . '\\bsd_scsp_settings_int_sanitize'
+				'sanitize_callback' => 'sanitize_text_field'
 			)
 		);
 
@@ -183,7 +183,7 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_settin
 			if ($input['quantity'] > 100)
 				$input['quantity'] = 100;
 		} else {
-			$input = absint($input);
+			$input = floatval($input);
 
 			if ($input > 100)
 				$input = 100;
@@ -281,6 +281,12 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_split_pay_s
 if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_spscwt_type_cb')) {
 	function bsd_spscwt_type_cb()
 	{
+
+        $upgrade_url = BSD_SCSP_PLUGIN_UPGRADE_URL;
+
+		if (function_exists('bsdwcscsp_fs')) {
+			$upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
+		}
         $bsd_spscwt_type = get_option('bsd_spscwt_type');
         // echo esc_attr($bsd_spscwt_type ?? "");
 
@@ -303,16 +309,25 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_spscwt_type
             ?>
         </select>
         
-        <input type='number' min='0' step='1' id='bsd_split_pay_stripe_connect_woo_transfer_percentage' name='bsd_split_pay_stripe_connect_woo_transfer_percentage' value="<?php echo esc_attr($bsd_split_pay_stripe_connect_woo_transfer_percentage ?? ""); ?>" class="bsd_spscwtp_input <?php echo (empty($bsd_spscwt_type) || $bsd_spscwt_type == "percentage")? "":"bsd_hidden"; ?>"  />
-
-        <input type='number' min='0' step='1' id='bsd_spscwt_amount' name='bsd_spscwt_amount' value="<?php echo esc_attr($bsd_spscwt_amount ?? ""); ?>" class="bsd_spscwt_amount <?php echo ($bsd_spscwt_type == "amount")? "":"bsd_hidden"; ?>"  />
-        <?php  
-        $upgrade_url = BSD_SCSP_PLUGIN_UPGRADE_URL;
-
-		if (function_exists('bsdwcscsp_fs')) {
-			$upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
-		}
+        <?php 
+            if (\BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code()) {
         ?>
+                <input type='number' min='0' step=".01" id='bsd_split_pay_stripe_connect_woo_transfer_percentage' name='bsd_split_pay_stripe_connect_woo_transfer_percentage' value="<?php echo esc_attr($bsd_split_pay_stripe_connect_woo_transfer_percentage ?? ""); ?>" class="bsd_spscwtp_input <?php echo (empty($bsd_spscwt_type) || $bsd_spscwt_type == "percentage")? "":"bsd_hidden"; ?>"   />
+
+                <input type='number' min='0' step=".01" id='bsd_spscwt_amount' name='bsd_spscwt_amount' value="<?php echo esc_attr($bsd_spscwt_amount ?? ""); ?>" class="bsd_spscwt_amount <?php echo ($bsd_spscwt_type == "amount")? "":"bsd_hidden"; ?>"  />
+        <?php
+            }else{
+        ?>
+                <div class="percentage_wrapper">
+                    <input type='number' min='0' step="1" id='bsd_split_pay_stripe_connect_woo_transfer_percentage' name='bsd_split_pay_stripe_connect_woo_transfer_percentage' value="<?php echo esc_attr($bsd_split_pay_stripe_connect_woo_transfer_percentage ?? ""); ?>" class="bsd_spscwtp_input <?php echo (empty($bsd_spscwt_type) || $bsd_spscwt_type == "percentage")? "":"bsd_hidden"; ?>"   />
+                    <p class="bsd-scsp-helper-text"><?php esc_html_e("To accept decimal based amounts, like 6.49%, please" , 'bsd-split-pay-stripe-connect-woo'); ?> <a href="<?php echo esc_url($upgrade_url); ?>"><?php esc_html_e("Upgrade >" , 'bsd-split-pay-stripe-connect-woo'); ?></a>.</p>
+                </div>
+
+                
+        <?php
+            } 
+        ?>
+        
             <p class="bsd-scsp-helper-text"><?php echo __("Used if a product-level transfer value is not set."); ?></p>
         <?php
         if (!(\BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code())) { ?>

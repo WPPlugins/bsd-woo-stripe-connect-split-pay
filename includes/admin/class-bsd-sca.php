@@ -113,33 +113,40 @@ if (!class_exists('namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
 
 
                 if (!empty($woocommerce_stripe_settings) && !empty($secret_key)) {
-                    $stripe = new \Stripe\StripeClient(
-                        $secret_key
-                    );
-                    $accounts = $stripe->accounts->all(['limit' => BSD_SCSP_SCA_PER_PAGE]);
-                    if ($accounts && is_array($accounts->data)) {
-                        $accIndex = 0;
-                        foreach ($accounts->data as $acc) {
-                            $account_id = $acc->id;
-                            $account_name = $acc->business_profile->name;
-
-                            $wpdb->query(
-                                $wpdb->prepare(
-                                    "insert into " . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . " (bsd_account_id, bsd_account_name) values (%s, %s)",
-                                    array(
-                                        $account_id,
-                                        $account_name
+                    try{
+                        $stripe = new \Stripe\StripeClient(
+                            $secret_key
+                        );
+                        $accounts = $stripe->accounts->all(['limit' => BSD_SCSP_SCA_PER_PAGE]);
+                        if ($accounts && is_array($accounts->data)) {
+                            $accIndex = 0;
+                            foreach ($accounts->data as $acc) {
+                                $account_id = $acc->id;
+                                $account_name = $acc->business_profile->name;
+    
+                                $wpdb->query(
+                                    $wpdb->prepare(
+                                        "insert into " . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . " (bsd_account_id, bsd_account_name) values (%s, %s)",
+                                        array(
+                                            $account_id,
+                                            $account_name
+                                        )
                                     )
-                                )
-                            );
-
-                            $accIndex++;
+                                );
+    
+                                $accIndex++;
+                            }
+                            update_option("last_fetched_account", $account_id);
                         }
-                        update_option("last_fetched_account", $account_id);
+                        if (!$accounts->has_more) {
+                            update_option("is_all_sca_fetched", true);
+                        }
+                    }catch(\Exception $e){
+                        $_SESSION["ifae_notice"] = $e->getMessage();
+                        
+                        add_action('admin_notices', array($this, 'initial_fetch_acc_exceptions'));
                     }
-                    if (!$accounts->has_more) {
-                        update_option("is_all_sca_fetched", true);
-                    }
+                    
 
 
                     // update_option("stripe_get_all_accounts", "1");
@@ -151,6 +158,15 @@ if (!class_exists('namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
 					'acct_1Ll5xmPMeveCO27t',
 					['tos_acceptance' => ['date' => time(), 'ip' => $_SERVER["REMOTE_ADDR"]]]
 				);  */
+        }
+
+        public function initial_fetch_acc_exceptions(){
+            if(isset($_SESSION["ifae_notice"]) && !empty($_SESSION["ifae_notice"])){
+                echo '<div class="notice notice-error is-dismissible">
+                    <p><strong>Split Pay for Stripe Connect on WooCommerce</strong>: '.$_SESSION["ifae_notice"].'</p>
+                </div>';
+            }
+                
         }
 
         public function get_stored_accounts()

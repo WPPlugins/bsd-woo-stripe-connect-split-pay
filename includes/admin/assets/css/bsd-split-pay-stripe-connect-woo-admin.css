@@ -232,3 +232,11 @@ input#bsd_split_pay_stripe_connect_woo_stripe_connected_account {
     align-items: center;
     gap: 10px;
 }
+
+.percentage_wrapper {
+    display: flex;
+    align-items: center;
+}
+.percentage_wrapper p.bsd-scsp-helper-text {
+    margin-left: 15px;
+}
