@@ -309,12 +309,42 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             $order = wc_get_order( $order_id );
             $order_items = array();
             $ordered_items = $order->get_items();
+            $applied_coupon_arry = array();
+            $fixed_cart_discounted_amount = 0;
+            foreach ( $order->get_coupons() as $coupon ) {
+                $applied_coupon_arry[] = array(
+                    "code"          => ( isset( $coupon->get_data()["meta_data"][0]->get_data()["value"]["code"] ) ? $coupon->get_data()["meta_data"][0]->get_data()["value"]["code"] : "" ),
+                    "discount_type" => ( isset( $coupon->get_data()["meta_data"][0]->get_data()["value"]["discount_type"] ) ? $coupon->get_data()["meta_data"][0]->get_data()["value"]["discount_type"] : "" ),
+                    "discount"      => ( isset( $coupon->get_data()["discount"] ) ? $coupon->get_data()["discount"] : "" ),
+                    "product_ids"   => ( isset( $coupon->get_data()["meta_data"][0]->get_data()["value"]["product_ids"] ) ? $coupon->get_data()["meta_data"][0]->get_data()["value"]["product_ids"] : [] ),
+                );
+            }
+            if ( !empty($applied_coupon_arry) ) {
+                foreach ( $applied_coupon_arry as $acak ) {
+                    if ( empty($acak["product_ids"]) ) {
+                        $fixed_cart_discounted_amount = $fixed_cart_discounted_amount + $acak["discount"];
+                    }
+                }
+            }
             foreach ( $ordered_items as $item ) {
                 $product = $item->get_product();
                 $product_id = $item->get_product_id();
                 $product_price = $product->get_price();
                 $quantity = $item->get_quantity();
-                $product_price = $product_price * $quantity;
+                $product_discount = 0;
+                if ( !empty($applied_coupon_arry) ) {
+                    foreach ( $applied_coupon_arry as $acak ) {
+                        
+                        if ( !empty($acak["product_ids"]) && in_array( $product_id, $acak["product_ids"] ) ) {
+                            $product_discount = $acak["discount"];
+                            break;
+                        }
+                    
+                    }
+                }
+                \WC_Stripe_Logger::log( $this->log_prefix . ': product original price ' . print_r( $product_price, true ) );
+                $product_price = ($product_price - $product_discount) * $quantity;
+                \WC_Stripe_Logger::log( $this->log_prefix . ': product discounted price ' . print_r( $product_price, true ) );
                 $product_transfer_amount = 0;
                 // \WC_Stripe_Logger::log($this->log_prefix . ': product is_type id ' . print_r($product->get_type(), true));
                 
@@ -389,7 +419,12 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 }
                 
                 \WC_Stripe_Logger::log( $this->log_prefix . ': product_price ' . print_r( $product_price, true ) );
+                \WC_Stripe_Logger::log( $this->log_prefix . ': product_transfer_amount ' . print_r( $product_transfer_amount, true ) );
                 $total_transfer_amount = $total_transfer_amount + $product_transfer_amount;
+            }
+            \WC_Stripe_Logger::log( $this->log_prefix . ': total_transfer_amount before discount_amount substracted ' . print_r( $total_transfer_amount, true ) );
+            if ( $fixed_cart_discounted_amount ) {
+                $total_transfer_amount = $total_transfer_amount - (int) $fixed_cart_discounted_amount;
             }
             \WC_Stripe_Logger::log( $this->log_prefix . ': total_transfer_amount before subtotal ' . print_r( $total_transfer_amount, true ) );
             // $total_transfer_amount = $total_transfer_amount * 100;

@@ -207,6 +207,7 @@ function fetch_account_ajax() {
                 $("#sync_btn_text").show();
                 $("#sync_accounts_btn .bsd_loader").hide();
                 $("#sync_accounts_btn").removeClass("disabled");
+                alert(response.message);
             }
 
         }

@@ -204,69 +204,81 @@ if (!class_exists('namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
 
 
             if (!empty($woocommerce_stripe_settings) && !empty($secret_key)) {
-                $stripe = new \Stripe\StripeClient(
-                    $secret_key
-                );
-                $last_fetched_account = get_option("last_fetched_account", false);
-                $account_args = [
-                    'limit' => $per_page,
-                ];
-                if ($last_fetched_account) {
-                    $account_args['starting_after'] = $last_fetched_account;
-                }
-                $accounts = $stripe->accounts->all($account_args);
+                try{
+                    $stripe = new \Stripe\StripeClient(
+                        $secret_key
+                    );
+                    $last_fetched_account = get_option("last_fetched_account", false);
+                    $account_args = [
+                        'limit' => $per_page,
+                    ];
+                    if ($last_fetched_account) {
+                        $account_args['starting_after'] = $last_fetched_account;
+                    }
+                    $accounts = $stripe->accounts->all($account_args);
 
-                if ($accounts && is_array($accounts->data)) {
-                    $accIndex = 0;
-                    $get_all_accounts = array();
-                    foreach ($accounts->data as $acc) {
-                        $account_id = $acc->id;
-                        $account_name = $acc->business_profile->name;
-                        $row = $wpdb->get_row(
-                            $wpdb->prepare(
-                                "select * from " . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . "  where bsd_account_id = %s",
-                                $account_id
-                            ),
-                            ARRAY_A
-                        );
-
-                        if (empty($row)) {
-                            $wpdb->query(
+                    if ($accounts && is_array($accounts->data)) {
+                        $accIndex = 0;
+                        $get_all_accounts = array();
+                        foreach ($accounts->data as $acc) {
+                            $account_id = $acc->id;
+                            $account_name = $acc->business_profile->name;
+                            $row = $wpdb->get_row(
                                 $wpdb->prepare(
-                                    "insert into " . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . " (bsd_account_id, bsd_account_name) values (%s, %s)",
-                                    array(
-                                        $account_id,
-                                        $account_name
-                                    )
-                                )
+                                    "select * from " . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . "  where bsd_account_id = %s",
+                                    $account_id
+                                ),
+                                ARRAY_A
                             );
 
-                            $get_all_accounts[$accIndex]["account_id"] = $account_id;
-                            $get_all_accounts[$accIndex]["account_name"] = $account_name;
-                            $accIndex++;
+                            if (empty($row)) {
+                                $wpdb->query(
+                                    $wpdb->prepare(
+                                        "insert into " . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . " (bsd_account_id, bsd_account_name) values (%s, %s)",
+                                        array(
+                                            $account_id,
+                                            $account_name
+                                        )
+                                    )
+                                );
+
+                                $get_all_accounts[$accIndex]["account_id"] = $account_id;
+                                $get_all_accounts[$accIndex]["account_name"] = $account_name;
+                                $accIndex++;
+                            }
+                        }
+                        update_option("last_fetched_account", $account_id);
+                    }
+
+                    if ($accounts->has_more) {
+                        $send_ajax_data = array(
+                            "is_finished" => false,
+                            "current_page" => $page + 1,
+                            "offset" => $page * $per_page,
+                            "per_page" => $per_page,
+                            "new_account_ids" => $get_all_accounts
+                        );
+                    } else {
+                        $send_ajax_data = array(
+                            "is_finished" => true,
+                            "message" => __("All accounts synchronized.", 'bsd-split-pay-stripe-connect-woo')
+                        );
+                        
+                        if (!empty($get_all_accounts)) {
+                            $send_ajax_data["new_account_ids"] = $get_all_accounts;
+                            update_option("is_all_sca_fetched", true);
                         }
                     }
-                    update_option("last_fetched_account", $account_id);
-                }
-
-                if ($accounts->has_more) {
-                    $send_ajax_data = array(
-                        "is_finished" => false,
-                        "current_page" => $page + 1,
-                        "offset" => $page * $per_page,
-                        "per_page" => $per_page,
-                        "new_account_ids" => $get_all_accounts
-                    );
-                } else {
+                }catch(\Exception $e){
+                    
                     $send_ajax_data = array(
                         "is_finished" => true,
+                        "message" => $e->getMessage()
                     );
-                    if (!empty($get_all_accounts)) {
-                        $send_ajax_data["new_account_ids"] = $get_all_accounts;
-                        update_option("is_all_sca_fetched", true);
-                    }
+                    
                 }
             } else {
+                
                 $send_ajax_data = array(
                     "is_finished" => true,
                 );
