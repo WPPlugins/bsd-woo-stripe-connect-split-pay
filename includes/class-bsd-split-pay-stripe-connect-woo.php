@@ -307,30 +307,46 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         {
             $total_transfer_amount = 0;
             $order = wc_get_order( $order_id );
-            $order_items = array();
             $ordered_items = $order->get_items();
             $applied_coupon_arry = array();
             $fixed_cart_discounted_amount = 0;
+            $fixed_cart_percentage_discounted_amount = 0;
             foreach ( $order->get_coupons() as $coupon ) {
                 $applied_coupon_arry[] = array(
-                    "code"          => ( isset( $coupon->get_data()["meta_data"][0]->get_data()["value"]["code"] ) ? $coupon->get_data()["meta_data"][0]->get_data()["value"]["code"] : "" ),
-                    "discount_type" => ( isset( $coupon->get_data()["meta_data"][0]->get_data()["value"]["discount_type"] ) ? $coupon->get_data()["meta_data"][0]->get_data()["value"]["discount_type"] : "" ),
-                    "discount"      => ( isset( $coupon->get_data()["discount"] ) ? $coupon->get_data()["discount"] : "" ),
-                    "product_ids"   => ( isset( $coupon->get_data()["meta_data"][0]->get_data()["value"]["product_ids"] ) ? $coupon->get_data()["meta_data"][0]->get_data()["value"]["product_ids"] : [] ),
+                    "code"            => ( isset( $coupon->get_data()["meta_data"][0]->get_data()["value"]["code"] ) ? $coupon->get_data()["meta_data"][0]->get_data()["value"]["code"] : "" ),
+                    "discount_type"   => ( isset( $coupon->get_data()["meta_data"][0]->get_data()["value"]["discount_type"] ) ? $coupon->get_data()["meta_data"][0]->get_data()["value"]["discount_type"] : "" ),
+                    "discount"        => ( isset( $coupon->get_data()["discount"] ) ? $coupon->get_data()["discount"] : "" ),
+                    "discount_amount" => ( isset( $coupon->get_data()["meta_data"][0]->get_data()["value"]["amount"] ) ? $coupon->get_data()["meta_data"][0]->get_data()["value"]["amount"] : "" ),
+                    "product_ids"     => ( isset( $coupon->get_data()["meta_data"][0]->get_data()["value"]["product_ids"] ) ? $coupon->get_data()["meta_data"][0]->get_data()["value"]["product_ids"] : [] ),
                 );
             }
+            \WC_Stripe_Logger::log( $this->log_prefix . ': applied_coupon_arry ' . print_r( $applied_coupon_arry, true ) );
             if ( !empty($applied_coupon_arry) ) {
                 foreach ( $applied_coupon_arry as $acak ) {
-                    if ( empty($acak["product_ids"]) ) {
+                    
+                    if ( empty($acak["product_ids"]) && $acak["discount_type"] == "fixed_cart" ) {
                         $fixed_cart_discounted_amount = $fixed_cart_discounted_amount + $acak["discount"];
+                    } else {
+                        if ( empty($acak["product_ids"]) && $acak["discount_type"] == "percent" ) {
+                            $fixed_cart_percentage_discounted_amount = $acak["discount_amount"];
+                        }
                     }
+                
                 }
             }
+            \WC_Stripe_Logger::log( $this->log_prefix . ': fixed_cart_discounted_amount ' . print_r( $fixed_cart_discounted_amount, true ) );
+            $data_array = array();
             foreach ( $ordered_items as $item ) {
                 $product = $item->get_product();
                 $product_id = $item->get_product_id();
+                if ( $product->is_type( 'variation' ) ) {
+                    $variation_id = $product->get_variation_id();
+                }
                 $product_price = $product->get_price();
                 $quantity = $item->get_quantity();
+                $data_array[$product_id]["product_id"] = $product_id;
+                $data_array[$product_id]["single_product_original_price"] = $product_price;
+                $data_array[$product_id]["product_quantity"] = $quantity;
                 $product_discount = 0;
                 if ( !empty($applied_coupon_arry) ) {
                     foreach ( $applied_coupon_arry as $acak ) {
@@ -339,14 +355,19 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                             $product_discount = $acak["discount"];
                             break;
                         }
+                        
+                        
+                        if ( !empty($acak["product_ids"]) && in_array( $variation_id, $acak["product_ids"] ) ) {
+                            $product_discount = $acak["discount"];
+                            break;
+                        }
                     
                     }
                 }
-                \WC_Stripe_Logger::log( $this->log_prefix . ': product original price ' . print_r( $product_price, true ) );
-                $product_price = ($product_price - $product_discount) * $quantity;
-                \WC_Stripe_Logger::log( $this->log_prefix . ': product discounted price ' . print_r( $product_price, true ) );
-                $product_transfer_amount = 0;
-                // \WC_Stripe_Logger::log($this->log_prefix . ': product is_type id ' . print_r($product->get_type(), true));
+                $data_array[$product_id]["product_discount"] = $product_discount;
+                $product_price = $product_price * $quantity;
+                $data_array[$product_id]["product_price_x_qty"] = $product_price;
+                $data_array[$product_id]["product_discounted_price_x_qty"] = $product_price - $product_discount;
                 
                 if ( $product->is_type( 'simple' ) ) {
                     $_bsd_spscwt_product_type = get_post_meta( $product_id, '_bsd_spscwt_product_type', true );
@@ -364,68 +385,117 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 
                 }
                 
+                $data_array[$product_id]["product_type"] = $product->get_type();
                 if ( !$product_price ) {
                     continue;
                 }
                 
                 if ( empty($_bsd_spscwt_product_type) ) {
+                    $data_array[$product_id]["transfer_level"] = "global";
+                    $data_array[$product_id]["transfer_type"] = $data_keys["bsd_spscwt_type"];
                     
                     if ( $data_keys["bsd_spscwt_type"] == "amount" ) {
-                        \WC_Stripe_Logger::log( $this->log_prefix . ': global level fixed transfer amount without quantity ' . print_r( $data_keys["bsd_spscwt_amount"], true ) );
-                        $product_transfer_amount = floatval( $data_keys["bsd_spscwt_amount"] ) * $quantity;
-                        \WC_Stripe_Logger::log( $this->log_prefix . ': global level fixed transfer amount ' . print_r( $product_transfer_amount, true ) );
+                        $data_array[$product_id]["transfer_percentage_or_amount"] = $data_keys["bsd_spscwt_amount"];
                     } else {
                         
                         if ( !empty($product_transfer_percentage) ) {
-                            $product_transfer_percentage = $product_transfer_percentage / 100;
-                            $product_transfer_amount = $product_price * $product_transfer_percentage;
-                            \WC_Stripe_Logger::log( $this->log_prefix . ': product level percentage transfer amount ' . print_r( $product_transfer_amount, true ) );
+                            $data_array[$product_id]["transfer_percentage_or_amount"] = $product_transfer_percentage;
                         } else {
-                            $product_transfer_amount = $product_price * $default_percentage;
-                            \WC_Stripe_Logger::log( $this->log_prefix . ': global level percentage transfer amount ' . print_r( $product_transfer_amount, true ) );
+                            $data_array[$product_id]["transfer_percentage_or_amount"] = $default_percentage;
                         }
                     
                     }
                 
                 } else {
+                    $data_array[$product_id]["transfer_level"] = "product";
+                    $data_array[$product_id]["transfer_type"] = $_bsd_spscwt_product_type;
                     
-                    if ( $_bsd_spscwt_product_type == "percentage" ) {
+                    if ( $_bsd_spscwt_product_type == "amount" ) {
                         
-                        if ( $product_transfer_percentage ) {
-                            $product_transfer_percentage = $product_transfer_percentage / 100;
-                            $product_transfer_amount = $product_price * $product_transfer_percentage;
-                            \WC_Stripe_Logger::log( $this->log_prefix . ': product level percentage transfer amount ' . print_r( $product_transfer_amount, true ) );
+                        if ( $product_price > $_bsd_spscwt_product_amount ) {
+                            $data_array[$product_id]["transfer_percentage_or_amount"] = $_bsd_spscwt_product_amount;
+                        } else {
+                            $data_array[$product_id]["transfer_percentage_or_amount"] = $product_price;
                         }
                     
                     } else {
-                        if ( $_bsd_spscwt_product_type == "amount" ) {
-                            
-                            if ( $_bsd_spscwt_product_amount ) {
-                                $_bsd_spscwt_product_amount = $_bsd_spscwt_product_amount * $quantity;
-                                
-                                if ( $product_price > $_bsd_spscwt_product_amount ) {
-                                    $product_transfer_amount = $_bsd_spscwt_product_amount;
-                                    \WC_Stripe_Logger::log( $this->log_prefix . ': product level fixed transfer amount ' . print_r( $product_transfer_amount, true ) );
-                                } else {
-                                    $product_transfer_amount = $product_price;
-                                    \WC_Stripe_Logger::log( $this->log_prefix . ': product level fixed transfer amount exceeds ' . print_r( $product_transfer_amount, true ) );
-                                }
-                            
-                            }
                         
+                        if ( !empty($product_transfer_percentage) ) {
+                            $data_array[$product_id]["transfer_percentage_or_amount"] = $product_transfer_percentage;
+                        } else {
+                            $data_array[$product_id]["transfer_percentage_or_amount"] = $default_percentage;
                         }
+                    
                     }
                 
                 }
+            
+            }
+            \WC_Stripe_Logger::log( $this->log_prefix . ': data_array before calculation ' . print_r( $data_array, true ) );
+            $total_global_transfer_amount = 0;
+            $global_product_discounted_price_x_qty_total = 0;
+            $global_product_price_x_qty = 0;
+            $product_discounted_price_x_qty_total = 0;
+            $global_product_qty_total = 0;
+            if ( !empty($data_array) ) {
+                foreach ( $data_array as $dak => $dav ) {
+                    
+                    if ( $dav["transfer_level"] == "global" ) {
+                        
+                        if ( !empty($fixed_cart_percentage_discounted_amount) ) {
+                            $fcpdam = $fixed_cart_percentage_discounted_amount / 100;
+                            $data_array[$dak]["fxd_crt_prcntg_dscunt_amt"] = $dav["product_price_x_qty"] * $fcpdam;
+                            $data_array[$dak]["product_discounted_price_x_qty"] = $dav["product_discounted_price_x_qty"] - $data_array[$dak]["fxd_crt_prcntg_dscunt_amt"];
+                            $global_product_discounted_price_x_qty_total += $data_array[$dak]["product_discounted_price_x_qty"];
+                        } else {
+                            $global_product_discounted_price_x_qty_total += $dav["product_discounted_price_x_qty"];
+                        }
+                        
+                        $global_product_price_x_qty += $dav["product_price_x_qty"];
+                        $global_product_qty_total += $dav["product_quantity"];
+                    } else {
+                        
+                        if ( !empty($fixed_cart_percentage_discounted_amount) ) {
+                            $fcpdam = $fixed_cart_percentage_discounted_amount / 100;
+                            $data_array[$dak]["fxd_crt_prcntg_dscunt_amt"] = $dav["product_price_x_qty"] * $fcpdam;
+                            $data_array[$dak]["product_discounted_price_x_qty"] = $dav["product_discounted_price_x_qty"] - $data_array[$dak]["fxd_crt_prcntg_dscunt_amt"];
+                            $dav["product_discounted_price_x_qty"] = $data_array[$dak]["product_discounted_price_x_qty"];
+                        }
+                        
+                        
+                        if ( $dav["transfer_type"] == "percentage" ) {
+                            $percentage_amount = $dav["transfer_percentage_or_amount"] / 100;
+                            $product_discounted_price_x_qty_total += $dav["product_discounted_price_x_qty"] * $percentage_amount;
+                        } else {
+                            $product_discounted_price_x_qty_total += $dav["transfer_percentage_or_amount"];
+                        }
+                    
+                    }
                 
-                \WC_Stripe_Logger::log( $this->log_prefix . ': product_price ' . print_r( $product_price, true ) );
-                \WC_Stripe_Logger::log( $this->log_prefix . ': product_transfer_amount ' . print_r( $product_transfer_amount, true ) );
-                $total_transfer_amount = $total_transfer_amount + $product_transfer_amount;
+                }
             }
-            \WC_Stripe_Logger::log( $this->log_prefix . ': total_transfer_amount before discount_amount substracted ' . print_r( $total_transfer_amount, true ) );
-            if ( $fixed_cart_discounted_amount ) {
-                $total_transfer_amount = $total_transfer_amount - (int) $fixed_cart_discounted_amount;
+            \WC_Stripe_Logger::log( $this->log_prefix . ': data_array after calculation ' . print_r( $data_array, true ) );
+            \WC_Stripe_Logger::log( $this->log_prefix . ': global_product_discounted_price_x_qty_total ' . print_r( $global_product_discounted_price_x_qty_total, true ) );
+            \WC_Stripe_Logger::log( $this->log_prefix . ': product_discounted_price_x_qty_total ' . print_r( $product_discounted_price_x_qty_total, true ) );
+            
+            if ( !empty($fixed_cart_discounted_amount) ) {
+                $total_global_transfer_amount = $global_product_discounted_price_x_qty_total - $fixed_cart_discounted_amount;
+                \WC_Stripe_Logger::log( $this->log_prefix . ': fixed_cart_discounted_amount ' . print_r( $fixed_cart_discounted_amount, true ) );
+            } else {
+                $total_global_transfer_amount = $global_product_discounted_price_x_qty_total;
             }
+            
+            \WC_Stripe_Logger::log( $this->log_prefix . ': total_global_transfer_amount ' . print_r( $total_global_transfer_amount, true ) );
+            \WC_Stripe_Logger::log( $this->log_prefix . ': data_keys["bsd_spscwt_type"] ' . print_r( $data_keys["bsd_spscwt_type"], true ) );
+            \WC_Stripe_Logger::log( $this->log_prefix . ': default_percentage ' . print_r( $default_percentage, true ) );
+            
+            if ( $data_keys["bsd_spscwt_type"] == "amount" ) {
+                $total_global_transfer_amount = floatval( $data_keys["bsd_spscwt_amount"] ) * $global_product_qty_total;
+            } else {
+                $total_global_transfer_amount = $total_global_transfer_amount * $default_percentage;
+            }
+            
+            $total_transfer_amount = $total_global_transfer_amount + $product_discounted_price_x_qty_total;
             \WC_Stripe_Logger::log( $this->log_prefix . ': total_transfer_amount before subtotal ' . print_r( $total_transfer_amount, true ) );
             // $total_transfer_amount = $total_transfer_amount * 100;
             $subtotal = $order->get_subtotal();
