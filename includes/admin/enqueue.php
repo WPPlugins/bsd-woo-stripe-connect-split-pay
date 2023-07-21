@@ -17,14 +17,19 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_adm
     wp_register_style( 'bsd_select2_style', BSD_SCSP_PLUGIN_URI . "/includes/vendor/select2/select2.min.css", [],  BSD_SCSP_PLUGIN_VER) ;
     wp_enqueue_style( 'bsd_select2_style' );
 
-    wp_register_script( 'bsd_select2_script', BSD_SCSP_PLUGIN_URI . "/includes/vendor/select2/select2.min.js", array("jquery"), BSD_SCSP_PLUGIN_VER, true );
+    wp_register_script( 'bsd_select2_script', BSD_SCSP_PLUGIN_URI . "includes/vendor/select2/select2.min.js", array("jquery"), BSD_SCSP_PLUGIN_VER, true );
     wp_enqueue_script( 'bsd_select2_script' );
 
-    wp_register_script( 'bsd_plugin_admin_script', BSD_SCSP_PLUGIN_URI . "includes/admin/assets/js/bsd-spscwa.js", time(), true );
+    wp_register_script( 'bsd_plugin_admin_script', BSD_SCSP_PLUGIN_URI . "includes/admin/assets/js/bsd-spscwa.js", ["jquery"], time(), true );
     wp_enqueue_script( 'bsd_plugin_admin_script' );
 
+    wp_register_script( 'bsd_plugin_admin_build_script', BSD_SCSP_PLUGIN_URI . "includes/admin/assets/js/main.js", ["jquery"], time(), true );
+    wp_enqueue_script( 'bsd_plugin_admin_build_script' );
+
     $bsd_admin_plugin_vars = array(
-      "ajax_url" => admin_url('admin-ajax.php')
+      "ajax_url" => admin_url('admin-ajax.php'),
+      "can_use_premium_code" => \BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code(),
+      "bsd_scsp_plugin_uri" => BSD_SCSP_PLUGIN_URI
     );
 
     wp_localize_script('bsd_plugin_admin_script', "bsd_admin_plugin_vars", $bsd_admin_plugin_vars);

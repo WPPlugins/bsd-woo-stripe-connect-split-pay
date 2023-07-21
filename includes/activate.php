@@ -59,5 +59,28 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_plu
         } catch (\Exception $e) {
             error_log('[BSD Split Pay for Stripe Connect on Woo Activation] Error creating database table: ' . $table_name);
         }
+
+        $table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
+        try {
+			if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") != $table_name) {
+                $sql = "CREATE TABLE IF NOT EXISTS " . $table_name . " (
+                        bsd_connected_id bigint(20) NOT NULL AUTO_INCREMENT,
+                        bsd_connected_account_id varchar(55) DEFAULT '' NOT NULL,
+                        bsd_spscwt_type varchar(50) DEFAULT '' NOT NULL,
+                        bsd_spscwt_percentage_amount int(11) DEFAULT 0 NOT NULL,
+                        PRIMARY KEY  (bsd_connected_id)
+                    ) $charset_collate;";
+
+                
+                
+                $is_table_created = dbDelta($sql);
+                if(!empty($is_table_created)){
+                    update_option("bsd_connected_id_table_created", "1");
+                }
+            }
+
+        } catch (\Exception $e) {
+            error_log('[BSD Split Pay for Stripe Connect on Woo Activation] Error creating database table: ' . $table_name);
+        }
     }
 }

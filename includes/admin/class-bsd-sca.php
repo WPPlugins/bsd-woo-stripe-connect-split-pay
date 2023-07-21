@@ -25,6 +25,185 @@ if (!class_exists('namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
                     add_action('plugins_loaded', array($this, 'create_table'));
                 }
             } */
+            add_action("wp_loaded", array($this, "create_connect_id_table"));
+            add_action("admin_init", array($this, "store_selected_accounts"));
+        }
+
+        public function create_connect_id_table(){
+            $bsd_connected_id_table_created = get_option("bsd_connected_id_table_created", false);
+            if(empty($bsd_connected_id_table_created)){
+                require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+                global $wpdb;
+                $table_prefix = $wpdb->prefix;
+                $table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
+                $charset_collate = $wpdb->get_charset_collate();
+                try {
+                    if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") != $table_name) {
+                        $sql = "CREATE TABLE IF NOT EXISTS " . $table_name . " (
+                                bsd_connected_id bigint(20) NOT NULL AUTO_INCREMENT,
+                                bsd_connected_account_id varchar(55) DEFAULT '' NOT NULL,
+                                bsd_spscwt_type varchar(50) DEFAULT '' NOT NULL,
+                                bsd_spscwt_percentage_amount int(11) DEFAULT 0 NOT NULL,
+                                PRIMARY KEY  (bsd_connected_id)
+                            ) $charset_collate;";
+    
+                        
+                        
+                        $is_table_created = dbDelta($sql);
+                        if(!empty($is_table_created)){
+                            update_option("bsd_connected_id_table_created", "1");
+                        }  
+
+                        $bsd_split_pay_stripe_connect_woo_stripe_connected_account = get_option('bsd_split_pay_stripe_connect_woo_stripe_connected_account');
+                        $bsd_spscwt_type = get_option('bsd_spscwt_type');
+                        if(!empty($bsd_split_pay_stripe_connect_woo_stripe_connected_account)
+                        && !empty($bsd_spscwt_type)){
+                            
+                            
+                            $percentage_or_amount = 0;
+                            if($bsd_spscwt_type == "percentage"){
+                                $bsd_split_pay_stripe_connect_woo_transfer_percentage = get_option('bsd_split_pay_stripe_connect_woo_transfer_percentage');
+                                $percentage_or_amount = $bsd_split_pay_stripe_connect_woo_transfer_percentage;
+                            }else{
+                                $bsd_spscwt_amount = get_option('bsd_spscwt_amount');
+                                $percentage_or_amount = $bsd_spscwt_amount;
+                            }
+
+
+                            $wpdb->insert(
+                                $table_name,
+                                array(
+                                    "bsd_connected_account_id" => $bsd_split_pay_stripe_connect_woo_stripe_connected_account,
+                                    "bsd_spscwt_type" => $bsd_spscwt_type,
+                                    "bsd_spscwt_percentage_amount" => $percentage_or_amount,
+                                ),
+                                array(
+                                    "%s",
+                                    "%s",
+                                    "%d",
+                                )
+                            );
+                        }
+                        
+                        
+
+
+                    }
+    
+                } catch (\Exception $e) {
+                    error_log('[BSD Split Pay for Stripe Connect on Woo Activation] Error creating database table: ' . $table_name);
+                }
+            }
+            
+        }
+
+        public function store_selected_accounts(){
+
+            if(isset($_POST) && !empty($_POST)){
+                
+                if(isset($_POST["option_page"]) && $_POST["option_page"] == "bsd_scsp_options_main"){
+                    global $wpdb;
+                    $table_prefix = $wpdb->prefix;
+                    $table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
+                    $insert_array = array();
+                    if(
+                        isset($_POST["bsd_split_pay_stripe_connect_woo_stripe_connected_account"]) && !empty($_POST["bsd_split_pay_stripe_connect_woo_stripe_connected_account"])
+                        && isset($_POST["bsd_spscwt_type"]) && !empty($_POST["bsd_spscwt_type"])
+                        && isset($_POST["bsd_split_pay_stripe_connect_woo_transfer_percentage"]) 
+                        && isset($_POST["bsd_spscwt_amount"]) 
+                    ){
+                        foreach($_POST["bsd_split_pay_stripe_connect_woo_stripe_connected_account"] as $bspscwsca_key => $bspscwsca_value){
+                            $insert_array[$bspscwsca_key]["account_id"] = sanitize_text_field($bspscwsca_value);
+
+                            if(!empty($insert_array[$bspscwsca_key]["account_id"])){
+                                if(isset($_POST["bsd_connected_acc_primary_id"][$bspscwsca_key]) && !empty($_POST["bsd_connected_acc_primary_id"][$bspscwsca_key])){
+                                    $insert_array[$bspscwsca_key]["id"] = sanitize_text_field($_POST["bsd_connected_acc_primary_id"][$bspscwsca_key]);
+                                }
+                                if(isset($_POST["bsd_spscwt_type"][$bspscwsca_key]) && !empty($_POST["bsd_spscwt_type"][$bspscwsca_key])){
+                                    $insert_array[$bspscwsca_key]["bsd_spscwt_type"] = sanitize_text_field($_POST["bsd_spscwt_type"][$bspscwsca_key]);
+                                }
+    
+                                if($insert_array[$bspscwsca_key]["bsd_spscwt_type"] == "percentage"){
+                                    if(isset($_POST["bsd_split_pay_stripe_connect_woo_transfer_percentage"][$bspscwsca_key]) && !empty($_POST["bsd_split_pay_stripe_connect_woo_transfer_percentage"][$bspscwsca_key])){
+                                        $insert_array[$bspscwsca_key]["percentage_or_amount"] = sanitize_text_field($_POST["bsd_split_pay_stripe_connect_woo_transfer_percentage"][$bspscwsca_key]);
+                                    }
+                                }else if($insert_array[$bspscwsca_key]["bsd_spscwt_type"] == "amount"){
+                                    if(isset($_POST["bsd_spscwt_amount"][$bspscwsca_key]) && !empty($_POST["bsd_spscwt_amount"][$bspscwsca_key])){
+                                        $insert_array[$bspscwsca_key]["percentage_or_amount"] = sanitize_text_field($_POST["bsd_spscwt_amount"][$bspscwsca_key]);
+                                    }
+                                }
+                            }
+                            
+                        }
+                        if(!empty($insert_array)){
+                            
+                            foreach($insert_array as $irk){
+                                if(
+                                    isset($irk["account_id"]) && !empty($irk["account_id"])
+                                    && isset($irk["bsd_spscwt_type"]) && !empty($irk["bsd_spscwt_type"])
+                                    && isset($irk["percentage_or_amount"]) && !empty($irk["percentage_or_amount"])
+                                ){
+                                    if(isset($irk["id"]) && !empty($irk["id"])){
+                                        $wpdb->update(
+                                            $table_name,
+                                            array(
+                                                "bsd_connected_account_id" => $irk["account_id"],
+                                                "bsd_spscwt_type" => $irk["bsd_spscwt_type"],
+                                                "bsd_spscwt_percentage_amount" => $irk["percentage_or_amount"],
+                                            ),
+                                            array(
+                                                "bsd_connected_id" => $irk["id"]
+                                            ),
+                                            array(
+                                                "%s",
+                                                "%s",
+                                                "%d",
+                                            ),
+                                            array(
+                                                "%d",
+                                            )
+                                        );
+                                    }else{
+                                        $wpdb->insert(
+                                            $table_name,
+                                            array(
+                                                "bsd_connected_account_id" => $irk["account_id"],
+                                                "bsd_spscwt_type" => $irk["bsd_spscwt_type"],
+                                                "bsd_spscwt_percentage_amount" => $irk["percentage_or_amount"],
+                                            ),
+                                            array(
+                                                "%s",
+                                                "%s",
+                                                "%d",
+                                            )
+                                        );
+                                    }
+                                    
+                                }
+                                
+                            }
+                        }
+                    }
+
+
+                    if(isset($_POST["bsd_connected_acc_primary_remove_ids"]) && !empty($_POST["bsd_connected_acc_primary_remove_ids"])){
+                        $remove_connected_ids = explode(", ", $_POST["bsd_connected_acc_primary_remove_ids"]);
+                        if(!empty($remove_connected_ids)){
+                            foreach($remove_connected_ids as $rcik){
+                                $wpdb->delete( $table_name, array( 'bsd_connected_id' => $rcik ), array( '%d' ) );
+                            }
+                            
+                        }
+
+
+                        
+                    }
+
+
+                }
+                
+            }
+
         }
 
         public function bsd_connect_standard_account()

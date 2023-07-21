@@ -1,10 +1,10 @@
 === Split Pay for Stripe Connect on Woocommerce - Create a Marketplace in Minutes ===
-Contributors: brandonfire, gauchoplugins, freemius
+Contributors: gauchoplugins, brandonfire, freemius
 Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.3
-Stable tag: 3.2.10
+Stable tag: 3.3
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -34,6 +34,9 @@ The following plugins are required to use the Split Pay Plugin:
 * Sell with any currency supported by Stripe + WooCommerce. The calculations all happen in the background, regardless of the selected store currency. 
 
 **PRO Features**
+
+## 🔀 SPLIT PAYMENTS ACROSS MULTIPLE CONNECTED ACCOUNTS
+* Split payments across multiple vendors, suppliers, or service providers. Just onboard their Stripe account to your platform and configure their transfer amount in the plugin settings. 
 
 ## 🔍 PRODUCT-SPECIFIC TRANSFER PERCENTAGES
 * Set transfer percentages globally or at the product level. For instance, split all sales with 5% to the connected account, or split Product X with 10% and Product Y with 25%. 
@@ -72,9 +75,12 @@ The following plugins are required to use the Split Pay Plugin:
 
 == Changelog ==
 
+= 3.3 =
+* Multiple connected accounts now supported! 
+
 = 3.2.10 =
-* Update Freemius SDK. 
 * Coupon compatibility fix. 
+* Update Freemius SDK. 
 
 = 3.2.9 =
 * Support for splitting payments coupons involved. 
