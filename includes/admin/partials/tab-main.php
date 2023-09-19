@@ -361,11 +361,11 @@ if (function_exists('bsdwcscsp_fs')) {
         
         <input type="hidden" name="bsd_connected_acc_primary_remove_ids" id="bsd_connected_acc_primary_remove_ids" value="" />
 
-        
+        <h2>Additional Options</h2>
         <table class="form-table bsd_trnsfr_shpng_fees_table <?php echo (\BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code())? "can_use_premium_code":""; ?>" role="presentation">
 	        <tbody>
                 <tr>
-                    <td>
+                    <td class="bsd_trnsfr_shpng_fees_td">
                         <?php 
                             if (\BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code()) { ?>
                                 <input type='checkbox' id='bsd_trnsfr_shpng_fees' name='bsd_trnsfr_shpng_fees' value="1" class="bsd_trnsfr_shpng_fees" <?php echo ($bsd_trnsfr_shpng_fees == "1")? "checked='true'":""; ?>  />

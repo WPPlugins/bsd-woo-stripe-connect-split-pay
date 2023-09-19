@@ -9,7 +9,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_opt
       <h1><?php _e( 'Split Pay for Stripe Connect on WooCommerce', 'bsd-split-pay-stripe-connect-woo' ); ?></h1>
       <?php settings_errors(); ?>
       <div id='poststuff'>
-        <div id='post-body' class='columns-2'>
+        <div id='post-body' class='metabox-holder columns-1'>
 
           <!-- Content -->
           <div id='post-body-content'>

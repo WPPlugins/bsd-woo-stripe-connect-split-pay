@@ -29,7 +29,8 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_adm
     $bsd_admin_plugin_vars = array(
       "ajax_url" => admin_url('admin-ajax.php'),
       "can_use_premium_code" => \BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code(),
-      "bsd_scsp_plugin_uri" => BSD_SCSP_PLUGIN_URI
+      "bsd_scsp_plugin_uri" => BSD_SCSP_PLUGIN_URI,
+      "plugin_admin_setting_url" => admin_url('admin.php?page=bsd-split-pay-stripe-connect-woo-account')
     );
 
     wp_localize_script('bsd_plugin_admin_script', "bsd_admin_plugin_vars", $bsd_admin_plugin_vars);

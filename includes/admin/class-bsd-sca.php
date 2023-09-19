@@ -109,8 +109,7 @@ if (!class_exists('namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
                     if(
                         isset($_POST["bsd_split_pay_stripe_connect_woo_stripe_connected_account"]) && !empty($_POST["bsd_split_pay_stripe_connect_woo_stripe_connected_account"])
                         && isset($_POST["bsd_spscwt_type"]) && !empty($_POST["bsd_spscwt_type"])
-                        && isset($_POST["bsd_split_pay_stripe_connect_woo_transfer_percentage"]) 
-                        && isset($_POST["bsd_spscwt_amount"]) 
+                        
                     ){
                         foreach($_POST["bsd_split_pay_stripe_connect_woo_stripe_connected_account"] as $bspscwsca_key => $bspscwsca_value){
                             $insert_array[$bspscwsca_key]["account_id"] = sanitize_text_field($bspscwsca_value);
@@ -315,7 +314,10 @@ if (!class_exists('namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
     
                                 $accIndex++;
                             }
-                            update_option("last_fetched_account", $account_id);
+                            if(isset($account_id)){
+                                update_option("last_fetched_account", $account_id);
+                            }
+                            
                         }
                         if (!$accounts->has_more) {
                             update_option("is_all_sca_fetched", true);
@@ -399,9 +401,10 @@ if (!class_exists('namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
                     if ($accounts && is_array($accounts->data)) {
                         $accIndex = 0;
                         $get_all_accounts = array();
+                        $account_id = "";
                         foreach ($accounts->data as $acc) {
                             $account_id = $acc->id;
-                            $account_name = $acc->business_profile->name;
+                            $account_name = (isset($acc->business_profile->name))? $acc->business_profile->name:$account_id;
                             $row = $wpdb->get_row(
                                 $wpdb->prepare(
                                     "select * from " . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . "  where bsd_account_id = %s",
