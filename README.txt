@@ -1,12 +1,12 @@
 === BSD Split Pay for Stripe Connect on Woo ===
 Contributors: paulmiller3000, freemius
 Donate link: https://battlestardigital.com
-Tags: stripe connect, stripe connected accounts, transfers, woocommerce
+Tags: credit card, transfers, woocommerce, stripe, stripe connect
 Requires at least: 5.2.3
 Tested up to: 5.7.1
-Stable tag: 3.0.0
+Stable tag: 3.0.1
 Requires PHP: 7.0
-License: GPLv3 or later
+License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
 
 Split payments made in WooCommerce stores between a Stripe Connected Account and a Stripe Platform Account.
@@ -15,7 +15,7 @@ Split payments made in WooCommerce stores between a Stripe Connected Account and
 
 This plugin is used by platform accounts to transfer a percentage of WooCommerce sales to Stripe Connected Accounts. This is often referred to as "split-pay". Store owners have the ability to set the percentage of each sale to be transferred to a Stripe Connected Account.
 
-**What You Need**
+**What You Need** 
 
 * WooCommerce
 * WooCommerce Stripe Payment Gateway
@@ -33,16 +33,22 @@ This plugin is used by platform accounts to transfer a percentage of WooCommerce
 
 == Installation ==
 
-1. Upload 'bsd-split-pay-stripe-connect-woo.zip' through the WordPress plugins menu.
+1. Upload "bsd-split-pay-stripe-connect-woo.zip" through the WordPress plugins menu.
 2. Click **Activate**.
-3. Navigate to **WooCommerce** > **Settings** > **Stripe Connect Split Pay** to configure options.
+3. Navigate to **WooCommerce** > **Stripe Connect Split Pay** to configure options.
 4. Check out our [documentation](https://www.battlestardigital.com/docs/bsd-split-pay-stripe-connect-woo/) for additional information.
 
 == Screenshots ==
-* [assets/screenshot-1.png Configuration]
+
+* Plugin Configuration
 
 == Changelog ==
-= 2.6 =
+
+= 3.0.1 =
+* Tested with WooCommerce 5.2.1
+* Minor tweaks to installation instructions and screenshot.
+
+= 3.0.0 =
 * Complete code refactor to streamline plugin
 * Tested with WooCommerce v5.2
 * Moved plugin settings menu
@@ -112,14 +118,3 @@ This plugin is used by platform accounts to transfer a percentage of WooCommerce
 
 = 1.0 =
 * Initial version of the plugin.
-
-== Backlog ==
-
-* Notify admin of exceptions
-* Remove wp_options from v1 that are no longer in use
-* Fix bug where settings notice doesn't immediately disappear after a statement descriptor is added
-* Filter the Dashboard based on Stripe test mode vs live mode
-* Enable verbose logging (?)
-* Process and store Stripe transfer response
-* Revise post meta logging to log request to Stripe for transfer and actual response
-* Update readme with webhook instructions (transfer.created)
