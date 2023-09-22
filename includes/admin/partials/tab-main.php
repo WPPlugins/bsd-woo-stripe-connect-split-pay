@@ -43,7 +43,7 @@ if (function_exists('bsdwcscsp_fs')) {
     /** table started */
     
     if(empty($woocommerce_stripe_settings)){
-        echo esc_html("Please add strip details.", 'bsd-split-pay-stripe-connect-woo');
+        echo __("Please <a href='".admin_url('admin.php?page=wc-settings&tab=checkout&section=stripe')."'>connect your Stripe Platform account</a>.", 'bsd-split-pay-stripe-connect-woo');
         return "";
     }
     $is_all_sca_fetched = get_option('is_all_sca_fetched', false);
@@ -319,8 +319,8 @@ if (function_exists('bsdwcscsp_fs')) {
                                     <span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="4" style="width: 205.6px;">
                                     <span class="selection">
                                         <span class="select2-selection select2-selection--single" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-sspscwsca_select_1-container">
-                                        <span class="select2-selection__rendered" id="select2-sspscwsca_select_1-container" role="textbox" aria-readonly="true" title="Christen Faulkner">
-                                        <span class="select2-selection__clear" title="Remove all items" data-select2-id="6">×</span>Christen Faulkner - acct_1Ll5xmPMeveCO27t</span>
+                                        <span class="select2-selection__rendered" id="select2-sspscwsca_select_1-container" role="textbox" aria-readonly="true" title="">
+                                        <span class="select2-selection__clear" title="Remove all items" data-select2-id="6">×</span></span>
                                         <span class="select2-selection__arrow" role="presentation"><b role="presentation"></b></span>
                                         </span>
                                     </span>

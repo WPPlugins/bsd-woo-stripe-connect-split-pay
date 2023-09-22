@@ -109,15 +109,14 @@ if (!class_exists('namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
                     if(
                         isset($_POST["bsd_split_pay_stripe_connect_woo_stripe_connected_account"]) && !empty($_POST["bsd_split_pay_stripe_connect_woo_stripe_connected_account"])
                         && isset($_POST["bsd_spscwt_type"]) && !empty($_POST["bsd_spscwt_type"])
-                        
                     ){
                         foreach($_POST["bsd_split_pay_stripe_connect_woo_stripe_connected_account"] as $bspscwsca_key => $bspscwsca_value){
                             $insert_array[$bspscwsca_key]["account_id"] = sanitize_text_field($bspscwsca_value);
-
+                            if(isset($_POST["bsd_connected_acc_primary_id"][$bspscwsca_key]) && !empty($_POST["bsd_connected_acc_primary_id"][$bspscwsca_key])){
+                                $insert_array[$bspscwsca_key]["id"] = sanitize_text_field($_POST["bsd_connected_acc_primary_id"][$bspscwsca_key]);
+                            }
                             if(!empty($insert_array[$bspscwsca_key]["account_id"])){
-                                if(isset($_POST["bsd_connected_acc_primary_id"][$bspscwsca_key]) && !empty($_POST["bsd_connected_acc_primary_id"][$bspscwsca_key])){
-                                    $insert_array[$bspscwsca_key]["id"] = sanitize_text_field($_POST["bsd_connected_acc_primary_id"][$bspscwsca_key]);
-                                }
+                                
                                 if(isset($_POST["bsd_spscwt_type"][$bspscwsca_key]) && !empty($_POST["bsd_spscwt_type"][$bspscwsca_key])){
                                     $insert_array[$bspscwsca_key]["bsd_spscwt_type"] = sanitize_text_field($_POST["bsd_spscwt_type"][$bspscwsca_key]);
                                 }
@@ -137,6 +136,15 @@ if (!class_exists('namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
                         if(!empty($insert_array)){
                             
                             foreach($insert_array as $irk){
+                                if(isset($irk["account_id"]) && empty($irk["account_id"])){
+                                    $wpdb->delete(
+                                        $table_name,
+                                        array(
+                                            "bsd_connected_id" => $irk["id"],
+                                        ),
+                                        array( '%d' )
+                                    );
+                                }
                                 if(
                                     isset($irk["account_id"]) && !empty($irk["account_id"])
                                     && isset($irk["bsd_spscwt_type"]) && !empty($irk["bsd_spscwt_type"])

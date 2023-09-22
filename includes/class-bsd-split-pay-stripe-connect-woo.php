@@ -950,7 +950,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     $transfer_amount = $this->calculate_transfer_amount( $order_id, $default_percentage, $data_keys );
                     \WC_Stripe_Logger::log( $this->log_prefix . ': returned transfer_amount ' . print_r( $transfer_amount, true ) );
                     
-                    if ( empty($transfer_amount["total_global_transfer_amount"]) ) {
+                    if ( empty($transfer_amount["total_global_transfer_amount"]) && empty($transfer_amount["total_product_transfer_amount"]) ) {
                         $result_message = 'Error calculating transfer amount.';
                         return array( $success, $result_message, $transfer );
                     }
@@ -1111,39 +1111,10 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         
         public function bsd_variable_product_fields( $loop, $variation_data, $variation )
         {
-            if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
-                
-                if ( \BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code() ) {
-                    ob_start();
-                    require BSD_SCSP_PLUGIN_DIR . '/includes/admin/partials/bsd-variable-product-table.php';
-                    $variable_product_data_html = ob_get_clean();
-                    echo  $variable_product_data_html ;
-                } else {
-                    $image_path = BSD_SCSP_PLUGIN_ASSETS . '/variation-pro-features.png';
-                    $upgrade_url = '?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing';
-                    if ( function_exists( 'bsdwcscsp_fs' ) ) {
-                        $upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
-                    }
-                    ?>
-                            
-                            <div class="variation_upgrade_wrapper">
-                                <?php 
-                    echo  esc_html__( 'For variable product split transfers, please', 'bsd-split-pay-stripe-connect-woo' ) ;
-                    ?>
-                                <a href="<?php 
-                    echo  esc_url( $upgrade_url ) ;
-                    ?>"><?php 
-                    echo  esc_html__( ' Upgrade >', 'bsd-split-pay-stripe-connect-woo' ) ;
-                    ?></a>.
-                                <br/>
-                                <img src="<?php 
-                    echo  esc_attr( $image_path ) ;
-                    ?>" alt="Blurred example of Stripe Connect transfer" style="width:100%">
-                            </div>
-                        <?php 
-                }
-            
-            }
+            ob_start();
+            require BSD_SCSP_PLUGIN_DIR . '/includes/admin/partials/bsd-variable-product-table.php';
+            $variable_product_data_html = ob_get_clean();
+            echo  $variable_product_data_html ;
         }
         
         public function bsd_variable_product_fields_save( $variation_id, $i )

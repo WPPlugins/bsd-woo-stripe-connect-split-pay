@@ -10,6 +10,7 @@ if ( ! class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo_Plugin_Updates' ) ) :
 class BSD_Split_Pay_Stripe_Connect_Woo_Plugin_Updates {
 
   private $option;
+  private $options = array();
 
   public function __construct() {
     require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
