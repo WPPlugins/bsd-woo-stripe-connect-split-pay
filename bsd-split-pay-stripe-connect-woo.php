@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Plugin Name: Split Pay for Stripe Connect on WooCommerce
+ * Plugin Name: Split Pay for Stripe Connect on WooCommerce (PRO)
  * Description:       Split payments made in WooCommerce stores between a Stripe Connected Account and a Stripe Platform Account
- * Version:           3.3.2
+ * Version:           3.3.3
  * Author:            Gaucho Plugins
  * Author URI:        https://gauchoplugins.com
  * License:           GPL-3.0+
@@ -22,6 +22,12 @@ namespace BSD_Split_Pay_Stripe_Connect_Woo;
 if ( !defined( 'WPINC' ) ) {
     die;
 }
+
+if ( !function_exists( 'add_action' ) ) {
+    echo  'Hello! I\'m just a plugin. There\'s nothing I can do when called directly.' ;
+    exit;
+}
+
 // Begin Freemius .
 
 if ( function_exists( 'bsdwcscsp_fs' ) ) {
@@ -65,19 +71,13 @@ if ( function_exists( 'bsdwcscsp_fs' ) ) {
     }
     
     // End Freemius
-    
-    if ( !function_exists( 'add_action' ) ) {
-        echo  'Hello! I\'m just a plugin. There\'s nothing I can do when called directly.' ;
-        exit;
-    }
-    
     // Setup
     if ( !defined( 'BSD_SCSP_PLUGIN_VER' ) ) {
         
         if ( SCRIPT_DEBUG ) {
             define( 'BSD_SCSP_PLUGIN_VER', time() );
         } else {
-            define( 'BSD_SCSP_PLUGIN_VER', "3.3.2" );
+            define( 'BSD_SCSP_PLUGIN_VER', "3.3.3" );
         }
     
     }
@@ -119,8 +119,15 @@ if ( function_exists( 'bsdwcscsp_fs' ) ) {
         function bsd_scsp_check_requirements()
         {
             $plugin_dependency_active = is_plugin_active( 'woocommerce-gateway-stripe/woocommerce-gateway-stripe.php' );
+            $wc_plugin_dependency_active = is_plugin_active( 'woocommerce/woocommerce.php' );
             
             if ( !$plugin_dependency_active ) {
+                add_action( 'admin_notices', 'BSD_Split_Pay_Stripe_Connect_Woo\\bsd_scsp_missing_wc_notice' );
+                return false;
+            }
+            
+            
+            if ( !$wc_plugin_dependency_active ) {
                 add_action( 'admin_notices', 'BSD_Split_Pay_Stripe_Connect_Woo\\bsd_scsp_missing_wc_notice' );
                 return false;
             }
@@ -149,6 +156,16 @@ if ( function_exists( 'bsdwcscsp_fs' ) ) {
         }
     
     }
+    
+    if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
+        function bsd_freemius_icon( $filter_icon_url )
+        {
+            return dirname( __FILE__ ) . '/assets/bsd-split-pay-stripe-connect-woo-icon-300x300.png';
+        }
+        
+        bsdwcscsp_fs()->add_filter( 'plugin_icon', 'BSD_Split_Pay_Stripe_Connect_Woo\\bsd_freemius_icon' );
+    }
+    
     run_BSD_Split_Pay_Stripe_Connect_Woo();
     /**
      * Display a message advising WooCommerce is required
@@ -156,9 +173,18 @@ if ( function_exists( 'bsdwcscsp_fs' ) ) {
     if ( !function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsd_scsp_missing_wc_notice' ) ) {
         function bsd_scsp_missing_wc_notice()
         {
+            
+            if ( is_multisite() ) {
+                $woocommerce_link = '<a href="' . network_admin_url( 'plugin-install.php?s=woocommerce&tab=search&type=term' ) . '" target="_blank">WooCommerce</a>';
+                $woocommerce_sg_link = '<a href="' . network_admin_url( 'plugin-install.php?s=WooCommerce Stripe Payment Gateway&tab=search&type=term' ) . '" target="_blank">WooCommerce Stripe Payment Gateway</a>';
+            } else {
+                $woocommerce_link = '<a href="' . admin_url( 'plugin-install.php?s=woocommerce&tab=search&type=term' ) . '" target="_blank">WooCommerce</a>';
+                $woocommerce_sg_link = '<a href="' . admin_url( 'plugin-install.php?s=WooCommerce Stripe Payment Gateway&tab=search&type=term' ) . '" target="_blank">WooCommerce Stripe Payment Gateway</a>';
+            }
+            
             $class = 'notice notice-error';
-            $message = __( 'BSD Stripe Connect Split Pay requires WooCommerce Stripe Payment Gateway to be installed and active.', 'bsd-split-pay-stripe-connect-woo' );
-            printf( '<div class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), esc_html( $message ) );
+            $message = __( 'The Split Pay Plugin requires ' . $woocommerce_link . ' and the ' . $woocommerce_sg_link . ' plugins to be installed and active.', 'bsd-split-pay-stripe-connect-woo' );
+            printf( '<div class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), __( $message ) );
         }
     
     }

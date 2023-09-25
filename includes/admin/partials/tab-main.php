@@ -8,7 +8,12 @@ $connected_account_results = $wpdb->get_results($connected_account_query, ARRAY_
 
 $woocommerce_stripe_settings = get_option("woocommerce_stripe_settings");
 $bsd_split_pay_stripe_connect_woo_stripe_connected_account = get_option('bsd_split_pay_stripe_connect_woo_stripe_connected_account');
-$get_accounts = $bsd_sca->get_stored_accounts();
+if(empty($bsd_sca)){
+    $get_accounts = [];
+}else{
+    $get_accounts = $bsd_sca->get_stored_accounts();
+}
+
 
 $bsd_spscwt_type = get_option('bsd_spscwt_type');
 $bsd_split_pay_stripe_connect_woo_transfer_percentage = get_option('bsd_split_pay_stripe_connect_woo_transfer_percentage');
@@ -37,9 +42,9 @@ if (function_exists('bsdwcscsp_fs')) {
     if (!(\BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code())) {
         $text .= ' <a href="' . esc_url($upgrade_url) . '" target="_blank">' . esc_html(__('Upgrade Now >', 'bsd-split-pay-stripe-connect-woo')) . '</a>';
     }
-
-    echo '<p>' . wp_kses_post($text) . ' </p>';
-
+    if(!empty($woocommerce_stripe_settings)){
+        echo '<p>' . wp_kses_post($text) . ' </p>';
+    }
     /** table started */
     
     if(empty($woocommerce_stripe_settings)){
@@ -170,7 +175,7 @@ if (function_exists('bsdwcscsp_fs')) {
                                         } 
                                     ?>
 
-                                <p class="bsd-scsp-helper-text"><?php echo __("Used if a product-level transfer value is not set."); ?></p>
+                                
                                 <?php
                                 if (!(\BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code())) { ?>
                                     <p class="bsd-scsp-helper-text"><?php esc_html_e("For Fixed amount transfers, please" , 'bsd-split-pay-stripe-connect-woo'); ?> <a href="<?php echo esc_url($upgrade_url); ?>"><?php esc_html_e("Upgrade >" , 'bsd-split-pay-stripe-connect-woo'); ?></a>.</p>

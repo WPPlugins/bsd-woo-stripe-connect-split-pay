@@ -286,7 +286,7 @@ class BSD_SCSP_WP_List_Table {
 			array(
 				'total_items' => 0,
 				'total_pages' => 0,
-				'per_page'    => 0,
+				'per_page'    => 10,
 			)
 		);
 

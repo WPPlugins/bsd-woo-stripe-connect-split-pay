@@ -968,7 +968,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     $store_global_transfer_amount = $transfer_amount["total_global_transfer_amount"];
                     \WC_Stripe_Logger::log( $this->log_prefix . ': store_global_transfer_amount ' . print_r( $store_global_transfer_amount, true ) );
                     
-                    if ( !empty($connected_accounts) ) {
+                    if ( !empty($connected_accounts) && !empty($store_global_transfer_amount) ) {
                         $index = 0;
                         foreach ( $connected_accounts as $cak ) {
                             

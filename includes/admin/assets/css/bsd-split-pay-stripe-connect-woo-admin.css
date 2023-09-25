@@ -329,6 +329,14 @@ span.table-field-label-th {font-weight: bold;font-size: 14px; display: block; pa
 .table-field-col-12 .select2-container--default .select2-selection--single .select2-selection__arrow{ height: 40px;}
 .table-field-col-12 .select2-container{ width: 100%!important;}
 /*R 31-08-2023 End*/
+
+.table-field-main-with-addbtn p.bsd-ps-helper-text {
+    text-align: center;
+    font-size: 100%;
+    margin-top: 0;
+    color: #000000;
+}
+
 @media only screen and (min-width: 1400px) {
     .form-table.bsd-scsp-settings-table td:nth-child(2){ width: 30%;}
 }
