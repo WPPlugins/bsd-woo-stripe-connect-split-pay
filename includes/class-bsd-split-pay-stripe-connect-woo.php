@@ -976,48 +976,54 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                 $percentage_divided = $cak["bsd_spscwt_percentage_amount"] / 100;
                                 $actual_transfer_amount = $transfer_amount["total_global_transfer_amount"] * $percentage_divided;
                                 \WC_Stripe_Logger::log( $this->log_prefix . ': actual_transfer_amount ' . print_r( $actual_transfer_amount, true ) );
-                                $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $actual_transfer_amount );
-                                \WC_Stripe_Logger::log( $this->log_prefix . ': actual_transfer_amount_into_hundred ' . print_r( $actual_transfer_amount_into_hundred, true ) );
                                 
-                                if ( $actual_transfer_amount < $store_global_transfer_amount ) {
-                                    if ( $index == 0 ) {
-                                        // $actual_transfer_amount_into_hundred = $actual_transfer_amount_into_hundred + bsd_wcsc_get_amount($store_product_transfer_amount);
-                                        $actual_transfer_amount_into_hundred = $actual_transfer_amount_into_hundred;
+                                if ( !empty($actual_transfer_amount) ) {
+                                    $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $actual_transfer_amount );
+                                    \WC_Stripe_Logger::log( $this->log_prefix . ': actual_transfer_amount_into_hundred ' . print_r( $actual_transfer_amount_into_hundred, true ) );
+                                    
+                                    if ( $actual_transfer_amount < $store_global_transfer_amount ) {
+                                        if ( $index == 0 ) {
+                                            // $actual_transfer_amount_into_hundred = $actual_transfer_amount_into_hundred + bsd_wcsc_get_amount($store_product_transfer_amount);
+                                            $actual_transfer_amount_into_hundred = $actual_transfer_amount_into_hundred;
+                                        }
+                                        $transfer[$index] = \Stripe\Transfer::create( [
+                                            'amount'             => $actual_transfer_amount_into_hundred,
+                                            'currency'           => $currency,
+                                            'source_transaction' => $source_transaction,
+                                            'destination'        => $cak["bsd_connected_account_id"],
+                                        ] );
+                                        \WC_Stripe_Logger::log( $this->log_prefix . ': transfer ' . print_r( $transfer[$index], true ) );
+                                        $store_global_transfer_amount = $store_global_transfer_amount - $actual_transfer_amount;
+                                    } else {
+                                        break;
                                     }
-                                    $transfer[$index] = \Stripe\Transfer::create( [
-                                        'amount'             => $actual_transfer_amount_into_hundred,
-                                        'currency'           => $currency,
-                                        'source_transaction' => $source_transaction,
-                                        'destination'        => $cak["bsd_connected_account_id"],
-                                    ] );
-                                    \WC_Stripe_Logger::log( $this->log_prefix . ': transfer ' . print_r( $transfer[$index], true ) );
-                                    $store_global_transfer_amount = $store_global_transfer_amount - $actual_transfer_amount;
-                                } else {
-                                    break;
+                                
                                 }
                             
                             } else {
                                 $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $cak["bsd_spscwt_percentage_amount"] );
                                 \WC_Stripe_Logger::log( $this->log_prefix . ': cak["bsd_spscwt_percentage_amount"] ' . print_r( $cak["bsd_spscwt_percentage_amount"], true ) );
                                 \WC_Stripe_Logger::log( $this->log_prefix . ': actual_transfer_amount_into_hundred ' . print_r( $actual_transfer_amount_into_hundred, true ) );
-                                
-                                if ( $cak["bsd_spscwt_percentage_amount"] < $store_global_transfer_amount ) {
-                                    if ( $index == 0 ) {
-                                        // $actual_transfer_amount_into_hundred = $actual_transfer_amount_into_hundred + bsd_wcsc_get_amount($store_product_transfer_amount);
-                                        $actual_transfer_amount_into_hundred = $actual_transfer_amount_into_hundred;
+                                if ( !empty($actual_transfer_amount_into_hundred) ) {
+                                    
+                                    if ( $cak["bsd_spscwt_percentage_amount"] < $store_global_transfer_amount ) {
+                                        if ( $index == 0 ) {
+                                            // $actual_transfer_amount_into_hundred = $actual_transfer_amount_into_hundred + bsd_wcsc_get_amount($store_product_transfer_amount);
+                                            $actual_transfer_amount_into_hundred = $actual_transfer_amount_into_hundred;
+                                        }
+                                        $transfer[$index] = \Stripe\Transfer::create( [
+                                            'amount'             => $actual_transfer_amount_into_hundred,
+                                            'currency'           => $currency,
+                                            'source_transaction' => $source_transaction,
+                                            'destination'        => $cak["bsd_connected_account_id"],
+                                        ] );
+                                        \WC_Stripe_Logger::log( $this->log_prefix . ': transfer ' . print_r( $transfer[$index], true ) );
+                                        $store_global_transfer_amount = $store_global_transfer_amount - $cak["bsd_spscwt_percentage_amount"];
+                                    } else {
+                                        break;
                                     }
-                                    $transfer[$index] = \Stripe\Transfer::create( [
-                                        'amount'             => $actual_transfer_amount_into_hundred,
-                                        'currency'           => $currency,
-                                        'source_transaction' => $source_transaction,
-                                        'destination'        => $cak["bsd_connected_account_id"],
-                                    ] );
-                                    \WC_Stripe_Logger::log( $this->log_prefix . ': transfer ' . print_r( $transfer[$index], true ) );
-                                    $store_global_transfer_amount = $store_global_transfer_amount - $cak["bsd_spscwt_percentage_amount"];
-                                } else {
-                                    break;
+                                
                                 }
-                            
                             }
                             
                             $index++;
@@ -1036,20 +1042,24 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                 \WC_Stripe_Logger::log( $this->log_prefix . ': acc_wise - actual_transfer_amount ' . print_r( $sptavv["product_discounted_price_x_qty_total"], true ) );
                                 $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $sptavv["product_discounted_price_x_qty_total"] );
                                 \WC_Stripe_Logger::log( $this->log_prefix . ': acc_wise - actual_transfer_amount_into_hundred ' . print_r( $actual_transfer_amount_into_hundred, true ) );
-                                $transfer[$index] = \Stripe\Transfer::create( [
-                                    'amount'             => $actual_transfer_amount_into_hundred,
-                                    'currency'           => $currency,
-                                    'source_transaction' => $source_transaction,
-                                    'destination'        => $sptavv['connected_acc_id'],
-                                    "metadata"           => [
-                                    "product_id"                    => $sptavv["product_id"],
-                                    "transfer_type"                 => $sptavv["transfer_type"],
-                                    "transfer_percentage_or_amount" => $sptavv["transfer_percentage_or_amount"],
-                                    "order_id"                      => $order_id,
-                                ],
-                                ] );
-                                \WC_Stripe_Logger::log( $this->log_prefix . ': acc_wise - transfer ' . print_r( $transfer[$index], true ) );
-                                $index++;
+                                
+                                if ( !empty($actual_transfer_amount_into_hundred) ) {
+                                    $transfer[$index] = \Stripe\Transfer::create( [
+                                        'amount'             => $actual_transfer_amount_into_hundred,
+                                        'currency'           => $currency,
+                                        'source_transaction' => $source_transaction,
+                                        'destination'        => $sptavv['connected_acc_id'],
+                                        "metadata"           => [
+                                        "product_id"                    => $sptavv["product_id"],
+                                        "transfer_type"                 => $sptavv["transfer_type"],
+                                        "transfer_percentage_or_amount" => $sptavv["transfer_percentage_or_amount"],
+                                        "order_id"                      => $order_id,
+                                    ],
+                                    ] );
+                                    \WC_Stripe_Logger::log( $this->log_prefix . ': acc_wise - transfer ' . print_r( $transfer[$index], true ) );
+                                    $index++;
+                                }
+                            
                             }
                         }
                     }

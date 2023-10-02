@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Split Pay for Stripe Connect on WooCommerce (PRO)
  * Description:       Split payments made in WooCommerce stores between a Stripe Connected Account and a Stripe Platform Account
- * Version:           3.3.3
+ * Version:           3.3.4
  * Author:            Gaucho Plugins
  * Author URI:        https://gauchoplugins.com
  * License:           GPL-3.0+
@@ -77,7 +77,7 @@ if ( function_exists( 'bsdwcscsp_fs' ) ) {
         if ( SCRIPT_DEBUG ) {
             define( 'BSD_SCSP_PLUGIN_VER', time() );
         } else {
-            define( 'BSD_SCSP_PLUGIN_VER', "3.3.3" );
+            define( 'BSD_SCSP_PLUGIN_VER', "3.3.4" );
         }
     
     }

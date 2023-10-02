@@ -4,7 +4,7 @@ Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.3
-Stable tag: 3.3.3
+Stable tag: 3.3.4
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -26,9 +26,6 @@ The following plugins are required to use the Split Pay Plugin:
 
 ## ％ PERCENTAGE-BASED TRANSFERS
 * Transfer a percentage of each sale to a connected Stripe account globally throughout your store. This means every sale can be split based on a pre-defined percentage. 
-
-## 🔁 SUBSCRIPTIONS SUPPORTED
-* Selling subscriptions? We’ve built the plugin to ensure full support for recurring payments, so every renewal payment as part of your sold subscriptions will continue to be split. 
 
 ## 💱 CURRENCY AGNOSTIC
 * Sell with any currency supported by Stripe + WooCommerce. The calculations all happen in the background, regardless of the selected store currency. 
@@ -74,6 +71,9 @@ The following plugins are required to use the Split Pay Plugin:
 * Amount transferred in Stripe
 
 == Changelog ==
+
+= 3.3.4 =
+* Bug fixes
 
 = 3.3.3 = 
 * Updated some text strings, upgrade mechanisms, and icons. 
