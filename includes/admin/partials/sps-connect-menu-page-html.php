@@ -10,13 +10,13 @@ $current_user = wp_get_current_user();
 ?>
 <div class="wrap">
     <?php 
-        if($enable_title_description){
+        if($enable_title_description && !empty($onboarding_title)){
     ?>
             <h1><?php esc_html_e($onboarding_title); ?></h1>
     <?php
         }else{
     ?>
-            <h1><?php esc_html_e("Stripe Connect"); ?></h1>
+            <h1><?php esc_html_e("Stripe Connect Settings"); ?></h1>
     <?php
         }
     ?>
@@ -24,7 +24,7 @@ $current_user = wp_get_current_user();
                 <div class="connect_disconnect_step_one_wrapper">
                     <!-- <div class="cd_title"><?php esc_html_e($onboarding_title); ?></div> -->
                     <?php 
-                        if($enable_title_description){
+                        if($enable_title_description && !empty($onboarding_description)){
                     ?>
                         <p><?php esc_html_e($onboarding_description); ?><p]>
                     <?php
