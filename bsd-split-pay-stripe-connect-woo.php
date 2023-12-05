@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Plugin Name: Split Pay for Stripe Connect on WooCommerce (PRO)
+ * Plugin Name: Split Pay for Stripe Connect on WooCommerce
  * Description:       Split payments made in WooCommerce stores between a Stripe Connected Account and a Stripe Platform Account
- * Version:           3.3.4
+ * Version:           3.3.5
  * Author:            Gaucho Plugins
  * Author URI:        https://gauchoplugins.com
  * License:           GPL-3.0+
@@ -46,7 +46,7 @@ if ( function_exists( 'bsdwcscsp_fs' ) ) {
                 $bsdwcscsp_fs = fs_dynamic_init( array(
                     'id'             => '5491',
                     'slug'           => 'bsd-split-pay-stripe-connect-woo',
-                    'premium_slug'   => 'bsd-split-pay-stripe-connect-woo-premium',
+                    'premium_slug'   => 'split-pay-plugin-pro',
                     'type'           => 'plugin',
                     'public_key'     => 'pk_87287c4bbc0e070483f667959b2a1',
                     'is_premium'     => false,
@@ -77,7 +77,7 @@ if ( function_exists( 'bsdwcscsp_fs' ) ) {
         if ( SCRIPT_DEBUG ) {
             define( 'BSD_SCSP_PLUGIN_VER', time() );
         } else {
-            define( 'BSD_SCSP_PLUGIN_VER', "3.3.4" );
+            define( 'BSD_SCSP_PLUGIN_VER', "3.3.5" );
         }
     
     }
@@ -94,6 +94,9 @@ if ( function_exists( 'bsdwcscsp_fs' ) ) {
     define( 'BSD_SCSP_SCA_PER_PAGE', 100 );
     define( 'BSD_SCSP_TEST_CONNECT_ID', "ca_NCjrUW8UGB4XZ2L6bRCi9vYD6pppYwlc" );
     define( 'BSD_SCSP_LIVE_CONNECT_ID', "ca_NCjrUW8UGB4XZ2L6bRCi9vYD6pppYwlc" );
+    if ( !defined( 'BSD_TRANSFER_LOG_TABLE' ) ) {
+        define( 'BSD_TRANSFER_LOG_TABLE', "bsd_scsp_transfer_log" );
+    }
     if ( !defined( 'BSD_SCSP_CONNECTED_ID_TABLE' ) ) {
         define( 'BSD_SCSP_CONNECTED_ID_TABLE', "bsd_strp_connected_id" );
     }

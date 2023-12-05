@@ -47,6 +47,92 @@ $(document).ready(function () {
             $(this).parent().siblings(".bsd_scsptp").show();
         }
     });
+
+    $("#vendor_onboading").on("change", function(){
+        if($(this).is(":checked")){
+            $(".show_td_cb_row").removeClass("bsd_hidden");    
+        } else {
+            $(".show_td_cb_row").addClass("bsd_hidden");
+            $(".show_td_rows").addClass("bsd_hidden");
+            $("#enable_title_description").prop("checked", false);
+        }
+    });
+
+    $("#enable_title_description").on("change", function(){
+        if($(this).is(":checked")){
+            $(".show_td_rows").removeClass("bsd_hidden");    
+        } else {
+            $(".show_td_rows").addClass("bsd_hidden");
+        }
+    });
+
+	// shipping
+	/* $("#_bsd_spscwt_shipping_type").on("change", function(){
+        	var selected_type = $(this).val();
+        	if(selected_type == "amount"){
+            		$(".bsd_scsptp").hide();
+            		$(".bsd_spscwt_shipping_amount").show();            
+        	}else {
+            		$(".bsd_spscwt_shipping_amount").hide();
+            		$(".bsd_scsptp").show();
+        	}
+    	});  */
+
+	/* $(document).on("change", ".bsd_spscwt_shipping_type", function(){
+		var selected_type = $(this).val();
+        	if(selected_type == "amount"){
+            		$(this).closest(".table-field-row-inner").find(".bsd_spscwtp_shipping_input").hide();
+            		$(this).closest(".table-field-row-inner").find(".bsd_spscwt_shipping_amount").show();
+            
+        	}else {
+            		$(this).closest(".table-field-row-inner").find(".bsd_spscwt_shipping_amount").hide();
+            		$(this).closest(".table-field-row-inner").find(".bsd_spscwtp_shipping_input").show();
+        	}
+    	}); */
+
+	/* validation for shipping percentage */
+	$("#bsd-split-pay-stripe-connect-woo-settings form").on("submit", function() {
+	
+		var field_val = 0;
+
+		$(".bsd_shipping_type").each(function(index, value) {
+			if($(this).val() == 'percentage') {
+				field_val += Number($("#bsd_global_shipping_percentage_"+index).val());				
+			}
+		});
+		
+
+		if(field_val > 100) {
+			alert("Global Shipping Transfer:The addition of all Percentage value shold not be greater than 100.");
+			return false;
+		} else {
+			return true;
+		}
+		
+	});
+
+/* validation for shipping percentage in product */
+	$(".post-type-product form#post").on("submit", function() {
+		
+		var field_prod_val = 0;
+
+		$(".bsd_spscwt_shipping_type").each(function(index, value) {
+			if($(this).val() == 'percentage') {
+				percentage_field_id = $(this).attr("id");
+				var lastword = percentage_field_id.split("_").pop();
+				field_prod_val += Number($("#bsd_prod_shipping_percentage_"+lastword).val());
+			}
+		});
+		
+
+		if(field_prod_val > 100) {
+			alert("Shipping specific Transfer:The addition of all Percentage value shold not be greater than 100.");
+			return false;
+		} else {
+			return true;
+		}
+		
+	});
     
 
 });

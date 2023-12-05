@@ -36,7 +36,8 @@ class BSD_SCSP_List_Table_Transfers extends BSD_SCSP_WP_List_Table {
         'transfer_amount'       => __( 'Transfer Amount', 'bsd-split-pay-stripe-connect-woo' ),
         'transfer_destination'  => __( 'Destination Account', 'bsd-split-pay-stripe-connect-woo' ),
         'charge_id'             => __( 'Stripe Charge ID', 'bsd-split-pay-stripe-connect-woo' ),        
-        'transfer_id'           => __( 'Stripe Transfer ID', 'bsd-split-pay-stripe-connect-woo' )
+        'transfer_id'           => __( 'Stripe Transfer ID', 'bsd-split-pay-stripe-connect-woo' ),
+        'transfer_type'           => __( 'Other transfer info', 'bsd-split-pay-stripe-connect-woo' ),
       );
 
       return $columns;
@@ -80,6 +81,7 @@ class BSD_SCSP_List_Table_Transfers extends BSD_SCSP_WP_List_Table {
         case 'charge_date':
         case 'transfer_id':
         case 'transfer_destination':
+        case 'transfer_type':
           return $item[ $column_name ];
         default:
           return print_r( $item, true) ;
@@ -145,7 +147,9 @@ class BSD_SCSP_List_Table_Transfers extends BSD_SCSP_WP_List_Table {
 
       global $wpdb;
 
-      $table_name  = $wpdb->prefix . 'bsd_scsp_transfer_log';
+      $table_name  = $wpdb->prefix . BSD_TRANSFER_LOG_TABLE;
+
+      $offset = $paged * $per_page;
 
       $orderby = ( isset( $_REQUEST['orderby'] ) && in_array( $_REQUEST['orderby'], array_keys( $this->get_sortable_columns() ) ) ) ? sanitize_text_field($_REQUEST['orderby']) : 'wc_order_id';
       $order = ( isset($_REQUEST['order'] ) && in_array( $_REQUEST['order'], array( 'asc', 'desc') ) ) ? sanitize_text_field($_REQUEST['order']) : 'desc';
@@ -159,14 +163,16 @@ class BSD_SCSP_List_Table_Transfers extends BSD_SCSP_WP_List_Table {
                   , charge_date
                   , transfer_id
                   , transfer_destination
+                  , transfer_type
               FROM $table_name
               WHERE stripe_mode = %s
               ORDER BY " . sanitize_sql_orderby( $orderby . ' ' . $order ) . "
               LIMIT %d OFFSET %d";
 
       // Query output_type will be an associative array with ARRAY_A.
-      $query_results = $wpdb->get_results( $wpdb->prepare( $sql, $stripe_mode, $per_page, $paged ), ARRAY_A  );
-
+      $query_results = $wpdb->get_results( $wpdb->prepare( $sql, $stripe_mode, $per_page, $offset ), ARRAY_A  );
+       
+        
       return $query_results;
     } 
 
@@ -368,7 +374,7 @@ class BSD_SCSP_List_Table_Transfers extends BSD_SCSP_WP_List_Table {
           break;
         case 'transfer_amount':
           ?>
-          <td class='bsd-scsp column-transfer_amount'>
+          <td class='bsd-scsp column-transfer_amount' data-transfer_type="<?php echo (isset($item["transfer_type"]))? $item["transfer_type"]:"";  ?>">
             <?php echo wc_price( $item['transfer_amount'] ); ?>
           </td>
           <?php
@@ -376,7 +382,7 @@ class BSD_SCSP_List_Table_Transfers extends BSD_SCSP_WP_List_Table {
         case 'transfer_destination':
           ?>
           <td class='bsd-scsp column-transfer_destination'>
-            <input type='text' value='<?php echo esc_attr( $item['transfer_destination'] ); ?>' size='18' readonly />
+            <?php echo esc_attr( $item['transfer_destination'] ); ?>
           </td>
           <?php
           break;
@@ -388,6 +394,38 @@ class BSD_SCSP_List_Table_Transfers extends BSD_SCSP_WP_List_Table {
         case 'transfer_id':
           ?>
           <td class='bsd-scsp column-transfer_id'><?php echo esc_html( $item['transfer_id'] ); ?></td>
+          <?php
+          break;
+        case 'transfer_type':
+          ?>
+          <td class='bsd-scsp column-transfer_type'><?php 
+            if(isset($item["transfer_type"])){
+                switch($item["transfer_type"]){
+                    case 1:
+                        echo "Global percentage transfer";
+                    break;
+                    case 2:
+                        echo "Global fixed transfer";
+                    break;
+                    case 3:
+                        echo "Global shipping percentage transfer";
+                    break;
+                    case 4:
+                        echo "Global shipping fixed transfer";
+                    break;
+                    case 5:
+                        echo "Product-level transfer";
+                    break;
+                    case 6:
+                        echo "Product-level shipping percentage transfer";
+                        break;
+                    case 7:
+                        echo "Product-level shipping fixed transfer";
+                    break;
+                }
+                
+            }
+          ?></td>
           <?php
           break;
         default:

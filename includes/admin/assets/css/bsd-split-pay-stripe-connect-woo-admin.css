@@ -104,7 +104,7 @@ th#id {
 
 td.bsd-scsp.column-wc_order_id,
 th#wc_order_id {
-  width: 5%;
+  width: 6%;
 }
 
 td.bsd-scsp.column-charge_date,
@@ -124,7 +124,7 @@ th#transfer_amount {
 
 td.bsd-scsp.column-transfer_destination,
 th#transfer_destination {
-  width: 20%;
+  width: 17%;
 }
 
 td.bsd-scsp.column-charge_id,
@@ -276,18 +276,18 @@ input#bsd_split_pay_stripe_connect_woo_stripe_connected_account {
 .form-table.bsd-scsp-settings-table .select2-container--default .select2-selection--single{ height: 40px; border-color:#ddd; border-radius: 0;}   
 .form-table.bsd-scsp-settings-table .select2-container--default .select2-selection--single .select2-selection__rendered{ line-height: 38px;}
 .form-table.bsd-scsp-settings-table .select2-container--default .select2-selection--single .select2-selection__arrow{ height: 40px;}
-.form-table.bsd-scsp-settings-table td:nth-child(2) select, .form-table.bsd-scsp-settings-table td:nth-child(2) input{ margin: 0 0 3px; width: 48%; border-radius: 0; border:1px solid #ddd; height: 40px; float: left; }
-.form-table.bsd-scsp-settings-table td:nth-child(2) select{ margin-right: 2%;}
-.form-table.bsd-scsp-settings-table td:nth-child(2) p{ float: left; width: 100%;}
+.form-table.bsd-scsp-settings-table td select, .form-table.bsd-scsp-settings-table td input{ margin: 0 0 3px; width: 48%; border-radius: 0; border:1px solid #ddd; height: 40px; float: left; }
+.form-table.bsd-scsp-settings-table td select{ margin-right: 2%;}
+.form-table.bsd-scsp-settings-table td p{ float: left; width: 100%;}
 .form-table.bsd-scsp-settings-table td button.copy_account_id, .form-table.bsd-scsp-settings-table td button.remove_account{ background: none; border: 0; border-radius: 0; padding: 6px; width: 30px; margin-right: 10px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;}
-.form-table.bsd-scsp-settings-table td:nth-child(3) button.remove_account{ background: #d63638;}
+.form-table.bsd-scsp-settings-table td button.remove_account{ background: #d63638;}
 .form-table.bsd-scsp-settings-table td button.copy_account_id{ background: #2271b1; position: relative; top: 5px; left: 5px;}
 .form-table.bsd-scsp-settings-table td button img{ width: 100%; display: block; filter: invert(1);}
-.form-table.bsd-scsp-settings-table td:nth-child(3){ min-width: 28px;}
-.form-table.bsd-scsp-settings-table td:nth-child(3) button:last-child{ margin-right: 0;}
+.form-table.bsd-scsp-settings-table td:nth-child(4){ min-width: 28px;}
+.form-table.bsd-scsp-settings-table td:nth-child(4) button:last-child{ margin-right: 0;}
 .form-table.bsd-scsp-settings-table td:nth-child(1), 
-.form-table.bsd-scsp-settings-table td:nth-child(2) select, 
-.form-table.bsd-scsp-settings-table td:nth-child(2) input, 
+.form-table.bsd-scsp-settings-table td select, 
+.form-table.bsd-scsp-settings-table td input, 
 .form-table.bsd-scsp-settings-table td:nth-child(2){ vertical-align: top;}
 .form-table.bsd-scsp-settings-table button.add_new_account{background: #2271b1; color: #ffffff; border: 0; border-radius: 0; cursor: pointer; padding: 3px 15px 3px 6px;}
 .form-table.bsd-scsp-settings-table button.add_new_account img{ filter: invert(1); width: 28px;}
@@ -315,7 +315,7 @@ span.table-field-label-th {font-weight: bold;font-size: 14px; display: block; pa
 .table-field-label .bsd-scsp-helper-text{ margin: 0; padding: 0; line-height: 1.5em; color: #585858; }
 .table-field-label{ width: 30%;}
 .table-icon{ width: 50px; text-align: center;}
-.table-field-row.table-field-row-1 {  padding: 0 0 12px;}
+.table-field-row.table-field-row-1, .table-field-row.table-field-row-2 {  padding: 0 0 12px;}
 .table-field-row-cover{ padding: 15px;  border-radius: 8px;}
 .table-field-main{background: #fff;box-shadow: 0 1px 1px rgba(0,0,0,.04); padding: 5px;}
 .table-field-main tr:nth-child(odd) .table-field-row-cover{ background-color: #f6f7f7;}
@@ -336,7 +336,149 @@ span.table-field-label-th {font-weight: bold;font-size: 14px; display: block; pa
     margin-top: 0;
     color: #000000;
 }
-
+th#transfer_type {
+    width: 13%;
+}
+input.bsd_spscwtp_input:disabled {
+    color: #a7aaad;
+    border-color: #dcdcde;
+    background-color: #f6f7f7;
+    box-shadow: none;
+    text-shadow: 0 1px 0 #fff;
+    cursor: default;
+    transform: none;
+}
+.grayed-export-button-wrapper{
+    padding: 8px 12px;
+    margin: 0;
+    line-height: 1.4;
+}
+.grayed-export-button-wrapper a {
+    color: #2271b1;
+    border-color: #2271b1;
+    background: #f6f7f7;
+    display: inline-block;
+    text-decoration: none;
+    font-size: 13px;
+    line-height: 2.15384615;
+    min-height: 30px;
+    margin: 0;
+    padding: 0 10px;
+    cursor: pointer;
+    border-width: 1px;
+    border-style: solid;
+    -webkit-appearance: none;
+    border-radius: 3px;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+.export-button-wrapper{
+    padding: 8px 12px;
+    margin: 0;
+    line-height: 1.4;
+}
+.export-button-wrapper a {
+    color: #2271b1;
+    border-color: #2271b1;
+    background: #f6f7f7;
+    display: inline-block;
+    text-decoration: none;
+    font-size: 13px;
+    line-height: 2.15384615;
+    min-height: 30px;
+    margin: 0;
+    padding: 0 10px;
+    cursor: pointer;
+    border-width: 1px;
+    border-style: solid;
+    -webkit-appearance: none;
+    border-radius: 3px;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+.sps_connect_accounts td p {
+    padding-left: 0;
+}
+.sps_connect_accounts td {
+    padding: 15px 0;
+    margin-bottom: 0;
+}
+/* .connect_disconnect_wrapper{
+    width: 100%;
+    height: 100%;
+    outline: dashed 1px black;
+    position: relative;
+}
+.connect_disconnect_step_one_wrapper{
+    text-align: center;
+    vertical-align: middle;
+} */
+/* .connect_disconnect_wrapper{
+    width: 100%;
+    box-sizing: border-box;
+}
+.connect_disconnect_step_one_wrapper{
+    max-width: 547px;
+    padding: 42px 20px 30px 20px;
+    margin: 20px auto 0 auto;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+} */
+.cd_title{
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 43px;
+}
+.cd_sub_title{
+    font-size: 21px;
+    font-weight: 400;
+    
+    line-height: 1.58em;
+    margin-bottom: 20px;
+}
+.connect_disconnect_step_one_wrapper {
+    padding-top: 20px;
+}
+.cd_button_wrapper{
+    background: #2271b1;
+    padding: 8px 10px;
+    border-radius: 3px;
+    line-height: 1.4em;
+    border: 1px solid #000;
+    cursor: pointer;
+    font-weight: 500;
+    color: #ffffff;
+    width: 170px;
+    text-align: center;
+    
+}
+.cd_button_letter{
+    font-weight: 500;
+    font-size: 18px;
+    border-right: 1px solid #c8d1db;
+    padding-right: 5px;
+    line-height: 1;
+    text-align: center;
+    display: inline-block;
+}
+.cd_button{
+    font-size: 14px;
+    margin-left: 5px;
+    font-weight: 600;
+    display: inline-block;
+    color: #ffffff;
+}
+.cd_button a{
+    color: #ffffff;
+    text-decoration: none;
+}
+.notes-free-version-block{
+    padding-bottom: 15px;
+    font-weight: 600;
+}
 @media only screen and (min-width: 1400px) {
     .form-table.bsd-scsp-settings-table td:nth-child(2){ width: 30%;}
 }
@@ -350,3 +492,15 @@ span.table-field-label-th {font-weight: bold;font-size: 14px; display: block; pa
 .bsd_trnsfr_shpng_fees_table .bsd_trnsfr_shpng_fees_td{
     padding: 0;
 }
+
+/*03-12-2023*/
+.form-table.sps_connect_accounts { max-width: 700px; width: 100%; padding: 20px 11px;}
+.form-block-checkbox{ display: flex; padding: 0 0 5px;}
+.form-block-row label{ font-weight: 600;}
+.form-block-row .form-block-checkbox input[type=checkbox]{ margin: 0 10px 0 0 ;}
+.form-block-row{ margin: 0 0 20px;}
+.form-block-row > label{ padding: 0 0 5px; display: block;}
+.form-block-field input{ height: 35px;}
+.form-block-field textarea{ height: 150px;}
+.form-block-field input, .form-block-field textarea{ width: 100%;}
+.form-block-submit .submit{ margin: 0; padding: 0;}

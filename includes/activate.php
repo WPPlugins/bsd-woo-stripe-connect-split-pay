@@ -11,10 +11,10 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_plu
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
         global $wpdb;
         $table_prefix = $wpdb->prefix;
-        $table_name = $table_prefix . 'bsd_scsp_transfer_log';
+        $table_name = $table_prefix . BSD_TRANSFER_LOG_TABLE;
         try {
             
-            if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") != $table_name) {
+            if ($wpdb->get_var("SHOW TABLES LIKE '".$table_name."'") != $table_name) {
                 // dbDelta( "SET sql_mode = '';" );
                 $sql = 'CREATE TABLE ' . $table_name . '(
                         id INT NOT NULL AUTO_INCREMENT
@@ -27,12 +27,14 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_plu
                         , transfer_id VARCHAR(50)
                         , transfer_destination VARCHAR(50)
                         , stripe_mode VARCHAR(5)
+                        , transfer_type tinyint(2)
                         , date_created DATETIME NOT NULL DEFAULT "0000-00-00 00:00:00"
                         , date_modified DATETIME NOT NULL DEFAULT "0000-00-00 00:00:00"
                         , PRIMARY KEY (id)
               ) ENGINE=InnoDB ' .  $wpdb->get_charset_collate() . ';';
 
                 $is_table_created = dbDelta($sql);
+                update_option("bsd_log_table_created", "1.1");
             }
 
         } catch (\Exception $e) {
@@ -43,7 +45,7 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_plu
         $charset_collate = $wpdb->get_charset_collate();
         $table_name = $table_prefix . BSD_SCSP_STRP_ACCNT_TABLE;
         try {
-			if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") != $table_name) {
+			if ($wpdb->get_var("SHOW TABLES LIKE '".$table_name."'") != $table_name) {
                 $sql = "CREATE TABLE IF NOT EXISTS " . $table_name . " (
                         bsd_sat_id bigint(20) NOT NULL AUTO_INCREMENT,
                         bsd_account_id varchar(55) DEFAULT '' NOT NULL,
@@ -62,12 +64,14 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_plu
 
         $table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
         try {
-			if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") != $table_name) {
+			if ($wpdb->get_var("SHOW TABLES LIKE '".$table_name."'") != $table_name) {
                 $sql = "CREATE TABLE IF NOT EXISTS " . $table_name . " (
                         bsd_connected_id bigint(20) NOT NULL AUTO_INCREMENT,
                         bsd_connected_account_id varchar(55) DEFAULT '' NOT NULL,
                         bsd_spscwt_type varchar(50) DEFAULT '' NOT NULL,
-                        bsd_spscwt_percentage_amount int(11) DEFAULT 0 NOT NULL,
+                        bsd_spscwt_percentage_amount double DEFAULT 0 NOT NULL,
+                        bsd_global_shipping_type varchar(50) DEFAULT '' NOT NULL,
+                        bsd_global_shipping_percentage_amount double DEFAULT 0 NOT NULL,
                         PRIMARY KEY  (bsd_connected_id)
                     ) $charset_collate;";
 
@@ -75,7 +79,7 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_plu
                 
                 $is_table_created = dbDelta($sql);
                 if(!empty($is_table_created)){
-                    update_option("bsd_connected_id_table_created", "1");
+                    update_option("bsd_connected_id_table_created", "1.1");
                 }
             }
 
