@@ -4,7 +4,7 @@ Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.4
-Stable tag: 3.3.6
+Stable tag: 3.3.7
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -55,11 +55,17 @@ The following plugins are required to use the Split Pay Plugin:
 ## 🍒 VARIABLE PRODUCTS SUPPORTED 
 * Support for variable WooCommerce products - set transfer values for each variation you have configured in WooCommerce. Percentages and fixed amounts can be combined. 
 
+## 🔁 WOO SUBSCRIPTIONS SUPPORTED
+* The official Woo Subscriptions plugin is fully supported, so every recurring payment in a subscription automatically transfers the same amount as the first transaction. 
+
 ## 🚢 OPTIONALLY TRANSFER SHIPPING FEES
 * Are your vendors offering product fulfillment and shipping? Transfer a percentage or fixed amount of shipping fees associated with each product to connected accounts. 
 
 ## 📃 VIEW TRANSFERS EASILY & EXPORT VIA CSV
 * The Transfers tab in the WordPress Dashboard displays a summary of all split pay transactions that can be easily exported into CSV format. 
+
+## ⏩ RELIABLE AND PERFORMANT
+* With extensive testing and support for High-Performance Order Storage, you can rest assured that all your transfers will work consistently. 
 
 🌱 [WEBSITE & PRICING](https://splitpayplugin.com/)
 
@@ -81,6 +87,11 @@ The following plugins are required to use the Split Pay Plugin:
 * Onboarding Vendors
 
 == Changelog ==
+
+= 3.3.7 =
+* Added support for simple product types created by 3rd party plugins or themes. 
+* Added support for Woo High-Performance Order Storage. 
+* Updated Freemius SDK. 
 
 = 3.3.6 =
 * Updates to Stripe Connect mechanism.

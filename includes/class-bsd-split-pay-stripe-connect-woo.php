@@ -55,6 +55,14 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             }
             add_action( 'init', array( $this, "bsd_background_actions" ) );
             add_action( 'bsd_migrate_existing_split_type_values', array( $this, "bsd_migrate_existing_split_type_values_cb" ) );
+            add_action( 'before_woocommerce_init', array( $this, "spp_hpos_declare_compatibility" ) );
+        }
+        
+        public function spp_hpos_declare_compatibility()
+        {
+            if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+                \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', BSD_SCSP_PLUGIN_MAIN_FILE_PATH, true );
+            }
         }
         
         public function fee( $atts )
@@ -240,17 +248,16 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         {
             global  $post ;
             $product = wc_get_product( $post->ID );
-            
-            if ( $product->is_type( 'simple' ) || $product->is_type( 'variable' ) ) {
-                $product_data_tabs['stripe-connect-split-pay-tab'] = array(
-                    'label'  => __( 'Split Pay Plugin', 'bsd-split-pay-stripe-connect-woo' ),
-                    'target' => 'stripe_connect_split_pay_product_data',
-                    'class'  => array( 'show_if_simple' ),
-                );
-            } else {
-                return $product_data_tabs;
-            }
-            
+            $product_types = wc_get_product_types();
+            /* if ( $product->is_type('simple') || $product->is_type('variable') ) { */
+            $product_data_tabs['stripe-connect-split-pay-tab'] = array(
+                'label'  => __( 'Split Pay Plugin', 'bsd-split-pay-stripe-connect-woo' ),
+                'target' => 'stripe_connect_split_pay_product_data',
+                'class'  => array( 'show_if_simple' ),
+            );
+            /* }else{
+                   return $product_data_tabs;
+               } */
             return $product_data_tabs;
         }
         
@@ -598,6 +605,15 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                         $_bsd_spscwt_shipping_type = get_post_meta( $variation_id, '_bsd_spscwt_shipping_type', true );
                         $transfer_shipping_percentage = get_post_meta( $variation_id, '_bsd_prod_shipping_percentage', true );
                         $_bsd_spscwt_shipping_amount = get_post_meta( $variation_id, '_bsd_prod_shipping_amount', true );
+                    } else {
+                        $_bsd_spscwt_product_connected_account = get_post_meta( $product_id, '_bsd_spscwt_product_connected_account', true );
+                        $_bsd_spscwt_product_type = get_post_meta( $product_id, '_bsd_spscwt_product_type', true );
+                        $product_transfer_percentage = get_post_meta( $product_id, '_stripe_connect_split_pay_transfer_percentage', true );
+                        $_bsd_spscwt_product_amount = get_post_meta( $product_id, '_bsd_spscwt_product_amount', true );
+                        /* shipping */
+                        $_bsd_spscwt_shipping_type = get_post_meta( $product_id, '_bsd_spscwt_shipping_type', true );
+                        $transfer_shipping_percentage = get_post_meta( $product_id, '_bsd_prod_shipping_percentage', true );
+                        $_bsd_spscwt_shipping_amount = get_post_meta( $product_id, '_bsd_spscwt_shipping_amount', true );
                     }
                 
                 }
@@ -784,7 +800,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                             $store_acc_wise_array[$dav["product_id"]] = $data_array[$dak]["transfer_amount_account_wise"];
                             //shipping
                             $global_shipping_amount = $global_shipping_amount + $data_array[$dak]["product_shipping_cost"];
-                            $store_acc_wise_shipping_array[$dav["product_id"]] = $data_array[$dak]["transfer_shipping_amount_account_wise"];
+                            $store_acc_wise_shipping_array[$dav["product_id"]] = ( isset( $data_array[$dak]["transfer_shipping_amount_account_wise"] ) ? $data_array[$dak]["transfer_shipping_amount_account_wise"] : [] );
                         }
                     
                     }
@@ -1149,6 +1165,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     $default_percentage = $data_keys['percentage'] / 100;
                     // Order details
                     $order_id = $event_data['wc_order_id'];
+                    $order = wc_get_order( $order_id );
                     $source_transaction = $event_data['source_charge_id'];
                     $total_amount = $event_data['charge_amount'];
                     \WC_Stripe_Logger::log( $this->log_prefix . ': order_id ' . print_r( $order_id, true ) );
@@ -1165,7 +1182,13 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                         );
                     }
                     
-                    $is_transfer_process_done = get_post_meta( $order_id, "is_transfer_process_done", true );
+                    
+                    if ( SPP_IS_HPOS_ENABLED ) {
+                        $is_transfer_process_done = $order->get_meta( "is_transfer_process_done", true );
+                    } else {
+                        $is_transfer_process_done = get_post_meta( $order_id, "is_transfer_process_done", true );
+                    }
+                    
                     
                     if ( !empty($is_transfer_process_done) ) {
                         $result_message = 'Transfer already done of this order ==> ' . $order_id;
@@ -1449,12 +1472,21 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                         }
                     }
                     \WC_Stripe_Logger::log( $this->log_prefix . ': transfer ended for order ==================> ' . print_r( $order_id, true ) );
-                    update_post_meta( $order_id, "is_transfer_process_done", 1 );
+                    
+                    if ( SPP_IS_HPOS_ENABLED ) {
+                        $order->update_meta_data( "is_transfer_process_done", 1 );
+                    } else {
+                        update_post_meta( $order_id, "is_transfer_process_done", 1 );
+                    }
+                    
                     $success = true;
                     $result_message = 'Transfer successful';
                     \WC_Stripe_Logger::log( $this->log_prefix . ': transfer array for log ' . print_r( $transfer, true ) );
                     \WC_Stripe_Logger::log( $this->log_prefix . ': shipping_transfer array for log ' . print_r( $shipping_transfer, true ) );
                     \WC_Stripe_Logger::log( $this->log_prefix . ': other_transfer_info array for log ' . print_r( $other_transfer_info, true ) );
+                    if ( SPP_IS_HPOS_ENABLED ) {
+                        $order->save();
+                    }
                     return array(
                         $success,
                         $result_message,
