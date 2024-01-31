@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Split Pay for Stripe Connect on WooCommerce
  * Description:       Split payments made in WooCommerce stores between a Stripe Connected Account and a Stripe Platform Account
- * Version:           3.3.7
+ * Version:           3.3.8
  * Author:            Gaucho Plugins
  * Author URI:        https://gauchoplugins.com
  * License:           GPL-3.0+
@@ -18,7 +18,6 @@
  */
 namespace BSD_Split_Pay_Stripe_Connect_Woo;
 
-use  Automattic\WooCommerce\Utilities\OrderUtil ;
 // If this file is called directly, abort.
 if ( !defined( 'WPINC' ) ) {
     die;
@@ -78,7 +77,7 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
         if ( SCRIPT_DEBUG ) {
             define( 'BSD_SCSP_PLUGIN_VER', time() );
         } else {
-            define( 'BSD_SCSP_PLUGIN_VER', "3.3.7" );
+            define( 'BSD_SCSP_PLUGIN_VER', "3.3.8" );
         }
     
     }
@@ -102,17 +101,15 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
     if ( !defined( 'BSD_SCSP_CONNECTED_ID_TABLE' ) ) {
         define( 'BSD_SCSP_CONNECTED_ID_TABLE', "bsd_strp_connected_id" );
     }
-    
-    if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
-        if ( !defined( 'SPP_IS_HPOS_ENABLED' ) ) {
-            define( 'SPP_IS_HPOS_ENABLED', true );
-        }
-    } else {
-        if ( !defined( 'SPP_IS_HPOS_ENABLED' ) ) {
-            define( 'SPP_IS_HPOS_ENABLED', false );
-        }
-    }
-    
+    /* if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
+           if ( !defined( 'SPP_IS_HPOS_ENABLED' ) ) {
+               define( 'SPP_IS_HPOS_ENABLED', true );
+           }
+       } else {
+           if ( !defined( 'SPP_IS_HPOS_ENABLED' ) ) {
+               define( 'SPP_IS_HPOS_ENABLED', false );
+           }
+       } */
     // Includes
     include 'includes/init.php';
     include 'includes/admin/settings-api.php';

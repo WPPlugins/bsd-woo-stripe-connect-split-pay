@@ -7,6 +7,7 @@
  */
 namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc;
 
+use  Automattic\WooCommerce\Utilities\OrderUtil ;
 use  Exception ;
 if ( !defined( 'ABSPATH' ) ) {
     exit( 'Sorry!' );
@@ -1183,8 +1184,14 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     }
                     
                     
-                    if ( SPP_IS_HPOS_ENABLED ) {
-                        $is_transfer_process_done = $order->get_meta( "is_transfer_process_done", true );
+                    if ( class_exists( "\\Automattic\\WooCommerce\\Utilities\\OrderUtil" ) ) {
+                        
+                        if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
+                            $is_transfer_process_done = $order->get_meta( "is_transfer_process_done", true );
+                        } else {
+                            $is_transfer_process_done = get_post_meta( $order_id, "is_transfer_process_done", true );
+                        }
+                    
                     } else {
                         $is_transfer_process_done = get_post_meta( $order_id, "is_transfer_process_done", true );
                     }
@@ -1473,8 +1480,14 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     }
                     \WC_Stripe_Logger::log( $this->log_prefix . ': transfer ended for order ==================> ' . print_r( $order_id, true ) );
                     
-                    if ( SPP_IS_HPOS_ENABLED ) {
-                        $order->update_meta_data( "is_transfer_process_done", 1 );
+                    if ( class_exists( "\\Automattic\\WooCommerce\\Utilities\\OrderUtil" ) ) {
+                        
+                        if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
+                            $order->update_meta_data( "is_transfer_process_done", 1 );
+                        } else {
+                            update_post_meta( $order_id, "is_transfer_process_done", 1 );
+                        }
+                    
                     } else {
                         update_post_meta( $order_id, "is_transfer_process_done", 1 );
                     }
@@ -1484,8 +1497,10 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     \WC_Stripe_Logger::log( $this->log_prefix . ': transfer array for log ' . print_r( $transfer, true ) );
                     \WC_Stripe_Logger::log( $this->log_prefix . ': shipping_transfer array for log ' . print_r( $shipping_transfer, true ) );
                     \WC_Stripe_Logger::log( $this->log_prefix . ': other_transfer_info array for log ' . print_r( $other_transfer_info, true ) );
-                    if ( SPP_IS_HPOS_ENABLED ) {
-                        $order->save();
+                    if ( class_exists( "\\Automattic\\WooCommerce\\Utilities\\OrderUtil" ) ) {
+                        if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
+                            $order->save();
+                        }
                     }
                     return array(
                         $success,
