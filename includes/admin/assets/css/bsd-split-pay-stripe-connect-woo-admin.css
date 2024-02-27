@@ -68,8 +68,9 @@ p.bsd-scsp-helper-text {
   padding-left: 0;
 }
 
-#bsd-split-pay-stripe-connect-woo-stripe-mode {
+h2#bsd-split-pay-stripe-connect-woo-stripe-mode {
   font-weight: 500;
+  font-size: 20px;
 }
 
 p#bsd-split-pay-stripe-connect-woo-stripe-mode {
@@ -93,8 +94,11 @@ p#bsd-split-pay-stripe-connect-woo-stripe-mode {
 }
 
 /* Settings: Transfers */
-table.wp-list-table.widefat.fixed.striped.transfers {
+/* table.wp-list-table.widefat.fixed.striped.transfers {
   margin-left: 12px;
+} */
+.transfers.widefat td, .transfers.widefat th {
+    padding: 5px 5px;
 }
 
 td.bsd-scsp.column-id,
@@ -104,7 +108,7 @@ th#id {
 
 td.bsd-scsp.column-wc_order_id,
 th#wc_order_id {
-  width: 6%;
+  width: 7%;
 }
 
 td.bsd-scsp.column-charge_date,
@@ -114,27 +118,43 @@ th#charge_date {
 
 td.bsd-scsp.column-charge_amount,
 th#charge_amount {
-  width: 10%;
+  width: 8%;
 }
 
 td.bsd-scsp.column-transfer_amount,
 th#transfer_amount {
-  width: 10%;
+  width: 11%;
+}
+th#transfer_entered_value {
+    width: 5%;
+}
+th#entered_variable {
+    width: 5%;
+}
+th#level {
+    width: 5%;
 }
 
 td.bsd-scsp.column-transfer_destination,
 th#transfer_destination {
-  width: 17%;
+  width: 12%;
+}
+
+td.bsd-scsp.column-subtotal_transfer_amount,
+th#subtotal_transfer_amount, 
+td.bsd-scsp.column-shipping_transfer_amount,
+th#shipping_transfer_amount {
+  width: 20%;
 }
 
 td.bsd-scsp.column-charge_id,
 th#charge_id {
-  width: 20%;
+  width: 10%;
 }
 
 td.bsd-scsp.column-transfer_id,
 th#transfer_id {
-  width: 20%;
+  width: 11%;
 }
 
 td.bsd-scsp.column-transfer_destination input {
@@ -337,7 +357,7 @@ span.table-field-label-th {font-weight: bold;font-size: 14px; display: block; pa
     color: #000000;
 }
 th#transfer_type {
-    width: 13%;
+    width: 5%;
 }
 input.bsd_spscwtp_input:disabled {
     color: #a7aaad;
@@ -373,9 +393,10 @@ input.bsd_spscwtp_input:disabled {
     box-sizing: border-box;
 }
 .export-button-wrapper{
-    padding: 8px 12px;
+    padding: 0px 12px;
     margin: 0;
     line-height: 1.4;
+    float: right;
 }
 .export-button-wrapper a {
     color: #2271b1;
@@ -478,6 +499,16 @@ input.bsd_spscwtp_input:disabled {
 .notes-free-version-block{
     padding-bottom: 15px;
     font-weight: 600;
+}
+th.center-column,
+td.center-column {
+    text-align: center;
+}
+table.wp-list-table.widefat.fixed.striped.transfers th.sortable a, 
+table.wp-list-table.widefat.fixed.striped.transfers th.sorted a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 @media only screen and (min-width: 1400px) {
     .form-table.bsd-scsp-settings-table td:nth-child(2){ width: 30%;}

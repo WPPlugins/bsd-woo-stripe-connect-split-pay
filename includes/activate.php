@@ -21,6 +21,7 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_plu
                         , wc_order_id BIGINT UNSIGNED
                         , charge_amount decimal(10,2)
                         , transfer_amount decimal(10,2)
+                        , transfer_entered_value decimal(10,2)
                         , charge_id VARCHAR(50)
                         , charge_date DATETIME
                         , charge_description VARCHAR(200)
@@ -34,7 +35,7 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_plu
               ) ENGINE=InnoDB ' .  $wpdb->get_charset_collate() . ';';
 
                 $is_table_created = dbDelta($sql);
-                update_option("bsd_log_table_created", "1.1");
+                update_option("bsd_log_table_created", "1.2");
             }
 
         } catch (\Exception $e) {

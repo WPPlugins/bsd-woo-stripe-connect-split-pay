@@ -114,25 +114,82 @@ $(document).ready(function () {
 /* validation for shipping percentage in product */
 	$(".post-type-product form#post").on("submit", function() {
 		
-		var field_prod_val = 0;
-
-		$(".bsd_spscwt_shipping_type").each(function(index, value) {
-			if($(this).val() == 'percentage') {
-				percentage_field_id = $(this).attr("id");
+		var product_type = $("#product-type").val();
+        console.log(product_type);
+        if(product_type == "variable"){return true;}
+        if(product_type == "grouped"){return true;}
+        if(product_type == "external"){return true;}
+        var pro_transfer_vals = 0;
+		$(".bsd_spscwt_type").each(function(index, value) {
+            
+			if($(value).val() == 'percentage') {
+				percentage_field_id = $(value).attr("id");
 				var lastword = percentage_field_id.split("_").pop();
+                
+				pro_transfer_vals += Number($("#bsd_split_pay_stripe_connect_woo_transfer_percentage_"+lastword).val());
+			}
+		});
+
+        if(pro_transfer_vals > 100) {
+			alert("When splitting payments between multiple connected accounts, your transfer percentages cannot exceed 100% in total.");
+			return false;
+		}
+
+        var field_prod_val = 0;
+		$(".bsd_spscwt_shipping_type").each(function(index, value) {
+            
+			if($(value).val() == 'percentage') {
+				percentage_field_id = $(value).attr("id");
+				var lastword = percentage_field_id.split("_").pop();
+                
 				field_prod_val += Number($("#bsd_prod_shipping_percentage_"+lastword).val());
 			}
 		});
 		
-
-		if(field_prod_val > 100) {
-			alert("Shipping specific Transfer:The addition of all Percentage value shold not be greater than 100.");
+        if(field_prod_val > 100) {
+			alert("When splitting payments between multiple connected accounts, your transfer percentages cannot exceed 100% in total.");
 			return false;
 		} else {
 			return true;
 		}
 		
 	});
+
+
+    /* $(document).on("blur", ".bsd_spscwtp_input", function(){
+        var pro_transfer_vals = 0;
+        $(this).parents("table.bsd_connect_acc_id_table").find(".bsd_spscwt_type").each(function(ind, ele){
+            
+            if($(ele).val() == "percentage"){
+                percentage_field_id = $(ele).attr("id");
+                 var lastword = percentage_field_id.split("_").pop();
+                 pro_transfer_vals += Number($("#bsd_split_pay_stripe_connect_woo_transfer_percentage_"+lastword).val());
+            }
+        });
+        if(pro_transfer_vals > 100){
+            alert("When splitting payments between multiple connected accounts, your transfer percentages cannot exceed 100% in total.");
+            return false;
+        }
+        
+    }); */
+
+    /* $(document).on("blur", ".bsd_spscwtp_shipping_input", function(){
+        var field_prod_val = 0;
+    
+        $(this).parents("table.bsd_connect_acc_id_table").find(".bsd_spscwt_shipping_type").each(function(ind, ele){
+            if($(ele).val() == "percentage"){
+                percentage_field_id = $(ele).attr("id");
+                 var lastwords = percentage_field_id.split("_").pop();
+                 
+                 field_prod_val += Number($("#bsd_prod_shipping_percentage_"+lastwords).val());
+            }
+        });
+        if(field_prod_val > 100){
+            alert("When splitting payments between multiple connected accounts, your transfer percentages cannot exceed 100% in total.");
+            return false;
+        }
+        
+    }); */
     
 
 });

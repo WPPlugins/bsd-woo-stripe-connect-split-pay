@@ -413,12 +413,12 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                         
                         if ( !empty($total_pages) ) {
                             $this->download_send_headers( "stripe_transfer_log_" . date( "Y-m-d" ) . ".csv" );
-                            for ( $i = 1 ;  $i <= $total_pages ;  $i++ ) {
+                            for ( $i = 0 ;  $i <= $total_pages ;  $i++ ) {
                                 $paged = $i;
                                 $offset = $paged * $per_page;
                                 $orderby = 'wc_order_id';
                                 $order = 'desc';
-                                $sql = "SELECT\n                                            id\n                                            , wc_order_id\n                                            , charge_amount\n                                            , transfer_amount\n                                            , charge_id\n                                            , charge_date\n                                            , transfer_id\n                                            , transfer_destination\n                                        FROM {$table_name}\n                                        WHERE stripe_mode = %s\n                                        ORDER BY " . sanitize_sql_orderby( $orderby . ' ' . $order ) . "\n                                        LIMIT %d OFFSET %d";
+                                $sql = "SELECT \n                                            wc_order_id, charge_date, charge_amount, transfer_amount,  transfer_destination, transfer_type, transfer_entered_value, transfer_type as entered_variable, transfer_type as level, transfer_id, charge_id\n                                        FROM {$table_name}\n                                        WHERE stripe_mode = %s\n                                        ORDER BY " . sanitize_sql_orderby( $orderby . ' ' . $order ) . "\n                                        LIMIT %d OFFSET %d";
                                 // Query output_type will be an associative array with ARRAY_A.
                                 $query_results = $wpdb->get_results( $wpdb->prepare(
                                     $sql,
@@ -427,16 +427,19 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                     $offset
                                 ), ARRAY_A );
                                 
-                                if ( $paged == 1 ) {
+                                if ( $paged == 0 ) {
                                     $column_header = array(
-                                        "ID",
                                         "Order ID",
-                                        "Charge Date",
-                                        "Charge Amount",
+                                        "Date",
+                                        "Order Total",
                                         "Transfer Amount",
-                                        "Destination Account",
-                                        "Stripe Charge ID",
-                                        "Stripe Transfer ID"
+                                        "Type",
+                                        "Value",
+                                        "Variable",
+                                        "Level",
+                                        "Connected Account",
+                                        "Stripe Transfer ID",
+                                        "Stripe Charge ID"
                                     );
                                     echo  $this->array2csv( $query_results, $column_header, true ) ;
                                 } else {
@@ -466,7 +469,76 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 fputcsv( $df, $column_header );
             }
             foreach ( $array as $row ) {
-                fputcsv( $df, $row );
+                $transfer_type = "";
+                switch ( $row["transfer_type"] ) {
+                    case 1:
+                    case 2:
+                    case 5:
+                    case 8:
+                    case 9:
+                    case 10:
+                    case 11:
+                        $transfer_type = "Subtotal";
+                        break;
+                    case 3:
+                    case 4:
+                    case 6:
+                    case 7:
+                        $transfer_type = "Shipping";
+                        break;
+                }
+                $entered_variable = "";
+                switch ( $row["entered_variable"] ) {
+                    case 1:
+                    case 3:
+                    case 5:
+                    case 6:
+                    case 8:
+                    case 10:
+                        $entered_variable = "Percentage";
+                        break;
+                    case 2:
+                    case 4:
+                    case 7:
+                    case 9:
+                    case 11:
+                        $entered_variable = "Fixed";
+                        break;
+                }
+                $level = "";
+                switch ( $row["level"] ) {
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                        $level = "Global";
+                        break;
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                        $level = "Product";
+                        break;
+                    case 10:
+                    case 11:
+                        $level = "Variable";
+                        break;
+                }
+                $refectored_row = array(
+                    "wc_order_id"            => $row["wc_order_id"],
+                    "charge_date"            => $row["charge_date"],
+                    "charge_amount"          => $row["charge_amount"],
+                    "transfer_amount"        => $row["transfer_amount"],
+                    "transfer_type"          => $transfer_type,
+                    "transfer_entered_value" => $row["transfer_entered_value"],
+                    "entered_variable"       => $entered_variable,
+                    "level"                  => $level,
+                    "transfer_destination"   => $row["transfer_destination"],
+                    "transfer_id"            => $row["transfer_id"],
+                    "charge_id"              => $row["charge_id"],
+                );
+                fputcsv( $df, $refectored_row );
             }
             fclose( $df );
             return ob_get_clean();
@@ -537,6 +609,22 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                     if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) == $table_name ) {
                         $wpdb->query( "ALTER TABLE " . $table_name . " ADD `transfer_type` tinyint(2) NOT NULL AFTER `stripe_mode`" );
                         update_option( "bsd_log_table_created", "1.1" );
+                    }
+                
+                } catch ( \Exception $e ) {
+                    error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] Error updating database table: ' . $table_name );
+                }
+            }
+            
+            
+            if ( !empty($bsd_log_table_created) && $bsd_log_table_created == "1.1" ) {
+                global  $wpdb ;
+                $table_name = $wpdb->prefix . BSD_TRANSFER_LOG_TABLE;
+                try {
+                    
+                    if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) == $table_name ) {
+                        $wpdb->query( "ALTER TABLE " . $table_name . " ADD `transfer_entered_value` decimal(10,2) NULL AFTER `transfer_amount`" );
+                        update_option( "bsd_log_table_created", "1.2" );
                     }
                 
                 } catch ( \Exception $e ) {
@@ -617,13 +705,13 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                 }
                                 
                                 if ( $insert_array[$bspscwsca_key]["bsd_spscwt_type"] == "percentage" ) {
-                                    if ( isset( $_POST["bsd_split_pay_stripe_connect_woo_transfer_percentage"][$bspscwsca_key] ) && !empty($_POST["bsd_split_pay_stripe_connect_woo_transfer_percentage"][$bspscwsca_key]) ) {
-                                        $insert_array[$bspscwsca_key]["percentage_or_amount"] = sanitize_text_field( $_POST["bsd_split_pay_stripe_connect_woo_transfer_percentage"][$bspscwsca_key] );
+                                    if ( isset( $_POST["bsd_split_pay_stripe_connect_woo_transfer_percentage"][$bspscwsca_key] ) ) {
+                                        $percentage_or_amount = sanitize_text_field( $_POST["bsd_split_pay_stripe_connect_woo_transfer_percentage"][$bspscwsca_key] );
                                     }
                                 } else {
                                     if ( $insert_array[$bspscwsca_key]["bsd_spscwt_type"] == "amount" ) {
-                                        if ( isset( $_POST["bsd_spscwt_amount"][$bspscwsca_key] ) && !empty($_POST["bsd_spscwt_amount"][$bspscwsca_key]) ) {
-                                            $insert_array[$bspscwsca_key]["percentage_or_amount"] = sanitize_text_field( $_POST["bsd_spscwt_amount"][$bspscwsca_key] );
+                                        if ( isset( $_POST["bsd_spscwt_amount"][$bspscwsca_key] ) ) {
+                                            $percentage_or_amount = sanitize_text_field( $_POST["bsd_spscwt_amount"][$bspscwsca_key] );
                                         }
                                     }
                                 }
@@ -633,15 +721,35 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                 }
                                 
                                 if ( isset( $insert_array[$bspscwsca_key]["bsd_global_shipping_type"] ) && $insert_array[$bspscwsca_key]["bsd_global_shipping_type"] == "percentage" ) {
-                                    if ( isset( $_POST["bsd_global_shipping_percentage"][$bspscwsca_key] ) && !empty($_POST["bsd_global_shipping_percentage"][$bspscwsca_key]) ) {
-                                        $insert_array[$bspscwsca_key]["bsd_global_shipping_percentage_amount"] = sanitize_text_field( $_POST["bsd_global_shipping_percentage"][$bspscwsca_key] );
+                                    if ( isset( $_POST["bsd_global_shipping_percentage"][$bspscwsca_key] ) ) {
+                                        $bsd_global_shipping_percentage_amount = sanitize_text_field( $_POST["bsd_global_shipping_percentage"][$bspscwsca_key] );
                                     }
                                 } else {
                                     if ( isset( $insert_array[$bspscwsca_key]["bsd_global_shipping_type"] ) && $insert_array[$bspscwsca_key]["bsd_global_shipping_type"] == "amount" ) {
-                                        if ( isset( $_POST["bsd_global_shipping_amount"][$bspscwsca_key] ) && !empty($_POST["bsd_global_shipping_amount"][$bspscwsca_key]) ) {
-                                            $insert_array[$bspscwsca_key]["bsd_global_shipping_percentage_amount"] = sanitize_text_field( $_POST["bsd_global_shipping_amount"][$bspscwsca_key] );
+                                        if ( isset( $_POST["bsd_global_shipping_amount"][$bspscwsca_key] ) ) {
+                                            $bsd_global_shipping_percentage_amount = sanitize_text_field( $_POST["bsd_global_shipping_amount"][$bspscwsca_key] );
                                         }
                                     }
+                                }
+                                
+                                
+                                if ( empty($percentage_or_amount) && !empty($bsd_global_shipping_percentage_amount) ) {
+                                    $insert_array[$bspscwsca_key]["percentage_or_amount"] = $percentage_or_amount;
+                                    $insert_array[$bspscwsca_key]["bsd_global_shipping_percentage_amount"] = $bsd_global_shipping_percentage_amount;
+                                } else {
+                                    
+                                    if ( !empty($percentage_or_amount) && empty($bsd_global_shipping_percentage_amount) ) {
+                                        $insert_array[$bspscwsca_key]["percentage_or_amount"] = $percentage_or_amount;
+                                        $insert_array[$bspscwsca_key]["bsd_global_shipping_percentage_amount"] = $bsd_global_shipping_percentage_amount;
+                                    } else {
+                                        
+                                        if ( !empty($percentage_or_amount) && !empty($bsd_global_shipping_percentage_amount) ) {
+                                            $insert_array[$bspscwsca_key]["percentage_or_amount"] = $percentage_or_amount;
+                                            $insert_array[$bspscwsca_key]["bsd_global_shipping_percentage_amount"] = $bsd_global_shipping_percentage_amount;
+                                        }
+                                    
+                                    }
+                                
                                 }
                             
                             }
@@ -654,7 +762,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                         "bsd_connected_id" => $irk["id"],
                                     ), array( '%d' ) );
                                 }
-                                if ( isset( $irk["account_id"] ) && !empty($irk["account_id"]) && isset( $irk["bsd_spscwt_type"] ) && !empty($irk["bsd_spscwt_type"]) && isset( $irk["percentage_or_amount"] ) && !empty($irk["percentage_or_amount"]) ) {
+                                if ( isset( $irk["account_id"] ) && !empty($irk["account_id"]) && isset( $irk["bsd_spscwt_type"] ) && !empty($irk["bsd_spscwt_type"]) && isset( $irk["percentage_or_amount"] ) ) {
                                     
                                     if ( isset( $irk["id"] ) && !empty($irk["id"]) ) {
                                         $wpdb->update(
@@ -704,6 +812,20 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                         update_option( "vendor_onboading", "1" );
                     } else {
                         update_option( "vendor_onboading", "0" );
+                    }
+                    
+                    
+                    if ( isset( $_POST["sending_meta"] ) && $_POST["sending_meta"] == "1" ) {
+                        update_option( "sending_meta", "1" );
+                    } else {
+                        update_option( "sending_meta", "0" );
+                    }
+                    
+                    
+                    if ( isset( $_POST["transfer_email"] ) && $_POST["transfer_email"] == "1" ) {
+                        update_option( "transfer_email", "1" );
+                    } else {
+                        update_option( "transfer_email", "0" );
                     }
                     
                     

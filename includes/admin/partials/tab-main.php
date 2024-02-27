@@ -511,11 +511,26 @@ esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
         </table>
         
         <input type="hidden" name="bsd_connected_acc_primary_remove_ids" id="bsd_connected_acc_primary_remove_ids" value="" />
-        
+
+      
         <?php 
 ?>
                 <div class="form-table sps_connect_accounts">
                     <div class="form-block-row form-block-checkbox-row">
+                        <div class="form-block-checkbox">
+                            <div class="form-block-checkbox">
+                                <input type="checkbox" disabled />
+                            </div>
+                            <label>
+                            <?php 
+esc_html_e( "To send metadata with Transfer details to Connected accounts, please", 'bsd-split-pay-stripe-connect-woo' );
+?> <a href="<?php 
+echo  esc_url( $upgrade_url ) ;
+?>"><?php 
+esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
+?></a>
+                            </label>
+                        </div>
                         <div class="form-block-nots notes-free-version-block">
                             <i>To allow vendor onboarding from within the WordPress Dashboard, please <a href="<?php 
 echo  esc_url( $upgrade_url ) ;
