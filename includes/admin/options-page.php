@@ -20,22 +20,16 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_opt
 
               ?>
               <div class='nav-tab-wrapper bsd-split-pay-stripe-connect-woo-settings-header'>
-                <a 
-                  href='?page=bsd-split-pay-stripe-connect-woo-settings&tab=main' 
-                  class="nav-tab <?php echo $active_tab == 'main' ? 'nav-tab-active' : ''; ?>">
-                  Settings
+                <a href='?page=bsd-split-pay-stripe-connect-woo-settings&tab=main' class="nav-tab <?php echo $active_tab == 'main' ? 'nav-tab-active' : ''; ?>">
+                  <?php esc_html_e('Settings', ''); ?>
                 </a>
 
-                <a 
-                  href='?page=bsd-split-pay-stripe-connect-woo-settings&tab=transfers' 
-                  class="nav-tab <?php echo $active_tab == 'transfers' ? 'nav-tab-active' : ''; ?>">
-                  Transfers
+                <a href='?page=bsd-split-pay-stripe-connect-woo-settings&tab=transfers' class="nav-tab <?php echo $active_tab == 'transfers' ? 'nav-tab-active' : ''; ?>">
+	                <?php esc_html_e('Transfers', ''); ?>
                 </a>
-              </div>      
+              </div>
 
               <!-- <form method='POST' action='admin-post.php'> -->
-              
-
                 <?php
                 switch ( $active_tab ) {
                   case 'main':
@@ -48,7 +42,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_opt
                     break;
                 }
                 ?>
-              
+
             </div>
           </div>
         </div>

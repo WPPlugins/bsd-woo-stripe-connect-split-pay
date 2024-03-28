@@ -17,39 +17,48 @@ if ( !function_exists( 'render_list_table_screenshot' ) ) {
         ?>
         <section>
             <h1><?php 
-        echo  __( 'PRO Feature', 'bsd-split-pay-stripe-connect-woo' ) ;
+        esc_html_e( 'PRO Feature', 'bsd-split-pay-stripe-connect-woo' );
         ?></h1>
             <p>
-                To view transfer details in the WP dashboard or export transfers in CSV format, please <a href="<?php 
-        echo  esc_url( $upgrade_url ) ;
-        ?>"><?php 
-        echo  __( 'Upgrade >', 'bsd-split-pay-stripe-connect-woo' ) ;
-        ?></a>
+				<?php 
+        printf( esc_html__( 'To view transfer details in the WP dashboard or export transfers in CSV format, please %sUpgrade >%s', 'bsd-split-pay-stripe-connect-woo' ), '<a href="' . esc_url( $upgrade_url ) . '">', '</a>' );
+        ?>
             </p>
             <p>
-                You can also view Transfers in the <a href="https://dashboard.stripe.com/connect/transfers" target="_blank">Stripe Dashboard</a>. Be sure to switch to TEST mode or LIVE mode accordingly. <a href="<?php 
-        echo  admin_url( "/" ) . "admin.php?page=wc-settings&tab=checkout&section=stripe&panel=settings" ;
-        ?>" target="_blank">Change mode ></a>
+				<?php 
+        esc_html_e( 'You can also view Transfers in the', 'bsd-split-pay-stripe-connect-woo' );
+        ?> <a href="https://dashboard.stripe.com/connect/transfers" target="_blank"><?php 
+        esc_html_e( 'Stripe Dashboard', 'bsd-split-pay-stripe-connect-woo' );
+        ?></a>. <?php 
+        esc_html_e( 'Be sure to switch to TEST mode or LIVE mode accordingly.', 'bsd-split-pay-stripe-connect-woo' );
+        ?> <a href="<?php 
+        echo  esc_url( admin_url( "admin.php?page=wc-settings&tab=checkout&section=stripe&panel=settings" ) ) ;
+        ?>" target="_blank"><?php 
+        esc_html_e( 'Change mode >', 'bsd-split-pay-stripe-connect-woo' );
+        ?></a>
             </p>
             <span class="grayed-export-button-wrapper disabled">
                 <a href="javascript:;"><?php 
-        echo  __( "Export to CSV", "bsd-split-pay-stripe-connect-woo" ) ;
+        esc_html_e( 'Export to CSV', 'bsd-split-pay-stripe-connect-woo' );
         ?></a>
             </span>
         </section>
         <figure>
             <img src="<?php 
         echo  esc_attr( $image_path ) ;
-        ?>" alt="Blurred example of Stripe Connect Transfers list table" style="width:100%">
+        ?>"
+                 alt="<?php 
+        esc_attr_e( 'Blurred example of Stripe Connect Transfers list table', 'bsd-split-pay-stripe-connect-woo' );
+        ?>" style="width:100%">
         </figure>
-    <?php 
+		<?php 
     }
 
 }
 ?>
 
 <div class='bsd-scsp-settings'>
-  <?php 
+	<?php 
 
 if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
     if ( BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code() ) {
@@ -63,5 +72,5 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
 }
 
 ?>
-    
+
 </div>

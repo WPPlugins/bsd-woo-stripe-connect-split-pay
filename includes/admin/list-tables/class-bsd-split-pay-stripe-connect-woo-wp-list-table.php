@@ -2,22 +2,22 @@
 
 namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
 /**
- * Source:  WP Core 
- * Per: 	https://codex.wordpress.org/Class_Reference/WP_List_Table
-*/
+ * Source:  WP Core
+ * Per:    https://codex.wordpress.org/Class_Reference/WP_List_Table
+ */
 
 /**
  * Administration API: WP_List_Table class
  *
- * @package WordPress
+ * @since      3.1.0
  * @subpackage List_Table
- * @since 3.1.0
+ * @package    WordPress
  */
 
 /**
  * Base class for displaying a list of items in an ajaxified HTML table.
  *
- * @since 3.1.0
+ * @since  3.1.0
  * @access private
  */
 class BSD_SCSP_WP_List_Table {
@@ -44,7 +44,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @since 3.1.0
 	 * @var array
 	 */
-	protected $_pagination_args = array();
+	protected $_pagination_args = [];
 
 	/**
 	 * The current screen.
@@ -76,7 +76,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @since 4.1.0
 	 * @var array
 	 */
-	protected $modes = array();
+	protected $modes = [];
 
 	/**
 	 * Stores the value returned by ->get_column_info().
@@ -91,14 +91,14 @@ class BSD_SCSP_WP_List_Table {
 	 *
 	 * @var array
 	 */
-	protected $compat_fields = array( '_args', '_pagination_args', 'screen', '_actions', '_pagination' );
+	protected $compat_fields = [ '_args', '_pagination_args', 'screen', '_actions', '_pagination' ];
 
 	/**
 	 * {@internal Missing Summary}
 	 *
 	 * @var array
 	 */
-	protected $compat_methods = array(
+	protected $compat_methods = [
 		'set_pagination_args',
 		'get_views',
 		'get_bulk_actions',
@@ -115,7 +115,7 @@ class BSD_SCSP_WP_List_Table {
 		'display_tablenav',
 		'extra_tablenav',
 		'single_row_columns',
-	);
+	];
 
 	/**
 	 * Constructor.
@@ -125,37 +125,37 @@ class BSD_SCSP_WP_List_Table {
 	 *
 	 * @since 3.1.0
 	 *
-	 * @param array|string $args {
-	 *     Array or string of arguments.
+	 * @param array|string $args     {
+	 *                               Array or string of arguments.
 	 *
-	 *     @type string $plural   Plural value used for labels and the objects being listed.
-	 *                            This affects things such as CSS class-names and nonces used
-	 *                            in the list table, e.g. 'posts'. Default empty.
-	 *     @type string $singular Singular label for an object being listed, e.g. 'post'.
-	 *                            Default empty
-	 *     @type bool   $ajax     Whether the list table supports Ajax. This includes loading
-	 *                            and sorting data, for example. If true, the class will call
-	 *                            the _js_vars() method in the footer to provide variables
-	 *                            to any scripts handling Ajax events. Default false.
-	 *     @type string $screen   String containing the hook name used to determine the current
-	 *                            screen. If left null, the current screen will be automatically set.
-	 *                            Default null.
-	 * }
+	 * @type string        $plural   Plural value used for labels and the objects being listed.
+	 *                               This affects things such as CSS class-names and nonces used
+	 *                               in the list table, e.g. 'posts'. Default empty.
+	 * @type string        $singular Singular label for an object being listed, e.g. 'post'.
+	 *                               Default empty
+	 * @type bool          $ajax     Whether the list table supports Ajax. This includes loading
+	 *                               and sorting data, for example. If true, the class will call
+	 *                               the _js_vars() method in the footer to provide variables
+	 *                               to any scripts handling Ajax events. Default false.
+	 * @type string        $screen   String containing the hook name used to determine the current
+	 *                               screen. If left null, the current screen will be automatically set.
+	 *                               Default null.
+	 *                               }
 	 */
-	public function __construct( $args = array() ) {
+	public function __construct( $args = [] ) {
 		$args = wp_parse_args(
 			$args,
-			array(
+			[
 				'plural'   => '',
 				'singular' => '',
 				'ajax'     => false,
 				'screen'   => null,
-			)
+			]
 		);
 
 		$this->screen = convert_to_screen( $args['screen'] );
 
-		add_filter( "manage_{$this->screen->id}_columns", array( $this, 'get_columns' ), 0 );
+		add_filter( "manage_{$this->screen->id}_columns", [ $this, 'get_columns' ], 0 );
 
 		if ( ! $args['plural'] ) {
 			$args['plural'] = $this->screen->base;
@@ -168,14 +168,14 @@ class BSD_SCSP_WP_List_Table {
 
 		if ( $args['ajax'] ) {
 			// wp_enqueue_script( 'list-table' );
-			add_action( 'admin_footer', array( $this, '_js_vars' ) );
+			add_action( 'admin_footer', [ $this, '_js_vars' ] );
 		}
 
 		if ( empty( $this->modes ) ) {
-			$this->modes = array(
+			$this->modes = [
 				'list'    => __( 'List View' ),
 				'excerpt' => __( 'Excerpt View' ),
-			);
+			];
 		}
 	}
 
@@ -185,6 +185,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @since 4.0.0
 	 *
 	 * @param string $name Property to get.
+	 *
 	 * @return mixed Property.
 	 */
 	public function __get( $name ) {
@@ -200,6 +201,7 @@ class BSD_SCSP_WP_List_Table {
 	 *
 	 * @param string $name  Property to check if set.
 	 * @param mixed  $value Property value.
+	 *
 	 * @return mixed Newly-set property.
 	 */
 	public function __set( $name, $value ) {
@@ -214,6 +216,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @since 4.0.0
 	 *
 	 * @param string $name Property to check if set.
+	 *
 	 * @return bool Whether the property is set.
 	 */
 	public function __isset( $name ) {
@@ -240,14 +243,16 @@ class BSD_SCSP_WP_List_Table {
 	 *
 	 * @since 4.0.0
 	 *
-	 * @param string   $name      Method to call.
-	 * @param array    $arguments Arguments to pass when calling.
+	 * @param string $name      Method to call.
+	 * @param array  $arguments Arguments to pass when calling.
+	 *
 	 * @return mixed|bool Return value of the callback, false otherwise.
 	 */
 	public function __call( $name, $arguments ) {
 		if ( in_array( $name, $this->compat_methods ) ) {
 			return $this->$name( ...$arguments );
 		}
+
 		return false;
 	}
 
@@ -264,10 +269,10 @@ class BSD_SCSP_WP_List_Table {
 	/**
 	 * Prepares the list of items for displaying.
 	 *
-	 * @uses WP_List_Table::set_pagination_args()
-	 *
 	 * @since 3.1.0
 	 * @abstract
+	 * @uses  WP_List_Table::set_pagination_args()
+	 *
 	 */
 	public function prepare_items() {
 		die( 'function WP_List_Table::prepare_items() must be over-ridden in a sub-class.' );
@@ -283,11 +288,11 @@ class BSD_SCSP_WP_List_Table {
 	protected function set_pagination_args( $args ) {
 		$args = wp_parse_args(
 			$args,
-			array(
+			[
 				'total_items' => 0,
 				'total_pages' => 0,
 				'per_page'    => 10,
-			)
+			]
 		);
 
 		if ( ! $args['total_pages'] && $args['per_page'] > 0 ) {
@@ -310,6 +315,7 @@ class BSD_SCSP_WP_List_Table {
 	 *
 	 * @param string $key Pagination argument to retrieve. Common values include 'total_items',
 	 *                    'total_pages', 'per_page', or 'infinite_scroll'.
+	 *
 	 * @return int Number of items that correspond to the given pagination argument.
 	 */
 	public function get_pagination_arg( $key ) {
@@ -370,11 +376,13 @@ class BSD_SCSP_WP_List_Table {
 			echo '<input type="hidden" name="detached" value="' . esc_attr( $_REQUEST['detached'] ) . '" />';
 		}
 		?>
-<p class="search-box">
-	<label class="screen-reader-text" for="<?php echo esc_attr( $input_id ); ?>"><?php echo esc_attr($text); ?>:</label>
-	<input type="search" id="<?php echo esc_attr( $input_id ); ?>" name="s" value="<?php _admin_search_query(); ?>" />
-		<?php submit_button( $text, '', '', false, array( 'id' => 'search-submit' ) ); ?>
-</p>
+        <p class="search-box">
+            <label class="screen-reader-text"
+                   for="<?php echo esc_attr( $input_id ); ?>"><?php echo esc_attr( $text ); ?>:</label>
+            <input type="search" id="<?php echo esc_attr( $input_id ); ?>" name="s"
+                   value="<?php _admin_search_query(); ?>"/>
+			<?php submit_button( $text, '', '', false, [ 'id' => 'search-submit' ] ); ?>
+        </p>
 		<?php
 	}
 
@@ -387,7 +395,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @return array
 	 */
 	protected function get_views() {
-		return array();
+		return [];
 	}
 
 	/**
@@ -432,7 +440,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @return array
 	 */
 	protected function get_bulk_actions() {
-		return array();
+		return [];
 	}
 
 	/**
@@ -475,12 +483,12 @@ class BSD_SCSP_WP_List_Table {
 		foreach ( $this->_actions as $name => $title ) {
 			$class = 'edit' === $name ? 'hide-if-no-js' : '';
 
-			echo "\t" . '<option value="' . esc_attr( $name ) . '" class="' . esc_attr( $class ) . '">' . esc_attr($title) . "</option>\n";
+			echo "\t" . '<option value="' . esc_attr( $name ) . '" class="' . esc_attr( $class ) . '">' . esc_attr( $title ) . "</option>\n";
 		}
 
 		echo "</select>\n";
 
-		submit_button( __( 'Apply' ), 'action', '', false, array( 'id' => "doaction$two" ) );
+		submit_button( __( 'Apply' ), 'action', '', false, [ 'id' => "doaction$two" ] );
 		echo "\n";
 	}
 
@@ -496,11 +504,11 @@ class BSD_SCSP_WP_List_Table {
 			return false;
 		}
 
-		if ( isset( $_REQUEST['action'] ) && -1 != $_REQUEST['action'] ) {
+		if ( isset( $_REQUEST['action'] ) && - 1 != $_REQUEST['action'] ) {
 			return $_REQUEST['action'];
 		}
 
-		if ( isset( $_REQUEST['action2'] ) && -1 != $_REQUEST['action2'] ) {
+		if ( isset( $_REQUEST['action2'] ) && - 1 != $_REQUEST['action2'] ) {
 			return $_REQUEST['action2'];
 		}
 
@@ -514,6 +522,7 @@ class BSD_SCSP_WP_List_Table {
 	 *
 	 * @param string[] $actions        An array of action links.
 	 * @param bool     $always_visible Whether the actions should be always visible.
+	 *
 	 * @return string
 	 */
 	protected function row_actions( $actions, $always_visible = false ) {
@@ -526,9 +535,9 @@ class BSD_SCSP_WP_List_Table {
 
 		$out = '<div class="' . ( $always_visible ? 'row-actions visible' : 'row-actions' ) . '">';
 		foreach ( $actions as $action => $link ) {
-			++$i;
+			++ $i;
 			( $i == $action_count ) ? $sep = '' : $sep = ' | ';
-			$out                          .= "<span class='$action'>$link$sep</span>";
+			$out .= "<span class='$action'>$link$sep</span>";
 		}
 		$out .= '</div>';
 
@@ -542,10 +551,11 @@ class BSD_SCSP_WP_List_Table {
 	 *
 	 * @since 3.1.0
 	 *
-	 * @global wpdb      $wpdb      WordPress database abstraction object.
+	 * @param string     $post_type
+	 *
 	 * @global WP_Locale $wp_locale WordPress date and time locale object.
 	 *
-	 * @param string $post_type
+	 * @global wpdb      $wpdb      WordPress database abstraction object.
 	 */
 	protected function months_dropdown( $post_type ) {
 		global $wpdb, $wp_locale;
@@ -600,28 +610,28 @@ class BSD_SCSP_WP_List_Table {
 
 		$m = isset( $_GET['m'] ) ? (int) $_GET['m'] : 0;
 		?>
-		<label for="filter-by-date" class="screen-reader-text"><?php _e( 'Filter by date' ); ?></label>
-		<select name="m" id="filter-by-date">
-			<option<?php selected( $m, 0 ); ?> value="0"><?php _e( 'All dates' ); ?></option>
-		<?php
-		foreach ( $months as $arc_row ) {
-			if ( 0 == $arc_row->year ) {
-				continue;
+        <label for="filter-by-date" class="screen-reader-text"><?php _e( 'Filter by date' ); ?></label>
+        <select name="m" id="filter-by-date">
+            <option<?php selected( $m, 0 ); ?> value="0"><?php _e( 'All dates' ); ?></option>
+			<?php
+			foreach ( $months as $arc_row ) {
+				if ( 0 == $arc_row->year ) {
+					continue;
+				}
+
+				$month = zeroise( $arc_row->month, 2 );
+				$year  = $arc_row->year;
+
+				printf(
+					"<option %s value='%s'>%s</option>\n",
+					selected( $m, $year . $month, false ),
+					esc_attr( $arc_row->year . $month ),
+					/* translators: 1: Month name, 2: 4-digit year. */
+					sprintf( __( '%1$s %2$d' ), $wp_locale->get_month( $month ), $year )
+				);
 			}
-
-			$month = zeroise( $arc_row->month, 2 );
-			$year  = $arc_row->year;
-
-			printf(
-				"<option %s value='%s'>%s</option>\n",
-				selected( $m, $year . $month, false ),
-				esc_attr( $arc_row->year . $month ),
-				/* translators: 1: Month name, 2: 4-digit year. */
-				sprintf( __( '%1$s %2$d' ), $wp_locale->get_month( $month ), $year )
-			);
-		}
-		?>
-		</select>
+			?>
+        </select>
 		<?php
 	}
 
@@ -634,23 +644,23 @@ class BSD_SCSP_WP_List_Table {
 	 */
 	protected function view_switcher( $current_mode ) {
 		?>
-		<input type="hidden" name="mode" value="<?php echo esc_attr( $current_mode ); ?>" />
-		<div class="view-switch">
-		<?php
-		foreach ( $this->modes as $mode => $title ) {
-			$classes = array( 'view-' . $mode );
-			if ( $current_mode === $mode ) {
-				$classes[] = 'current';
+        <input type="hidden" name="mode" value="<?php echo esc_attr( $current_mode ); ?>"/>
+        <div class="view-switch">
+			<?php
+			foreach ( $this->modes as $mode => $title ) {
+				$classes = [ 'view-' . $mode ];
+				if ( $current_mode === $mode ) {
+					$classes[] = 'current';
+				}
+				printf(
+					"<a href='%s' class='%s' id='view-switch-$mode'><span class='screen-reader-text'>%s</span></a>\n",
+					esc_url( add_query_arg( 'mode', $mode ) ),
+					implode( ' ', $classes ),
+					$title
+				);
 			}
-			printf(
-				"<a href='%s' class='%s' id='view-switch-$mode'><span class='screen-reader-text'>%s</span></a>\n",
-				esc_url( add_query_arg( 'mode', $mode ) ),
-				implode( ' ', $classes ),
-				$title
-			);
-		}
-		?>
-		</div>
+			?>
+        </div>
 		<?php
 	}
 
@@ -669,19 +679,19 @@ class BSD_SCSP_WP_List_Table {
 		$pending_comments_number  = number_format_i18n( $pending_comments );
 
 		$approved_only_phrase = sprintf(
-			/* translators: %s: Number of comments. */
+		/* translators: %s: Number of comments. */
 			_n( '%s comment', '%s comments', $approved_comments ),
 			$approved_comments_number
 		);
 
 		$approved_phrase = sprintf(
-			/* translators: %s: Number of comments. */
+		/* translators: %s: Number of comments. */
 			_n( '%s approved comment', '%s approved comments', $approved_comments ),
 			$approved_comments_number
 		);
 
 		$pending_phrase = sprintf(
-			/* translators: %s: Number of comments. */
+		/* translators: %s: Number of comments. */
 			_n( '%s pending comment', '%s pending comments', $pending_comments ),
 			$pending_comments_number
 		);
@@ -698,10 +708,10 @@ class BSD_SCSP_WP_List_Table {
 				'<a href="%s" class="post-com-count post-com-count-approved"><span class="comment-count-approved" aria-hidden="true">%s</span><span class="screen-reader-text">%s</span></a>',
 				esc_url(
 					add_query_arg(
-						array(
+						[
 							'p'              => $post_id,
 							'comment_status' => 'approved',
-						),
+						],
 						admin_url( 'edit-comments.php' )
 					)
 				),
@@ -721,10 +731,10 @@ class BSD_SCSP_WP_List_Table {
 				'<a href="%s" class="post-com-count post-com-count-pending"><span class="comment-count-pending" aria-hidden="true">%s</span><span class="screen-reader-text">%s</span></a>',
 				esc_url(
 					add_query_arg(
-						array(
+						[
 							'p'              => $post_id,
 							'comment_status' => 'moderated',
-						),
+						],
 						admin_url( 'edit-comments.php' )
 					)
 				),
@@ -764,6 +774,7 @@ class BSD_SCSP_WP_List_Table {
 	 *
 	 * @param string $option
 	 * @param int    $default
+	 *
 	 * @return int
 	 */
 	protected function get_items_per_page( $option, $default = 20 ) {
@@ -813,9 +824,9 @@ class BSD_SCSP_WP_List_Table {
 
 		$output = '<span class="displaying-num">' . sprintf(
 			/* translators: %s: Number of items. */
-			_n( '%s item', '%s items', $total_items ),
-			number_format_i18n( $total_items )
-		) . '</span>';
+				_n( '%s item', '%s items', $total_items ),
+				number_format_i18n( $total_items )
+			) . '</span>';
 
 		$current              = $this->get_pagenum();
 		$removable_query_args = wp_removable_query_args();
@@ -823,7 +834,7 @@ class BSD_SCSP_WP_List_Table {
 		$current_url = sanitize_url( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
 		$current_url = remove_query_arg( $removable_query_args, $current_url );
 
-		$page_links = array();
+		$page_links = [];
 
 		$total_pages_before = '<span class="paging-input">';
 		$total_pages_after  = '</span></span>';
@@ -884,10 +895,10 @@ class BSD_SCSP_WP_List_Table {
 		$html_total_pages = sprintf( "<span class='total-pages'>%s</span>", number_format_i18n( $total_pages ) );
 		$page_links[]     = $total_pages_before . sprintf(
 			/* translators: 1: Current page, 2: Total pages. */
-			_x( '%1$s of %2$s', 'paging' ),
-			$html_current_page,
-			$html_total_pages
-		) . $total_pages_after;
+				_x( '%1$s of %2$s', 'paging' ),
+				$html_current_page,
+				$html_total_pages
+			) . $total_pages_after;
 
 		if ( $disable_next ) {
 			$page_links[] = '<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&rsaquo;</span>';
@@ -953,7 +964,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @return array
 	 */
 	protected function get_sortable_columns() {
-		return array();
+		return [];
 	}
 
 	/**
@@ -1042,7 +1053,7 @@ class BSD_SCSP_WP_List_Table {
 		if ( isset( $this->_column_headers ) && is_array( $this->_column_headers ) ) {
 			// Back-compat for list tables that have been manually setting $_column_headers for horse reasons.
 			// In 4.3, we added a fourth argument for primary column.
-			$column_headers = array( array(), array(), array(), $this->get_primary_column_name() );
+			$column_headers = [ [], [], [], $this->get_primary_column_name() ];
 			foreach ( $this->_column_headers as $key => $value ) {
 				$column_headers[ $key ] = $value;
 			}
@@ -1066,7 +1077,7 @@ class BSD_SCSP_WP_List_Table {
 		 */
 		$_sortable = apply_filters( "manage_{$this->screen->id}_sortable_columns", $sortable_columns );
 
-		$sortable = array();
+		$sortable = [];
 		foreach ( $_sortable as $id => $data ) {
 			if ( empty( $data ) ) {
 				continue;
@@ -1081,7 +1092,7 @@ class BSD_SCSP_WP_List_Table {
 		}
 
 		$primary               = $this->get_primary_column_name();
-		$this->_column_headers = array( $columns, $hidden, $sortable, $primary );
+		$this->_column_headers = [ $columns, $hidden, $sortable, $primary ];
 
 		return $this->_column_headers;
 	}
@@ -1094,24 +1105,25 @@ class BSD_SCSP_WP_List_Table {
 	 * @return int
 	 */
 	public function get_column_count() {
-		list ( $columns, $hidden ) = $this->get_column_info();
-		$hidden                    = array_intersect( array_keys( $columns ), array_filter( $hidden ) );
+		[ $columns, $hidden ] = $this->get_column_info();
+		$hidden = array_intersect( array_keys( $columns ), array_filter( $hidden ) );
+
 		return count( $columns ) - count( $hidden );
 	}
 
 	/**
 	 * Print column headers, accounting for hidden and sortable columns.
 	 *
-	 * @since 3.1.0
+	 * @since     3.1.0
 	 *
 	 * @staticvar int $cb_counter
 	 *
 	 * @param bool $with_id Whether to set the id attribute or not
 	 */
 	public function print_column_headers( $with_id = true ) {
-		list( $columns, $hidden, $sortable, $primary ) = $this->get_column_info();
+		[ $columns, $hidden, $sortable, $primary ] = $this->get_column_info();
 
-    // This is escaped where it's output.
+		// This is escaped where it's output.
 		$current_url = sanitize_url( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
 		$current_url = remove_query_arg( 'paged', $current_url );
 
@@ -1129,13 +1141,13 @@ class BSD_SCSP_WP_List_Table {
 
 		if ( ! empty( $columns['cb'] ) ) {
 			static $cb_counter = 1;
-			$columns['cb']     = '<label class="screen-reader-text" for="cb-select-all-' . $cb_counter . '">' . __( 'Select All' ) . '</label>'
-				. '<input id="cb-select-all-' . $cb_counter . '" type="checkbox" />';
-			$cb_counter++;
+			$columns['cb'] = '<label class="screen-reader-text" for="cb-select-all-' . $cb_counter . '">' . __( 'Select All' ) . '</label>'
+			                 . '<input id="cb-select-all-' . $cb_counter . '" type="checkbox" />';
+			$cb_counter ++;
 		}
 
 		foreach ( $columns as $column_key => $column_display_name ) {
-			$class = array( 'manage-column', "column-$column_key" );
+			$class = [ 'manage-column', "column-$column_key" ];
 
 			if ( in_array( $column_key, $hidden ) ) {
 				$class[] = 'hidden';
@@ -1143,7 +1155,7 @@ class BSD_SCSP_WP_List_Table {
 
 			if ( 'cb' === $column_key ) {
 				$class[] = 'check-column';
-			} elseif ( in_array( $column_key, array( 'posts', 'comments', 'links' ) ) ) {
+			} elseif ( in_array( $column_key, [ 'posts', 'comments', 'links' ] ) ) {
 				$class[] = 'num';
 			}
 
@@ -1152,7 +1164,7 @@ class BSD_SCSP_WP_List_Table {
 			}
 
 			if ( isset( $sortable[ $column_key ] ) ) {
-				list( $orderby, $desc_first ) = $sortable[ $column_key ];
+				[ $orderby, $desc_first ] = $sortable[ $column_key ];
 
 				if ( $current_orderby === $orderby ) {
 					$order   = 'asc' === $current_order ? 'desc' : 'asc';
@@ -1175,7 +1187,7 @@ class BSD_SCSP_WP_List_Table {
 				$class = "class='" . join( ' ', $class ) . "'";
 			}
 
-			echo wp_kses_post("<$tag $scope $id $class>$column_display_name</$tag>");
+			echo wp_kses_post( "<$tag $scope $id $class>$column_display_name</$tag>" );
 		}
 	}
 
@@ -1191,30 +1203,30 @@ class BSD_SCSP_WP_List_Table {
 
 		$this->screen->render_screen_reader_content( 'heading_list' );
 		?>
-<table class="wp-list-table <?php echo implode( ' ', $this->get_table_classes() ); ?>">
-	<thead>
-	<tr>
-		<?php $this->print_column_headers(); ?>
-	</tr>
-	</thead>
+        <table class="wp-list-table <?php echo implode( ' ', $this->get_table_classes() ); ?>">
+            <thead>
+            <tr>
+				<?php $this->print_column_headers(); ?>
+            </tr>
+            </thead>
 
-	<tbody id="the-list"
-		<?php
-		if ( $singular ) {
-			echo " data-wp-lists='list:".esc_attr($singular)."'";
-		}
-		?>
-		>
-		<?php $this->display_rows_or_placeholder(); ?>
-	</tbody>
+            <tbody id="the-list"
+				<?php
+				if ( $singular ) {
+					echo " data-wp-lists='list:" . esc_attr( $singular ) . "'";
+				}
+				?>
+            >
+			<?php $this->display_rows_or_placeholder(); ?>
+            </tbody>
 
-	<tfoot>
-	<tr>
-		<?php $this->print_column_headers( false ); ?>
-	</tr>
-	</tfoot>
+            <tfoot>
+            <tr>
+				<?php $this->print_column_headers( false ); ?>
+            </tr>
+            </tfoot>
 
-</table>
+        </table>
 		<?php
 		$this->display_tablenav( 'bottom' );
 	}
@@ -1227,13 +1239,14 @@ class BSD_SCSP_WP_List_Table {
 	 * @return array List of CSS classes for the table tag.
 	 */
 	protected function get_table_classes() {
-		return array( 'widefat', 'fixed', 'striped', $this->_args['plural'] );
+		return [ 'widefat', 'fixed', 'striped', $this->_args['plural'] ];
 	}
 
 	/**
 	 * Generate the table navigation above or below the table
 	 *
 	 * @since 3.1.0
+	 *
 	 * @param string $which
 	 */
 	protected function display_tablenav( $which ) {
@@ -1241,20 +1254,20 @@ class BSD_SCSP_WP_List_Table {
 			wp_nonce_field( 'bulk-' . $this->_args['plural'] );
 		}
 		?>
-	<div class="tablenav <?php echo esc_attr( $which ); ?>">
+        <div class="tablenav <?php echo esc_attr( $which ); ?>">
 
-		<?php if ( $this->has_items() ) : ?>
-		<div class="alignleft actions bulkactions">
-			<?php $this->bulk_actions( $which ); ?>
-		</div>
+			<?php if ( $this->has_items() ) : ?>
+                <div class="alignleft actions bulkactions">
+					<?php $this->bulk_actions( $which ); ?>
+                </div>
 			<?php
-		endif;
-		$this->extra_tablenav( $which );
-		$this->pagination( $which );
-		?>
+			endif;
+			$this->extra_tablenav( $which );
+			$this->pagination( $which );
+			?>
 
-		<br class="clear" />
-	</div>
+            <br class="clear"/>
+        </div>
 		<?php
 	}
 
@@ -1265,7 +1278,8 @@ class BSD_SCSP_WP_List_Table {
 	 *
 	 * @param string $which
 	 */
-	protected function extra_tablenav( $which ) {}
+	protected function extra_tablenav( $which ) {
+	}
 
 	/**
 	 * Generate the tbody element for the list table.
@@ -1310,12 +1324,14 @@ class BSD_SCSP_WP_List_Table {
 	 * @param object $item
 	 * @param string $column_name
 	 */
-	protected function column_default( $item, $column_name ) {}
+	protected function column_default( $item, $column_name ) {
+	}
 
 	/**
 	 * @param object $item
 	 */
-	protected function column_cb( $item ) {}
+	protected function column_cb( $item ) {
+	}
 
 	/**
 	 * Generates the columns for a single row of the table
@@ -1325,7 +1341,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @param object $item The current item
 	 */
 	protected function single_row_columns( $item ) {
-		list( $columns, $hidden, $sortable, $primary ) = $this->get_column_info();
+		[ $columns, $hidden, $sortable, $primary ] = $this->get_column_info();
 
 		foreach ( $columns as $column_name => $column_display_name ) {
 			$classes = "$column_name column-$column_name";
@@ -1349,19 +1365,19 @@ class BSD_SCSP_WP_List_Table {
 				echo '</th>';
 			} elseif ( method_exists( $this, '_column_' . $column_name ) ) {
 				echo call_user_func(
-					array( $this, '_column_' . $column_name ),
+					[ $this, '_column_' . $column_name ],
 					$item,
 					$classes,
 					$data,
 					$primary
 				);
 			} elseif ( method_exists( $this, 'column_' . $column_name ) ) {
-				echo "<td ".esc_html($attributes).">";
-				echo call_user_func( array( $this, 'column_' . $column_name ), $item );
+				echo "<td " . esc_html( $attributes ) . ">";
+				echo call_user_func( [ $this, 'column_' . $column_name ], $item );
 				echo $this->handle_row_actions( $item, $column_name, $primary );
 				echo '</td>';
 			} else {
-				echo "<td ".esc_html($attributes).">";
+				echo "<td " . esc_html( $attributes ) . ">";
 				echo $this->column_default( $item, $column_name );
 				echo $this->handle_row_actions( $item, $column_name, $primary );
 				echo '</td>';
@@ -1377,6 +1393,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @param object $item        The item being acted upon.
 	 * @param string $column_name Current column name.
 	 * @param string $primary     Primary column name.
+	 *
 	 * @return string The row actions HTML, or an empty string if the current column is the primary column.
 	 */
 	protected function handle_row_actions( $item, $column_name, $primary ) {
@@ -1400,11 +1417,11 @@ class BSD_SCSP_WP_List_Table {
 
 		$rows = ob_get_clean();
 
-		$response = array( 'rows' => $rows );
+		$response = [ 'rows' => $rows ];
 
 		if ( isset( $this->_pagination_args['total_items'] ) ) {
 			$response['total_items_i18n'] = sprintf(
-				/* translators: Number of items. */
+			/* translators: Number of items. */
 				_n( '%s item', '%s items', $this->_pagination_args['total_items'] ),
 				number_format_i18n( $this->_pagination_args['total_items'] )
 			);
@@ -1421,13 +1438,13 @@ class BSD_SCSP_WP_List_Table {
 	 * Send required variables to JavaScript land
 	 */
 	public function _js_vars() {
-		$args = array(
+		$args = [
 			'class'  => get_class( $this ),
-			'screen' => array(
+			'screen' => [
 				'id'   => $this->screen->id,
 				'base' => $this->screen->base,
-			),
-		);
+			],
+		];
 
 		printf( "<script type='text/javascript'>list_args = %s;</script>\n", wp_json_encode( $args ) );
 	}

@@ -135,7 +135,7 @@ $(document).ready(function () {
 			return false;
 		}
 
-        var field_prod_val = 0;
+       /*  var field_prod_val = 0;
 		$(".bsd_spscwt_shipping_type").each(function(index, value) {
             
 			if($(value).val() == 'percentage') {
@@ -151,7 +151,7 @@ $(document).ready(function () {
 			return false;
 		} else {
 			return true;
-		}
+		} */
 		
 	});
 
