@@ -1281,7 +1281,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                         $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $actual_transfer_amount );
                                         \WC_Stripe_Logger::log( $this->log_prefix . ': actual_transfer_amount_into_hundred ' . print_r( $actual_transfer_amount_into_hundred, true ) );
                                         
-                                        if ( $actual_transfer_amount < $store_global_transfer_amount ) {
+                                        if ( $actual_transfer_amount <= $store_global_transfer_amount ) {
                                             if ( $index == 0 ) {
                                                 // $actual_transfer_amount_into_hundred = $actual_transfer_amount_into_hundred + bsd_wcsc_get_amount($store_product_transfer_amount);
                                                 $actual_transfer_amount_into_hundred = $actual_transfer_amount_into_hundred;
@@ -1477,7 +1477,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                         if ( !empty($actual_transfer_amount) ) {
                                             $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $actual_transfer_amount );
                                             \WC_Stripe_Logger::log( $this->log_prefix . ': shipping actual_transfer_amount_into_hundred ' . print_r( $actual_transfer_amount_into_hundred, true ) );
-                                            if ( $actual_transfer_amount < $adjustable_transfer_global_shipping_amount ) {
+                                            if ( $actual_transfer_amount <= $adjustable_transfer_global_shipping_amount ) {
                                                 try {
                                                     $shipping_transfer[$shipping_index] = \Stripe\Transfer::create( [
                                                         'amount'             => $actual_transfer_amount_into_hundred,
