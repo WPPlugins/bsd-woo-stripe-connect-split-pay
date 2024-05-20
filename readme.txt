@@ -4,7 +4,7 @@ Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.6
-Stable tag: 3.3.11
+Stable tag: 3.4
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -87,6 +87,11 @@ The following plugins are required to use the Split Pay Plugin:
 * Onboarding Vendors
 
 == Changelog ==
+
+= 3.4 =
+* Bulk Editor added! You can now bulk edit transfer details for all products and variations in the PRO version. 
+* Update to Freemius SDK. 
+* General bug fixes.
 
 = 3.3.11 =
 * Fix to 100% transfer calculation.

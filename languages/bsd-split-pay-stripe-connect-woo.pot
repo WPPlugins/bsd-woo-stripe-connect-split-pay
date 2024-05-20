@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Split Pay for Stripe Connect on WooCommerce\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-03-27 11:18+0000\n"
+"POT-Creation-Date: 2024-05-09 07:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -16,7 +16,7 @@ msgstr ""
 "X-Loco-Version: 2.6.7; wp-6.4.3\n"
 "X-Domain: bsd-split-pay-stripe-connect-woo"
 
-#: split-pay-stripe-connect-woocommerce/bsd-split-pay-stripe-connect-woo.php:182
+#: split-pay-stripe-connect-woocommerce/bsd-split-pay-stripe-connect-woo.php:183
 msgid " plugins to be installed and active."
 msgstr ""
 
@@ -44,10 +44,6 @@ msgstr ""
 msgid "50"
 msgstr ""
 
-#: split-pay-stripe-connect-woocommerce/includes/class-bsd-split-pay-stripe-connect-woo.php:233
-msgid "Account"
-msgstr ""
-
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/bsd-simple-product-table.php:497
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/bsd-simple-product-table.php:498
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/bsd-simple-product-table.php:505
@@ -70,7 +66,7 @@ msgid ""
 "%sdocumentation%s for details."
 msgstr ""
 
-#: split-pay-stripe-connect-woocommerce/includes/admin/class-bsd-sca.php:1142
+#: split-pay-stripe-connect-woocommerce/includes/admin/class-bsd-sca.php:1320
 msgid "All accounts synchronized."
 msgstr ""
 
@@ -78,15 +74,19 @@ msgstr ""
 msgid "Amount Transferred to connected Account"
 msgstr ""
 
-#: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-transfers.php:54
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-transfers.php:56
 msgid "Be sure to switch to TEST mode or LIVE mode accordingly."
 msgstr ""
 
-#: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-transfers.php:62
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-transfers.php:66
 msgid "Blurred example of Stripe Connect Transfers list table"
 msgstr ""
 
-#: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-transfers.php:54
+#: split-pay-stripe-connect-woocommerce/includes/admin/options-page.php:28
+msgid "Bulk Editor"
+msgstr ""
+
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-transfers.php:58
 msgid "Change mode >"
 msgstr ""
 
@@ -148,8 +148,10 @@ msgstr ""
 msgid "Disconnect from Stripe"
 msgstr ""
 
-#: split-pay-stripe-connect-woocommerce/includes/class-bsd-split-pay-stripe-connect-woo.php:246
-msgid "Documentation"
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/spp-bulk-editor-html.php:28
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/spp-bulk-editor-html.php:121
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/spp-bulk-editor-html.php:137
+msgid "documentation"
 msgstr ""
 
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-main.php:765
@@ -163,7 +165,7 @@ msgid "Enable Vendor Onboarding"
 msgstr ""
 
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-transfers.php:25
-#: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-transfers.php:57
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-transfers.php:61
 msgid "Export to CSV"
 msgstr ""
 
@@ -345,6 +347,10 @@ msgid ""
 "Transfer details to Connected accounts."
 msgstr ""
 
+#: split-pay-stripe-connect-woocommerce/includes/admin/options-page.php:20
+msgid "Settings"
+msgstr ""
+
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/bsd-simple-product-table.php:176
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/bsd-simple-product-table.php:296
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/bsd-simple-product-table.php:319
@@ -360,11 +366,10 @@ msgid "Shipping-Specific Transfer Amount"
 msgstr ""
 
 #. Name of the plugin
-#: split-pay-stripe-connect-woocommerce/includes/admin/options-page.php:9
+#: split-pay-stripe-connect-woocommerce/includes/admin/options-page.php:10
 msgid "Split Pay for Stripe Connect on WooCommerce"
 msgstr ""
 
-#: split-pay-stripe-connect-woocommerce/includes/class-bsd-split-pay-stripe-connect-woo.php:266
 #: split-pay-stripe-connect-woocommerce/includes/admin/menus.php:9
 #: split-pay-stripe-connect-woocommerce/includes/admin/menus.php:10
 msgid "Split Pay Plugin"
@@ -388,7 +393,7 @@ msgstr ""
 msgid "Stripe Connect Settings"
 msgstr ""
 
-#: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-transfers.php:54
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-transfers.php:56
 msgid "Stripe Dashboard"
 msgstr ""
 
@@ -413,6 +418,11 @@ msgid ""
 "Dashboard. In the future, we plan to have a simple mechanism for onboarding "
 "vendors through the WordPress Dashboard. For questions about how to "
 "configure the settings below, please refer to our %sDocumentation%s."
+msgstr ""
+
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/spp-bulk-editor-html.php:117
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/spp-bulk-editor-html.php:133
+msgid "To edit product transfer settings in bulk, please"
 msgstr ""
 
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-main.php:798
@@ -456,6 +466,7 @@ msgstr ""
 msgid "Transfer Amount"
 msgstr ""
 
+#: split-pay-stripe-connect-woocommerce/includes/admin/options-page.php:24
 #: split-pay-stripe-connect-woocommerce/includes/admin/list-tables/class-bsd-split-pay-stripe-connect-woo-table-transfers.php:23
 msgid "Transfers"
 msgstr ""
@@ -479,6 +490,8 @@ msgstr ""
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-main.php:833
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-main.php:867
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-main.php:873
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/spp-bulk-editor-html.php:118
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/spp-bulk-editor-html.php:134
 msgid "Upgrade >"
 msgstr ""
 
@@ -505,12 +518,8 @@ msgstr ""
 msgid "Variable"
 msgstr ""
 
-#: split-pay-stripe-connect-woocommerce/includes/admin/class-bsd-sca.php:152
+#: split-pay-stripe-connect-woocommerce/includes/admin/class-bsd-sca.php:361
 msgid "Vendor (Split Pay Plugin)"
-msgstr ""
-
-#: split-pay-stripe-connect-woocommerce/includes/class-bsd-split-pay-stripe-connect-woo.php:246
-msgid "View Documentation"
 msgstr ""
 
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-main.php:97
@@ -525,6 +534,12 @@ msgstr ""
 
 #: split-pay-stripe-connect-woocommerce/includes/admin/partials/tab-transfers.php:54
 msgid "You can also view Transfers in the"
+msgstr ""
+
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/spp-bulk-editor-html.php:27
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/spp-bulk-editor-html.php:120
+#: split-pay-stripe-connect-woocommerce/includes/admin/partials/spp-bulk-editor-html.php:136
+msgid "You can find more information about the Bulk Editor in our"
 msgstr ""
 
 #: split-pay-stripe-connect-woocommerce/includes/activate.php:8

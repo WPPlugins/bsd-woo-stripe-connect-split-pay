@@ -1,20 +1,18 @@
 <?php
 
 // phpcs:ignoreFile
-global  $bsd_sca, $wpdb ;
+global $bsd_sca, $wpdb;
 $table_prefix = $wpdb->prefix;
 $table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
 $connected_account_query = "select * from " . $table_name . " ";
 $connected_account_results = $wpdb->get_results( $connected_account_query, ARRAY_A );
 $woocommerce_stripe_settings = get_option( "woocommerce_stripe_settings" );
 $bsd_split_pay_stripe_connect_woo_stripe_connected_account = get_option( 'bsd_split_pay_stripe_connect_woo_stripe_connected_account' );
-
-if ( empty($bsd_sca) ) {
+if ( empty( $bsd_sca ) ) {
     $get_accounts = [];
 } else {
     $get_accounts = $bsd_sca->get_stored_accounts();
 }
-
 $bsd_spscwt_type = get_option( 'bsd_spscwt_type' );
 $bsd_split_pay_stripe_connect_woo_transfer_percentage = get_option( 'bsd_split_pay_stripe_connect_woo_transfer_percentage' );
 $bsd_spscwt_amount = get_option( 'bsd_spscwt_amount' );
@@ -34,16 +32,14 @@ esc_html_e( 'Split Pay Plugin Settings', 'bsd-split-pay-stripe-connect-woo' );
 	<?php 
 $text = sprintf( esc_html__( 'The Connected Stripe Account ID should be the Account ID for one of your connected accounts. You can easily onboard connected accounts in the Stripe Dashboard. In the future, we plan to have a simple mechanism for onboarding vendors through the WordPress Dashboard. For questions about how to configure the settings below, please refer to our %sDocumentation%s.', 'bsd-split-pay-stripe-connect-woo' ), '<a href="https://docs.splitpayplugin.com/" target="_blank">', '</a>' );
 $text .= sprintf( ' <a href="%s" target="_blank">%s</a>', esc_url( $upgrade_url ), esc_html__( 'Upgrade Now >', 'bsd-split-pay-stripe-connect-woo' ) );
-if ( !empty($woocommerce_stripe_settings) ) {
-    echo  '<p>' . wp_kses_post( $text ) . ' </p>' ;
+if ( !empty( $woocommerce_stripe_settings ) ) {
+    echo '<p>' . wp_kses_post( $text ) . ' </p>';
 }
 /** table started */
-
-if ( empty($woocommerce_stripe_settings) ) {
-    echo  __( "Please <a href='" . admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe' ) . "'>connect your Stripe Platform account</a>.", 'bsd-split-pay-stripe-connect-woo' ) ;
+if ( empty( $woocommerce_stripe_settings ) ) {
+    echo __( "Please <a href='" . admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe' ) . "'>connect your Stripe Platform account</a>.", 'bsd-split-pay-stripe-connect-woo' );
     return "";
 }
-
 $is_all_sca_fetched = get_option( 'is_all_sca_fetched', false );
 ?>
     <table class="form-table " role="presentation">
@@ -58,11 +54,10 @@ esc_html_e( 'Synchronize Stripe Accounts', 'bsd-split-pay-stripe-connect-woo' );
 ?>
                             </span>
                     <img src="<?php 
-echo  BSD_SCSP_PLUGIN_URI ;
+echo BSD_SCSP_PLUGIN_URI;
 ?>assets/loader.gif" alt="loader" class="bsd_loader"/>
                 </a>
 				<?php 
-
 if ( $is_all_sca_fetched ) {
     ?>
                     <a href="javascript:;" id="csync_accounts_btn" class="button button-secondary bsd-spscws-btns">
@@ -73,7 +68,7 @@ if ( $is_all_sca_fetched ) {
     ?>
                                     </span>
                         <img src="<?php 
-    echo  BSD_SCSP_PLUGIN_URI ;
+    echo BSD_SCSP_PLUGIN_URI;
     ?>assets/loader.gif" alt="loader" class="bsd_loader"/>
                     </a>
                     <style>
@@ -83,7 +78,6 @@ if ( $is_all_sca_fetched ) {
                     </style>
 					<?php 
 }
-
 ?>
             </th>
             <td>
@@ -122,7 +116,7 @@ printf(
 esc_html_e( 'Global Transfer Value', 'bsd-split-pay-stripe-connect-woo' );
 ?></strong>
                 <p class="bsd-scsp-helper-text"><?php 
-echo  __( "Used if a <a href='https://docs.splitpayplugin.com/how-to-split-payments/product-specific-split-transfers' target='_blank'>product-level transfer value</a> is not set." ) ;
+echo __( "Used if a <a href='https://docs.splitpayplugin.com/how-to-split-payments/product-specific-split-transfers' target='_blank'>product-level transfer value</a> is not set." );
 ?></p>
             </td>
             <td scope="row">
@@ -130,7 +124,7 @@ echo  __( "Used if a <a href='https://docs.splitpayplugin.com/how-to-split-payme
 esc_html_e( 'Global Shipping Transfer Value', 'bsd-split-pay-stripe-connect-woo' );
 ?></strong>
                 <p class="bsd-scsp-helper-text"><?php 
-echo  __( "Used if a <a href='https://docs.splitpayplugin.com/features/how-to-transfer-shipping-fees/product-level-shipping-transfers' target='_blank'>product-level shipping transfer value</a> is not set.", "bsd-split-pay-stripe-connect-woo" ) ;
+echo __( "Used if a <a href='https://docs.splitpayplugin.com/features/how-to-transfer-shipping-fees/product-level-shipping-transfers' target='_blank'>product-level shipping transfer value</a> is not set.", "bsd-split-pay-stripe-connect-woo" );
 ?></p>
             </td>
             <td scope="row"></td>
@@ -138,8 +132,7 @@ echo  __( "Used if a <a href='https://docs.splitpayplugin.com/features/how-to-tr
         </thead>
         <tbody>
 		<?php 
-
-if ( empty($connected_account_results) ) {
+if ( empty( $connected_account_results ) ) {
     ?>
             <tr class="bsd_connect_acc_first_row bsd_connect_acc_id_row" data-crow_index="0">
                 <td>
@@ -147,8 +140,7 @@ if ( empty($connected_account_results) ) {
                         <select name="bsd_split_pay_stripe_connect_woo_stripe_connected_account[0]"
                                 id="sspscwsca_select_0" class="sspscwsca_select">
 							<?php 
-    
-    if ( !empty($get_accounts) ) {
+    if ( !empty( $get_accounts ) ) {
         ?>
                                 <option value=""><?php 
         esc_html_e( "Select", 'bsd-split-pay-stripe-connect-woo' );
@@ -157,20 +149,19 @@ if ( empty($connected_account_results) ) {
         foreach ( $get_accounts as $gak ) {
             ?>
                                     <option value="<?php 
-            echo  $gak["bsd_account_id"] ;
+            echo $gak["bsd_account_id"];
             ?>"><?php 
-            echo  ( empty($gak["bsd_account_name"]) ? $gak["bsd_account_id"] : $gak["bsd_account_name"] ) ;
+            echo ( empty( $gak["bsd_account_name"] ) ? $gak["bsd_account_id"] : $gak["bsd_account_name"] );
             ?></option>
 									<?php 
         }
     }
-    
     ?>
 
                         </select>
                         <button class="copy_account_id" data-select_id="sspscwsca_select_0" type="button">
                             <img src="<?php 
-    echo  BSD_SCSP_PLUGIN_URI ;
+    echo BSD_SCSP_PLUGIN_URI;
     ?>assets/copy-account-id.svg"
                                  alt="copy-account-id"
                                  title="<?php 
@@ -217,7 +208,7 @@ if ( empty($connected_account_results) ) {
     esc_html_e( "For Fixed amount transfers, please", 'bsd-split-pay-stripe-connect-woo' );
     ?>
                             <a href="<?php 
-    echo  esc_url( $upgrade_url ) ;
+    echo esc_url( $upgrade_url );
     ?>"><?php 
     esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
     ?></a>.
@@ -261,7 +252,7 @@ if ( empty($connected_account_results) ) {
     esc_html_e( "For Shipping transfers, please", 'bsd-split-pay-stripe-connect-woo' );
     ?>
                             <a href="<?php 
-    echo  esc_url( $upgrade_url ) ;
+    echo esc_url( $upgrade_url );
     ?>"><?php 
     esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
     ?></a>.
@@ -288,22 +279,21 @@ if ( empty($connected_account_results) ) {
         }
         ?>
                 <tr class="<?php 
-        echo  ( $cark == 0 ? "bsd_connect_acc_first_row" : "" ) ;
+        echo ( $cark == 0 ? "bsd_connect_acc_first_row" : "" );
         ?> bsd_connect_acc_id_row"
                     data-crow_index="<?php 
-        echo  $cark ;
+        echo $cark;
         ?>">
                     <td>
                         <div class="bsd_stripe_select_wrapper">
                             <select name="bsd_split_pay_stripe_connect_woo_stripe_connected_account[<?php 
-        echo  $cark ;
+        echo $cark;
         ?>]"
                                     id="sspscwsca_select_<?php 
-        echo  $cark ;
+        echo $cark;
         ?>" class="sspscwsca_select">
 								<?php 
-        
-        if ( !empty($get_accounts) ) {
+        if ( !empty( $get_accounts ) ) {
             ?>
                                     <option value=""><?php 
             esc_html_e( "Select", 'bsd-split-pay-stripe-connect-woo' );
@@ -312,25 +302,24 @@ if ( empty($connected_account_results) ) {
             foreach ( $get_accounts as $gak ) {
                 ?>
                                         <option value="<?php 
-                echo  $gak["bsd_account_id"] ;
+                echo $gak["bsd_account_id"];
                 ?>" <?php 
-                echo  ( $gak["bsd_account_id"] == $carv["bsd_connected_account_id"] ? "selected='selected'" : "" ) ;
+                echo ( $gak["bsd_account_id"] == $carv["bsd_connected_account_id"] ? "selected='selected'" : "" );
                 ?>><?php 
-                echo  ( empty($gak["bsd_account_name"]) ? $gak["bsd_account_id"] : $gak["bsd_account_name"] ) ;
+                echo ( empty( $gak["bsd_account_name"] ) ? $gak["bsd_account_id"] : $gak["bsd_account_name"] );
                 ?></option>
 										<?php 
             }
         }
-        
         ?>
 
                             </select>
                             <button class="copy_account_id" data-select_id="sspscwsca_select_<?php 
-        echo  $cark ;
+        echo $cark;
         ?>"
                                     type="button">
                                 <img src="<?php 
-        echo  BSD_SCSP_PLUGIN_URI ;
+        echo BSD_SCSP_PLUGIN_URI;
         ?>assets/copy-account-id.svg"
                                      alt="copy-account-id"
                                      title="<?php 
@@ -342,13 +331,13 @@ if ( empty($connected_account_results) ) {
 
                     <td>
                         <select name="bsd_spscwt_type[<?php 
-        echo  $cark ;
+        echo $cark;
         ?>]" class="bsd_spscwt_type"
                                 id="bsd_spscwt_type_<?php 
-        echo  $cark ;
+        echo $cark;
         ?>">
                             <option value="percentage" <?php 
-        echo  ( "percentage" == $carv["bsd_spscwt_type"] ? "selected='selected'" : "" ) ;
+        echo ( "percentage" == $carv["bsd_spscwt_type"] ? "selected='selected'" : "" );
         ?>><?php 
         esc_html_e( "Percentage", "bsd-split-pay-stripe-connect-woo" );
         ?></option>
@@ -367,13 +356,13 @@ if ( empty($connected_account_results) ) {
                             <div class="percentage_wrapper">
                                 <input type='number' min='0' max="100" step="1"
                                        id='bsd_split_pay_stripe_connect_woo_transfer_percentage_<?php 
-        echo  $cark ;
+        echo $cark;
         ?>'
                                        name='bsd_split_pay_stripe_connect_woo_transfer_percentage[<?php 
-        echo  $cark ;
+        echo $cark;
         ?>]'
                                        value="<?php 
-        echo  $carv["bsd_spscwt_percentage_amount"] ;
+        echo $carv["bsd_spscwt_percentage_amount"];
         ?>"
                                        placeholder="e.g. 10" class="bsd_spscwtp_input"/>
 
@@ -391,7 +380,7 @@ if ( empty($connected_account_results) ) {
         esc_html_e( "For Fixed amount transfers, please", 'bsd-split-pay-stripe-connect-woo' );
         ?>
                                 <a href="<?php 
-        echo  esc_url( $upgrade_url ) ;
+        echo esc_url( $upgrade_url );
         ?>"><?php 
         esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
         ?></a>.
@@ -406,10 +395,10 @@ if ( empty($connected_account_results) ) {
         ?>
                             <select class="bsd_spscwt_type bsd_shipping_type" disabled="true">
                                 <option value="percentage"><?php 
-        echo  __( "Percentage" ) ;
+        echo __( "Percentage" );
         ?></option>
                                 <option value="amount"><?php 
-        echo  __( "Fixed Amount" ) ;
+        echo __( "Fixed Amount" );
         ?></option>
                             </select>
 							<?php 
@@ -431,7 +420,7 @@ if ( empty($connected_account_results) ) {
         esc_html_e( "For Shipping transfers, please", 'bsd-split-pay-stripe-connect-woo' );
         ?>
                                 <a href="<?php 
-        echo  esc_url( $upgrade_url ) ;
+        echo esc_url( $upgrade_url );
         ?>"><?php 
         esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
         ?></a>.
@@ -443,10 +432,10 @@ if ( empty($connected_account_results) ) {
 
                     <td>
                         <input type="hidden" name="bsd_connected_acc_primary_id[<?php 
-        echo  $cark ;
+        echo $cark;
         ?>]"
                                value="<?php 
-        echo  $carv["bsd_connected_id"] ;
+        echo $carv["bsd_connected_id"];
         ?>" class="bsd_connected_acc_primary_id">
 
 
@@ -459,7 +448,6 @@ if ( empty($connected_account_results) ) {
 				<?php 
     }
 }
-
 ?>
 
 		<?php 
@@ -487,7 +475,7 @@ if ( empty($connected_account_results) ) {
                                     <span class="dropdown-wrapper" aria-hidden="true"></span></span>
                         <button class="copy_account_id" type="button">
                             <img src="<?php 
-echo  BSD_SCSP_PLUGIN_URI ;
+echo BSD_SCSP_PLUGIN_URI;
 ?>assets/copy-account-id.svg"
                                  alt="copy-account-id" title="<?php 
 esc_html_e( "Copy Account ID" );
@@ -518,7 +506,7 @@ esc_html_e( "Copy Account ID" );
 
                     <button class="remove_account" type="button">
                         <img src="<?php 
-echo  BSD_SCSP_PLUGIN_URI ;
+echo BSD_SCSP_PLUGIN_URI;
 ?>assets/remove-account-id.png"
                              alt="remove-account-id"
                              title="<?php 
@@ -533,7 +521,7 @@ esc_html_e( "Remove account", 'bsd-split-pay-stripe-connect-woo' );
 esc_html_e( "To split payments between multiple Stripe accounts, please", 'bsd-split-pay-stripe-connect-woo' );
 ?>
                         <a href="<?php 
-echo  esc_url( $upgrade_url ) ;
+echo esc_url( $upgrade_url );
 ?>"><?php 
 esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
 ?></a>.
@@ -564,7 +552,7 @@ esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
 esc_html_e( "To send metadata with Transfer details to Connected accounts, please", 'bsd-split-pay-stripe-connect-woo' );
 ?>
                         <a href="<?php 
-echo  esc_url( $upgrade_url ) ;
+echo esc_url( $upgrade_url );
 ?>"><?php 
 esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
 ?></a>
@@ -573,10 +561,10 @@ esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
                 <div class="form-block-nots notes-free-version-block">
                     <i>To allow vendor onboarding from within the WordPress Dashboard, please <a
                                 href="<?php 
-echo  esc_url( $upgrade_url ) ;
+echo esc_url( $upgrade_url );
 ?>"
                                 target="_blank"><?php 
-echo  esc_html( __( 'Upgrade >', 'bsd-split-pay-stripe-connect-woo' ) ) ;
+echo esc_html( __( 'Upgrade >', 'bsd-split-pay-stripe-connect-woo' ) );
 ?></a></i>
                 </div>
                 <div class="form-block-checkbox">

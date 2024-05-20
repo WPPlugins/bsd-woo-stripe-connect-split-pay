@@ -3,7 +3,7 @@
 if ( !defined( 'ABSPATH' ) ) {
     exit( 'Sorry!' );
 }
-global  $post, $bsd_sca ;
+global $post, $bsd_sca;
 $get_accounts = $bsd_sca->get_stored_accounts();
 $upgrade_url = BSD_SCSP_PLUGIN_UPGRADE_URL;
 if ( function_exists( 'bsdwcscsp_fs' ) ) {
@@ -22,8 +22,7 @@ $_bsd_prod_shipping_amount = get_post_meta( $post->ID, '_bsd_spscwt_shipping_amo
         <div class="table-field-main-max-height">
             <select style="display: none;" id="account_dropdown_html">
 				<?php 
-
-if ( !empty($get_accounts) ) {
+if ( !empty( $get_accounts ) ) {
     ?>
                     <option value=""><?php 
     esc_html_e( 'Select', 'bsd-split-pay-stripe-connect-woo' );
@@ -32,14 +31,13 @@ if ( !empty($get_accounts) ) {
     foreach ( $get_accounts as $gak ) {
         ?>
                         <option value="<?php 
-        echo  $gak['bsd_account_id'] ;
+        echo $gak['bsd_account_id'];
         ?>"><?php 
-        echo  ( empty($gak['bsd_account_name']) ? $gak['bsd_account_id'] : $gak['bsd_account_name'] ) ;
+        echo ( empty( $gak['bsd_account_name'] ) ? $gak['bsd_account_id'] : $gak['bsd_account_name'] );
         ?></option>
 						<?php 
     }
 }
-
 ?>
 
             </select>
@@ -87,7 +85,7 @@ esc_html_e( 'Connected Stripe Account ID', 'bsd-split-pay-stripe-connect-woo' );
                                             <button class="copy_account_id round-icon-del-copy round-icon-copy"
                                                     type="button" data-select_id="sspscwsca_select_0">
                                                 <img src="<?php 
-echo  BSD_SCSP_PLUGIN_URI ;
+echo BSD_SCSP_PLUGIN_URI;
 ?>assets/copy-account-id.svg"
                                                      alt="copy-account-id"
                                                      title="<?php 
@@ -105,7 +103,7 @@ esc_html_e( 'Product-Specific Transfer Amount', 'bsd-split-pay-stripe-connect-wo
 esc_html_e( 'Overrides the', 'bsd-split-pay-stripe-connect-woo' );
 ?>
                                                 <a href="<?php 
-echo  esc_url( admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings' ) ) ;
+echo esc_url( admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings' ) );
 ?>"
                                                    target="_blank"><?php 
 esc_html_e( 'Global Transfer Value', 'bsd-split-pay-stripe-connect-woo' );
@@ -142,7 +140,7 @@ esc_html_e( 'Shipping-Specific Transfer Amount', 'bsd-split-pay-stripe-connect-w
 esc_html_e( 'Overrides the', 'bsd-split-pay-stripe-connect-woo' );
 ?>
                                                 <a href="<?php 
-echo  esc_url( admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-account' ) ) ;
+echo esc_url( admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-account' ) );
 ?>"
                                                    target="_blank"><?php 
 esc_html_e( 'Global Transfer Value', 'bsd-split-pay-stripe-connect-woo' );
@@ -175,7 +173,7 @@ esc_html_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
                                             <button class="remove_account round-icon-del-copy round-icon-del"
                                                     data-select_row_id="0" type="button">
                                                 <img src="<?php 
-echo  BSD_SCSP_PLUGIN_URI ;
+echo BSD_SCSP_PLUGIN_URI;
 ?>assets/remove-account-id.png"
                                                      alt="remove-account-id"
                                                      title="<?php 
@@ -194,7 +192,7 @@ esc_attr_e( 'Remove account', 'bsd-split-pay-stripe-connect-woo' );
 esc_html_e( 'To split product-specific payments between multiple Stripe accounts, please', 'bsd-split-pay-stripe-connect-woo' );
 ?>
                                     <a href="<?php 
-echo  esc_url( $upgrade_url ) ;
+echo esc_url( $upgrade_url );
 ?>"><?php 
 esc_html_e( 'Upgrade >', 'bsd-split-pay-stripe-connect-woo' );
 ?></a>.
@@ -217,7 +215,7 @@ esc_html_e( 'Upgrade >', 'bsd-split-pay-stripe-connect-woo' );
 ?>
                 <button class="add_new_account_for_prod table-field-btn-addnew disabled" type="button">
                     <img src="<?php 
-echo  BSD_SCSP_PLUGIN_URI ;
+echo BSD_SCSP_PLUGIN_URI;
 ?>assets/add-new-account-id.png" alt="add-new-account-id"
                          title="<?php 
 esc_attr_e( 'Add new account', 'bsd-split-pay-stripe-connect-woo' );

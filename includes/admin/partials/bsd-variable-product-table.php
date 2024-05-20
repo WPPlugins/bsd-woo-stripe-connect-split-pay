@@ -3,7 +3,7 @@
 if ( !defined( 'ABSPATH' ) ) {
     exit( 'Sorry!' );
 }
-global  $bsd_sca ;
+global $bsd_sca;
 $get_accounts = $bsd_sca->get_stored_accounts();
 $_bsd_spscwt_product_connected_account = get_post_meta( $variation->ID, '_bsd_spscwt_product_connected_account', true );
 $_bsd_spscwt_product_type = get_post_meta( $variation->ID, '_bsd_spscwt_product_type', true );
@@ -55,7 +55,7 @@ esc_html_e( 'Connected Stripe Account ID', 'bsd-split-pay-stripe-connect-woo' );
                                     <button class="copy_account_id round-icon-del-copy round-icon-copy" type="button"
                                             data-select_id="sspscwsca_select_0">
                                         <img src="<?php 
-echo  BSD_SCSP_PLUGIN_URI ;
+echo BSD_SCSP_PLUGIN_URI;
 ?>assets/copy-account-id.svg"
                                              alt="copy-account-id" title="<?php 
 esc_attr_e( 'Copy Account ID', 'bsd-split-pay-stripe-connect-woo' );
@@ -118,7 +118,7 @@ esc_html_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
                                     <button class="remove_account round-icon-del-copy round-icon-del"
                                             data-select_row_id="0" type="button">
                                         <img src="<?php 
-echo  BSD_SCSP_PLUGIN_URI ;
+echo BSD_SCSP_PLUGIN_URI;
 ?>assets/remove-account-id.png"
                                              alt="remove-account-id" title="<?php 
 esc_attr_e( 'Remove account', 'bsd-split-pay-stripe-connect-woo' );
@@ -136,7 +136,7 @@ esc_attr_e( 'Remove account', 'bsd-split-pay-stripe-connect-woo' );
 esc_html_e( "To split product-specific payments between multiple Stripe accounts, please", 'bsd-split-pay-stripe-connect-woo' );
 ?>
                             <a href="<?php 
-echo  esc_url( $upgrade_url ) ;
+echo esc_url( $upgrade_url );
 ?>"><?php 
 esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
 ?></a>.

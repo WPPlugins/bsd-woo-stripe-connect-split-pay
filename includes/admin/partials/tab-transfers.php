@@ -1,14 +1,12 @@
 <?php
 
 if ( !function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin\\render_transfers_list_table' ) ) {
-    function render_transfers_list_table()
-    {
+    function render_transfers_list_table() {
     }
 
 }
 if ( !function_exists( 'render_list_table_screenshot' ) ) {
-    function render_list_table_screenshot()
-    {
+    function render_list_table_screenshot() {
         $image_path = BSD_SCSP_PLUGIN_ASSETS . '/stripe-connect-transfers-table.png';
         $upgrade_url = '?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing';
         if ( function_exists( 'bsdwcscsp_fs' ) ) {
@@ -27,13 +25,17 @@ if ( !function_exists( 'render_list_table_screenshot' ) ) {
             <p>
 				<?php 
         esc_html_e( 'You can also view Transfers in the', 'bsd-split-pay-stripe-connect-woo' );
-        ?> <a href="https://dashboard.stripe.com/connect/transfers" target="_blank"><?php 
+        ?> <a
+                        href="https://dashboard.stripe.com/connect/transfers"
+                        target="_blank"><?php 
         esc_html_e( 'Stripe Dashboard', 'bsd-split-pay-stripe-connect-woo' );
         ?></a>. <?php 
         esc_html_e( 'Be sure to switch to TEST mode or LIVE mode accordingly.', 'bsd-split-pay-stripe-connect-woo' );
-        ?> <a href="<?php 
-        echo  esc_url( admin_url( "admin.php?page=wc-settings&tab=checkout&section=stripe&panel=settings" ) ) ;
-        ?>" target="_blank"><?php 
+        ?>
+                <a href="<?php 
+        echo esc_url( admin_url( "admin.php?page=wc-settings&tab=checkout&section=stripe&panel=settings" ) );
+        ?>"
+                   target="_blank"><?php 
         esc_html_e( 'Change mode >', 'bsd-split-pay-stripe-connect-woo' );
         ?></a>
             </p>
@@ -45,11 +47,12 @@ if ( !function_exists( 'render_list_table_screenshot' ) ) {
         </section>
         <figure>
             <img src="<?php 
-        echo  esc_attr( $image_path ) ;
+        echo esc_attr( $image_path );
         ?>"
                  alt="<?php 
         esc_attr_e( 'Blurred example of Stripe Connect Transfers list table', 'bsd-split-pay-stripe-connect-woo' );
-        ?>" style="width:100%">
+        ?>"
+                 style="width:100%">
         </figure>
 		<?php 
     }
@@ -59,7 +62,6 @@ if ( !function_exists( 'render_list_table_screenshot' ) ) {
 
 <div class='bsd-scsp-settings'>
 	<?php 
-
 if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
     if ( BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code() ) {
         render_transfers_list_table();
@@ -70,7 +72,6 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
 } else {
     render_list_table_screenshot();
 }
-
 ?>
 
 </div>
