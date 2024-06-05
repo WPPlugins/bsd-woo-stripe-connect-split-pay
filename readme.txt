@@ -4,7 +4,7 @@ Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.6
-Stable tag: 3.4
+Stable tag: 3.4.1
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -67,6 +67,9 @@ The following plugins are required to use the Split Pay Plugin:
 ## ⏩ RELIABLE AND PERFORMANT
 * With extensive testing and support for High-Performance Order Storage, you can rest assured that all your transfers will work consistently. 
 
+## 🕜 BULK EDITOR 
+* Have hundreds or even thousands of products? Save time by editing their transfer values and connected accounts spreadsheet-style! 
+
 🌱 [WEBSITE & PRICING](https://splitpayplugin.com/)
 
 📕 [DOCUMENTATION](https://docs.splitpayplugin.com/)
@@ -87,6 +90,10 @@ The following plugins are required to use the Split Pay Plugin:
 * Onboarding Vendors
 
 == Changelog ==
+
+= 3.4.1 =
+* Fix to Stripe Connect in TEST mode. 
+* Fix for styling issue on Stripe Connect button. 
 
 = 3.4 =
 * Bulk Editor added! You can now bulk edit transfer details for all products and variations in the PRO version. 

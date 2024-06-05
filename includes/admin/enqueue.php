@@ -9,6 +9,7 @@ if (!function_exists('BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_admin_
         $allowed_screens = [
             "woocommerce_page_bsd-split-pay-stripe-connect-woo-settings",
             "product",
+            "toplevel_page_split-pay-stripe-connect",
         ];
 
         if ($wp_screen && in_array($wp_screen->id, $allowed_screens)) {

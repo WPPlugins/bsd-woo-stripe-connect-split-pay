@@ -437,7 +437,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             $current_user = wp_get_current_user();
             if ( isset( $_GET['action'] ) && $_GET['action'] == 'onboarding' ) {
                 $data_keys = $this->stp_retrieve_keys();
-                if ( empty( $data_keys['stripeInTestMode'] ) ) {
+                if ( $data_keys['stripeInTestMode'] == "yes" ) {
                     $stripe_key = $data_keys['secretLiveKey'];
                 } else {
                     $stripe_key = $data_keys['secretTestKey'];
@@ -474,7 +474,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             } elseif ( isset( $_GET['action'] ) && $_GET['action'] == 'onboard_success' ) {
                 if ( isset( $_GET['acc_id'] ) && !empty( $_GET['acc_id'] ) ) {
                     $data_keys = $this->stp_retrieve_keys();
-                    if ( empty( $data_keys['stripeInTestMode'] ) ) {
+                    if ( $data_keys['stripeInTestMode'] == "yes" ) {
                         $stripe_key = $data_keys['secretLiveKey'];
                     } else {
                         $stripe_key = $data_keys['secretTestKey'];
@@ -506,7 +506,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             } elseif ( isset( $_GET['action'] ) && $_GET['action'] == 'onboard_failure' ) {
                 if ( isset( $_GET['acc_id'] ) && !empty( $_GET['acc_id'] ) ) {
                     $data_keys = $this->stp_retrieve_keys();
-                    if ( empty( $data_keys['stripeInTestMode'] ) ) {
+                    if ( $data_keys['stripeInTestMode'] == "yes" ) {
                         $stripe_key = $data_keys['secretLiveKey'];
                     } else {
                         $stripe_key = $data_keys['secretTestKey'];
@@ -539,7 +539,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 $is_onboard = get_user_meta( $current_user->ID, 'is_onboard', true );
                 if ( !empty( $account_id ) ) {
                     $data_keys = $this->stp_retrieve_keys();
-                    if ( empty( $data_keys['stripeInTestMode'] ) ) {
+                    if ( $data_keys['stripeInTestMode'] == "yes" ) {
                         $stripe_key = $data_keys['secretLiveKey'];
                     } else {
                         $stripe_key = $data_keys['secretTestKey'];
