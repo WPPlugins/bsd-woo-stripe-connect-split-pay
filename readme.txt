@@ -4,7 +4,7 @@ Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.6
-Stable tag: 3.4.1
+Stable tag: 3.4.2
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -90,6 +90,9 @@ The following plugins are required to use the Split Pay Plugin:
 * Onboarding Vendors
 
 == Changelog ==
+
+= 3.4.2 =
+* Correct usage of API keys in TEST/LIVE modes for Stripe Connect.
 
 = 3.4.1 =
 * Fix to Stripe Connect in TEST mode. 
