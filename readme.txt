@@ -4,7 +4,7 @@ Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.6
-Stable tag: 3.4.2
+Stable tag: 3.4.3
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -70,6 +70,9 @@ The following plugins are required to use the Split Pay Plugin:
 ## 🕜 BULK EDITOR 
 * Have hundreds or even thousands of products? Save time by editing their transfer values and connected accounts spreadsheet-style! 
 
+## ✉️ TRANSFER CONFIRMATION EMAIL
+* Enable a Transfer Confirmation email that details the Transfer amounts for all items in the transaction, a link to the Transfer in Stripe, and any failures that may occur. 
+
 🌱 [WEBSITE & PRICING](https://splitpayplugin.com/)
 
 📕 [DOCUMENTATION](https://docs.splitpayplugin.com/)
@@ -90,6 +93,12 @@ The following plugins are required to use the Split Pay Plugin:
 * Onboarding Vendors
 
 == Changelog ==
+
+= 3.4.3 = 
+* Added Transfer Confirmation email in WooCommerce settings.
+* Fixes to bulk editor. 
+* Fixes to Stripe Connect. 
+* Coupon fixes due to changes in WooCommerce.  
 
 = 3.4.2 =
 * Correct usage of API keys in TEST/LIVE modes for Stripe Connect.

@@ -386,25 +386,28 @@ function fetch_bulk_editor_search_result(search_type = "search", paged = 1) {
     var filter_value = [];
     var error = 0;
     $("p.error").remove();
-    $(".filter-name").each(function () {
-        var data_id = $(this).attr("data-id");
-        filter_types.push($(this).val());
-        if ($(this).val() == 'categories') {
-            filter_contain.push($(".filter-cat-type[data-id=" + data_id + "]").val());
-            if ($.trim($(".filter-categories[data-id=" + data_id + "]").val()) == '') {
-                $(".filter-categories[data-id=" + data_id + "]").closest(".category-fields").append("<p class='error'>This field is required!</p>");
-                error = 1;
+    if (search_type == "search") {
+        $(".filter-name").each(function () {
+            var data_id = $(this).attr("data-id");
+            filter_types.push($(this).val());
+            if ($(this).val() == 'categories') {
+                filter_contain.push($(".filter-cat-type[data-id=" + data_id + "]").val());
+                if ($.trim($(".filter-categories[data-id=" + data_id + "]").val()) == '') {
+                    $(".filter-categories[data-id=" + data_id + "]").closest(".category-fields").append("<p class='error'>This field is required!</p>");
+                    error = 1;
+                }
+                filter_value.push($(".filter-categories[data-id=" + data_id + "]").val());
+            } else {
+                filter_contain.push($(".filter-product-type[data-id=" + data_id + "]").val());
+                if ($.trim($(".pro-filter-input[data-id=" + data_id + "]").val()) == '') {
+                    $(".pro-filter-input[data-id=" + data_id + "]").closest(".product-fields").append("<p class='error'>This field is required!</p>");
+                    error = 1;
+                }
+                filter_value.push($(".pro-filter-input[data-id=" + data_id + "]").val());
             }
-            filter_value.push($(".filter-categories[data-id=" + data_id + "]").val());
-        } else {
-            filter_contain.push($(".filter-product-type[data-id=" + data_id + "]").val());
-            if ($.trim($(".pro-filter-input[data-id=" + data_id + "]").val()) == '') {
-                $(".pro-filter-input[data-id=" + data_id + "]").closest(".product-fields").append("<p class='error'>This field is required!</p>");
-                error = 1;
-            }
-            filter_value.push($(".pro-filter-input[data-id=" + data_id + "]").val());
-        }
-    });
+        });
+    }
+
     var page = paged;
     if (error == 0) {
         $.ajax({
@@ -487,7 +490,8 @@ function set_select2() {
 
             var data = {
                 action: "add_custom_account",
-                account_id: $('.select2-search__field')[0].value
+                account_id: $('.select2-search__field')[0].value,
+                security: bsd_admin_plugin_vars.security
             };
             $.ajax({
                 url: bsd_admin_plugin_vars.ajax_url,
@@ -527,7 +531,8 @@ function formatOptions(repo) {
 function fetch_account_ajax() {
     var data = {
         action: "fetch_accounts",
-        page: window.current_page
+        page: window.current_page,
+        security: bsd_admin_plugin_vars.security
     };
     $.ajax({
         url: bsd_admin_plugin_vars.ajax_url,
@@ -580,7 +585,8 @@ function fetch_account_ajax() {
 function clear_accounts_ajax() {
     var data = {
         action: "clear_accounts",
-        page: window.current_page
+        page: window.current_page,
+        security: bsd_admin_plugin_vars.security
     };
     $.ajax({
         url: bsd_admin_plugin_vars.ajax_url,

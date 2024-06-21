@@ -107,9 +107,7 @@ printf(
 ?>
                 </p>
 
-                <!-- <p class="bsd-scsp-helper-text">
-
-				</p> -->
+               
             </td>
             <td scope="row">
                 <strong><?php 

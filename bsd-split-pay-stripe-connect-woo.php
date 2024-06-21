@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Split Pay for Stripe Connect on WooCommerce
  * Description:       Split payments made in WooCommerce stores between a Stripe Connected Account and a Stripe Platform Account
- * Version:           3.4.2
+ * Version:           3.4.3
  * Tested up to:      6.6
  * Author:            Gaucho Plugins
  * Author URI:        https://gauchoplugins.com
@@ -64,22 +64,38 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
         do_action( 'bsdwcscsp_fs_loaded' );
     }
     // End Freemius.
-    // Setup
+    // Setup.
     if ( !defined( 'BSD_SCSP_PLUGIN_VER' ) ) {
         if ( SCRIPT_DEBUG ) {
             define( 'BSD_SCSP_PLUGIN_VER', time() );
         } else {
-            define( 'BSD_SCSP_PLUGIN_VER', '3.4.2' );
+            define( 'BSD_SCSP_PLUGIN_VER', '3.4.3' );
         }
     }
-    defined( 'BSD_SCSP_PLUGIN_MAIN_FILE_PATH' ) or define( 'BSD_SCSP_PLUGIN_MAIN_FILE_PATH', __FILE__ );
-    defined( 'BSD_SCSP_PLUGIN_DIR' ) or define( 'BSD_SCSP_PLUGIN_DIR', dirname( __FILE__ ) );
-    defined( 'BSD_SCSP_PLUGIN_URL' ) or define( 'BSD_SCSP_PLUGIN_URL', __FILE__ );
-    defined( 'BSD_SCSP_PLUGIN_URI' ) or define( 'BSD_SCSP_PLUGIN_URI', plugin_dir_url( __FILE__ ) );
-    defined( 'BSD_SCSP_PLUGIN_ASSETS' ) or define( 'BSD_SCSP_PLUGIN_ASSETS', plugin_dir_url( __FILE__ ) . 'assets' );
-    defined( 'BSD_SCSP_PLUGIN_BASE_NAME' ) or define( 'BSD_SCSP_PLUGIN_BASE_NAME', plugin_basename( __FILE__ ) );
-    defined( 'BSD_SCSP_PLUGIN_INCLUDES' ) or define( 'BSD_SCSP_PLUGIN_INCLUDES', BSD_SCSP_PLUGIN_DIR . '/includes' );
-    defined( 'BSD_SCSP_PLUGIN_UPGRADE_URL' ) or define( 'BSD_SCSP_PLUGIN_UPGRADE_URL', '?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing' );
+    if ( !defined( 'BSD_SCSP_PLUGIN_MAIN_FILE_PATH' ) ) {
+        define( 'BSD_SCSP_PLUGIN_MAIN_FILE_PATH', __FILE__ );
+    }
+    if ( !defined( 'BSD_SCSP_PLUGIN_DIR' ) ) {
+        define( 'BSD_SCSP_PLUGIN_DIR', dirname( __FILE__ ) );
+    }
+    if ( !defined( 'BSD_SCSP_PLUGIN_URL' ) ) {
+        define( 'BSD_SCSP_PLUGIN_URL', __FILE__ );
+    }
+    if ( !defined( 'BSD_SCSP_PLUGIN_URI' ) ) {
+        define( 'BSD_SCSP_PLUGIN_URI', plugin_dir_url( __FILE__ ) );
+    }
+    if ( !defined( 'BSD_SCSP_PLUGIN_ASSETS' ) ) {
+        define( 'BSD_SCSP_PLUGIN_ASSETS', plugin_dir_url( __FILE__ ) . 'assets' );
+    }
+    if ( !defined( 'BSD_SCSP_PLUGIN_BASE_NAME' ) ) {
+        define( 'BSD_SCSP_PLUGIN_BASE_NAME', plugin_basename( __FILE__ ) );
+    }
+    if ( !defined( 'BSD_SCSP_PLUGIN_INCLUDES' ) ) {
+        define( 'BSD_SCSP_PLUGIN_INCLUDES', BSD_SCSP_PLUGIN_DIR . '/includes' );
+    }
+    if ( !defined( 'BSD_SCSP_PLUGIN_UPGRADE_URL' ) ) {
+        define( 'BSD_SCSP_PLUGIN_UPGRADE_URL', '?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing' );
+    }
     if ( !defined( 'BSD_SCSP_STRP_ACCNT_TABLE' ) ) {
         define( 'BSD_SCSP_STRP_ACCNT_TABLE', 'bsd_strp_accnt' );
     }
@@ -92,17 +108,22 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
     if ( !defined( 'BSD_SCSP_CONNECTED_ID_TABLE' ) ) {
         define( 'BSD_SCSP_CONNECTED_ID_TABLE', 'bsd_strp_connected_id' );
     }
-    /*
-    	 if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
-    		if ( !defined( 'SPP_IS_HPOS_ENABLED' ) ) {
+    /*if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
+    		if ( ! defined( 'SPP_IS_HPOS_ENABLED' ) ) {
     			define( 'SPP_IS_HPOS_ENABLED', true );
     		}
     	} else {
-    		if ( !defined( 'SPP_IS_HPOS_ENABLED' ) ) {
+    		if ( ! defined( 'SPP_IS_HPOS_ENABLED' ) ) {
     			define( 'SPP_IS_HPOS_ENABLED', false );
     		}
-    	} */
-    // Includes
+    	}*/
+    function bsdwcscsp_fs_custom_icon() {
+        return BSD_SCSP_PLUGIN_DIR . '/assets/bsd-split-pay-stripe-connect-woo-icon-300x300.png';
+    }
+
+    // Load plugin icon from custom path.
+    bsdwcscsp_fs()->add_filter( 'plugin_icon', 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs_custom_icon' );
+    // Includes.
     include 'includes/init.php';
     include 'includes/admin/settings-api.php';
     include 'includes/admin/init.php';
@@ -111,14 +132,14 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
     include 'includes/admin/menus.php';
     include 'includes/admin/options-page.php';
     include 'includes/admin/class-bsd-sca.php';
-    // Hooks
+    // Hooks.
     register_activation_hook( __FILE__, 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\bsd_scsp_activate_plugin' );
     add_action( 'init', 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\bsd_scsp_db_update' );
     add_action( 'admin_init', 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin\\bsd_scsp_admin_init' );
     add_action( 'admin_menu', 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin\\bsd_scsp_admin_menus' );
-    // Consider moving the following functions to a separate class
+    // Consider moving the following functions to a separate class.
     /**
-     * Check for the existence of WooCommerce and any other requirements
+     * Check for the existence of WooCommerce and any other requirements.
      */
     if ( !function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsd_scsp_check_requirements' ) ) {
         function bsd_scsp_check_requirements() {
@@ -155,7 +176,7 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
     }
     run_BSD_Split_Pay_Stripe_Connect_Woo();
     /**
-     * Display a message advising WooCommerce is required
+     * Display a message advising WooCommerce is required.
      */
     if ( !function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsd_scsp_missing_wc_notice' ) ) {
         function bsd_scsp_missing_wc_notice() {

@@ -252,6 +252,7 @@ if ( $product_query->have_posts() ) {
 											<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
 											<div class="edit-form">
 												<select name="_bsd_spscwt_product_type[<?php echo $post_id; ?>][<?php echo $bsppcak; ?>]" class="bsd_spscwt_type" id="bsd_spscwt_type_<?php echo $post_id . '_' . $bsppcak; ?>">
+													<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 													<option value="percentage" <?php echo ( 'percentage' == $_bsd_spscwt_product_type[ $bsppcak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Percentage', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 													<option value="amount" <?php echo ( 'amount' == $_bsd_spscwt_product_type[ $bsppcak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 												</select>
@@ -268,7 +269,7 @@ if ( $product_query->have_posts() ) {
 												<?php
 												if ( $_bsd_spscwt_product_type[ $bsppcak ] == 'percentage' ) {
 													esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-												} else {
+												} elseif ( $_bsd_spscwt_product_type[ $bsppcak ] == 'amount' ) {
 													esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 												}
 												?>
@@ -303,6 +304,7 @@ if ( $product_query->have_posts() ) {
 											<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
 											<div class="edit-form">
 												<select name="bsd_spscwt_shipping_type[<?php echo $post_id; ?>][<?php echo $bsppcak; ?>]" class="bsd_spscwt_shipping_type" id="bsd_spscwt_shipping_type_<?php echo $post_id . '_' . $bsppcak; ?>">
+													<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 													<option value="percentage" <?php echo ( isset( $_bsd_spscwt_shipping_type[ $bsppcak ] ) && 'percentage' == $_bsd_spscwt_shipping_type[ $bsppcak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Percentage' ); ?></option>
 													<option value="amount" <?php echo ( isset( $_bsd_spscwt_shipping_type[ $bsppcak ] ) && 'amount' == $_bsd_spscwt_shipping_type[ $bsppcak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Fixed Amount' ); ?></option>
 												</select>
@@ -321,7 +323,7 @@ if ( $product_query->have_posts() ) {
 												<?php
 												if ( $_bsd_spscwt_shipping_type[ $bsppcak ] == 'percentage' ) {
 													esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-												} else {
+												} elseif ( $_bsd_spscwt_shipping_type[ $bsppcak ] == 'amount' ) {
 													esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 												}
 												?>
@@ -399,6 +401,7 @@ if ( $product_query->have_posts() ) {
 											<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
 											<div class="edit-form">
 												<select name="_bsd_spscwt_product_type[<?php echo $post_id; ?>][<?php echo $bsppcak; ?>]" class="bsd_spscwt_type" id="bsd_spscwt_type_<?php echo $post_id . '_' . $bsppcak; ?>">
+													<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 													<option value="percentage" <?php echo ( 'percentage' == $_bsd_spscwt_product_type[ $bsppcak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Percentage', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 													<option value="amount" <?php echo ( 'amount' == $_bsd_spscwt_product_type[ $bsppcak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 												</select>
@@ -415,7 +418,7 @@ if ( $product_query->have_posts() ) {
 												<?php
 												if ( $_bsd_spscwt_product_type[ $bsppcak ] == 'percentage' ) {
 													esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-												} else {
+												} elseif ( $_bsd_spscwt_product_type[ $bsppcak ] == 'amount' ) {
 													esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 												}
 												?>
@@ -450,6 +453,7 @@ if ( $product_query->have_posts() ) {
 											<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
 											<div class="edit-form">
 												<select name="bsd_spscwt_shipping_type[<?php echo $post_id; ?>][<?php echo $bsppcak; ?>]" class="bsd_spscwt_shipping_type" id="bsd_spscwt_shipping_type_<?php echo $post_id . '_' . $bsppcak; ?>">
+													<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 													<option value="percentage" <?php echo ( isset( $_bsd_spscwt_shipping_type[ $bsppcak ] ) && 'percentage' == $_bsd_spscwt_shipping_type[ $bsppcak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Percentage' ); ?></option>
 													<option value="amount" <?php echo ( isset( $_bsd_spscwt_shipping_type[ $bsppcak ] ) && 'amount' == $_bsd_spscwt_shipping_type[ $bsppcak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Fixed Amount' ); ?></option>
 												</select>
@@ -468,7 +472,7 @@ if ( $product_query->have_posts() ) {
 												<?php
 												if ( $_bsd_spscwt_shipping_type[ $bsppcak ] == 'percentage' ) {
 													esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-												} else {
+												} elseif ( $_bsd_spscwt_shipping_type[ $bsppcak ] == 'amount' ) {
 													esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 												}
 												?>
@@ -511,7 +515,133 @@ if ( $product_query->have_posts() ) {
 								<?php
 								++$last_row_counter;
 							}
-						} elseif ( isset( $_POST['search_type'] ) && $_POST['search_type'] == 'show-all' && empty( $_bsd_spscwt_product_connected_account ) ) {
+						}
+						if ( empty( $_bsd_spscwt_product_connected_account ) ) {
+							?>
+							<input type="hidden" name="product_type[<?php echo $post_id; ?>]" value="<?php echo $product_type; ?>" />
+							<tr odd_even="<?php echo $odd_even; ?>" class="simple-product-tr border-bottom-1 <?php echo ( $odd_even % 2 == 1 ) ? 'odd ' : 'even'; ?>">
+								<td class="<?php echo ( $odd_even % 2 == 1 ) ? 'cream-dark' : 'pink-dark'; ?> td-right-border variable-td-border-bottom" rowspan="1">
+									<a href="<?php echo get_edit_post_link( $post_id ); ?>" target="_blank">
+										<?php echo esc_html( get_the_title(), 'bsd-split-pay-stripe-connect-woo' ); ?>
+									</a>
+								</td>
+								<td class="<?php echo ( $odd_even % 2 == 1 ) ? 'cream-dark' : 'pink-dark'; ?>"><?php echo esc_html( 'Simple product', 'bsd-split-pay-stripe-connect-woo' ); ?></td>
+								<td class="select_account_td_wrapper">
+									<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
+									<div class="edit-form">
+										<select name="_bsd_spscwt_product_connected_account[<?php echo $post_id; ?>][0]" id="sspscwsca_select_0" class="sspscwsca_select">
+											<?php
+
+											if ( ! empty( $get_accounts ) ) {
+											?>
+												<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
+												<?php
+												foreach ( $get_accounts as $gak ) {
+												?>
+													<option value="<?php echo $gak['bsd_account_id']; ?>"><?php echo empty( $gak['bsd_account_name'] ) ? $gak['bsd_account_id'] : $gak['bsd_account_name']; ?></option>
+													<?php
+												}
+											}
+											?>
+
+										</select>
+
+
+										<div class="edit-form-btns select_account_btns">
+											<button class="edit-form-ok-btn" type="button">
+												<img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/tick-s.svg" alt="tick" title="<?php esc_attr_e( 'Submit', 'bsd-split-pay-stripe-connect-woo' ); ?>" />
+											</button>
+											<button class="edit-form-cancle-btn" type="button">
+												<img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/cross-s.svg" alt="cross" title="<?php esc_attr_e( 'Cancel', 'bsd-split-pay-stripe-connect-woo' ); ?>" />
+											</button>
+										</div>
+									</div>
+									<div class="selected_account_id_wrapper"></div>
+								</td>
+
+								<td class="prod_selected_tt_td_wrapper">
+									<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
+									<div class="edit-form">
+										<select name="_bsd_spscwt_product_type[<?php echo $post_id; ?>][0]" class="bsd_spscwt_type" id="bsd_spscwt_type_zero">
+											<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
+											<option value="percentage"><?php echo esc_html__( 'Percentage', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
+											<option value="amount"><?php echo esc_html__( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
+										</select>
+										<div class="edit-form-btns prod_selected_tt_btns">
+											<button class="edit-form-ok-btn" type="button">
+												<img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/tick-s.svg" alt="tick" title="<?php esc_attr_e( 'Submit', 'bsd-split-pay-stripe-connect-woo' ); ?>" />
+											</button>
+											<button class="edit-form-cancle-btn" type="button">
+												<img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/cross-s.svg" alt="cross" title="<?php esc_attr_e( 'Cancel', 'bsd-split-pay-stripe-connect-woo' ); ?>" />
+											</button>
+										</div>
+									</div>
+									<div class="selecte_tt_wrapper"></div>
+								</td>
+								<td class="prod_tv_td_wrapper">
+									<a href="javascript:void(0);" class="edit-item selected_tt_value_wrapper" data-connected_account_index="zero"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
+									<div class="edit-form">
+										<input type='number' min='0' max="100" step=".01" id='bsd_split_pay_stripe_connect_woo_transfer_percentage_zero' name='_stripe_connect_split_pay_transfer_percentage[<?php echo $post_id; ?>][0]' value="" placeholder="e.g. 10" class="bsd_spscwtp_input" />
+										<input type='number' min='0' step=".01" id='bsd_spscwt_amount_zero' name='_bsd_spscwt_product_amount[<?php echo $post_id; ?>][0]' value="" placeholder="e.g. 20" class="bsd_spscwt_amount bsd_hidden" />
+										<div class="edit-form-btns prod_tv_btns">
+											<button class="edit-form-ok-btn" type="button">
+												<img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/tick-s.svg" alt="tick" title="<?php esc_attr_e( 'Submit', 'bsd-split-pay-stripe-connect-woo' ); ?>" />
+											</button>
+											<button class="edit-form-cancle-btn" type="button">
+												<img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/cross-s.svg" alt="cross" title="<?php esc_attr_e( 'Cancel', 'bsd-split-pay-stripe-connect-woo' ); ?>" />
+											</button>
+										</div>
+									</div>
+									<div class="selected_transfer_value_wrapper"></div>
+								</td>
+								<td class="prod_selected_st_td_wrapper">
+
+									<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
+									<div class="edit-form">
+										<select name="bsd_spscwt_shipping_type[<?php echo $post_id; ?>][0]" class="bsd_spscwt_shipping_type" id="bsd_spscwt_shipping_type_zero">
+											<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
+											<option value="percentage"><?php echo esc_html( 'Percentage' ); ?></option>
+											<option value="amount"><?php echo esc_html( 'Fixed Amount' ); ?></option>
+										</select>
+
+										<div class="edit-form-btns prod_selected_st_btns">
+											<button class="edit-form-ok-btn" type="button">
+												<img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/tick-s.svg" alt="tick" title="<?php esc_attr_e( 'Submit', 'bsd-split-pay-stripe-connect-woo' ); ?>" />
+											</button>
+											<button class="edit-form-cancle-btn" type="button">
+												<img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/cross-s.svg" alt="cross" title="<?php esc_attr_e( 'Cancel', 'bsd-split-pay-stripe-connect-woo' ); ?>" />
+											</button>
+										</div>
+									</div>
+
+									<div class="selected_shipping_type_wrapper"></div>
+								</td>
+								<td class="prod_stv_td_wrapper">
+
+									<a href="javascript:void(0);" class="edit-item selected_stv_value_wrapper" data-connected_account_index="zero"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
+									<div class="edit-form">
+										<input type='number' min='0' max="100" step=".01" id='bsd_prod_shipping_percentage_zero' name='bsd_prod_shipping_percentage[<?php echo $post_id; ?>][0]' value="" placeholder="e.g. 10" class="bsd_spscwtp_shipping_input" />
+
+										<input type='number' min='0' step=".01" id='bsd_prod_shipping_amount_zero' name='bsd_prod_shipping_amount[<?php echo $post_id; ?>][0]' value="" placeholder="e.g. 20" class="bsd_spscwt_shipping_amount bsd_hidden" />
+										<div class="edit-form-btns prod_stv_btns">
+											<button class="edit-form-ok-btn" type="button">
+												<img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/tick-s.svg" alt="tick" title="<?php esc_attr_e( 'Submit', 'bsd-split-pay-stripe-connect-woo' ); ?>" />
+											</button>
+											<button class="edit-form-cancle-btn" type="button">
+												<img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/cross-s.svg" alt="cross" title="<?php esc_attr_e( 'Cancel', 'bsd-split-pay-stripe-connect-woo' ); ?>" />
+											</button>
+										</div>
+									</div>
+
+									<div class="selected_shipping_digit_wrapper"></div>
+								</td>
+								<td class="<?php echo ( $odd_even % 2 == 1 ) ? 'cream-dark' : 'pink-dark'; ?>"><?php echo implode( ', ', $cat_name ); ?></td>
+								<td class="<?php echo ( $odd_even % 2 == 1 ) ? 'cream-dark' : 'pink-dark'; ?>"><?php echo esc_html( $sku, 'bsd-split-pay-stripe-connect-woo' ); ?></td>
+							</tr>
+							<?php
+						}
+						/*
+						if ( isset( $_POST['search_type'] ) && $_POST['search_type'] == 'show-all' && empty( $_bsd_spscwt_product_connected_account ) ) {
 							?>
 							<input type="hidden" name="product_type[<?php echo $post_id; ?>]" value="<?php echo $product_type; ?>" />
 							<tr odd_even="<?php echo $odd_even; ?>" class="simple-product-tr border-bottom-1 <?php echo ( $odd_even % 2 == 1 ) ? 'odd ' : 'even'; ?>">
@@ -632,7 +762,7 @@ if ( $product_query->have_posts() ) {
 								<td class="<?php echo ( $odd_even % 2 == 1 ) ? 'cream-dark' : 'pink-dark'; ?>"><?php echo esc_html( $sku, 'bsd-split-pay-stripe-connect-woo' ); ?></td>
 							</tr>
 							<?php
-						}
+						} */
 					}
 
 					if ( $product_type == 'variable' ) {
@@ -720,6 +850,7 @@ if ( $product_query->have_posts() ) {
 													<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="Edit" title="Edit" /></a>
 													<div class="edit-form">
 														<select name="_bsd_spscwt_product_type[<?php echo $variation_id; ?>][<?php echo $cak; ?>]" class="bsd_spscwt_type" id="bsd_spscwt_type_<?php echo $variation_id . '_' . $cak; ?>">
+															<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="percentage" <?php echo ( 'percentage' == $connected_product_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Percentage', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="amount" <?php echo ( 'amount' == $connected_product_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 														</select>
@@ -737,7 +868,7 @@ if ( $product_query->have_posts() ) {
 														<?php
 														if ( $connected_product_type[ $cak ] == 'percentage' ) {
 															esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-														} else {
+														} elseif ( $connected_product_type[ $cak ] == 'amount' ) {
 															esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 														}
 														?>
@@ -778,6 +909,7 @@ if ( $product_query->have_posts() ) {
 													<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
 													<div class="edit-form">
 														<select name="bsd_spscwt_shipping_type[<?php echo $variation_id; ?>][<?php echo $cak; ?>]" class="bsd_spscwt_shipping_type" id="bsd_spscwt_shipping_type_<?php echo $variation_id . '_' . $cak; ?>">
+															<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="percentage" <?php echo ( isset( $connected_shipping_type[ $cak ] ) && 'percentage' == $connected_shipping_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Percentage' ); ?></option>
 															<option value="amount" <?php echo ( isset( $connected_shipping_type[ $cak ] ) && 'amount' == $connected_shipping_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Fixed Amount' ); ?></option>
 														</select>
@@ -796,7 +928,7 @@ if ( $product_query->have_posts() ) {
 														<?php
 														if ( $connected_shipping_type[ $cak ] == 'percentage' ) {
 															esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-														} else {
+														} elseif ( $connected_shipping_type[ $cak ] == 'amount' ) {
 															esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 														}
 														?>
@@ -888,6 +1020,7 @@ if ( $product_query->have_posts() ) {
 													<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="Edit" title="Edit" /></a>
 													<div class="edit-form">
 														<select name="_bsd_spscwt_product_type[<?php echo $variation_id; ?>][<?php echo $cak; ?>]" class="bsd_spscwt_type" id="bsd_spscwt_type_<?php echo $variation_id . '_' . $cak; ?>">
+															<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="percentage" <?php echo ( 'percentage' == $connected_product_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Percentage', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="amount" <?php echo ( 'amount' == $connected_product_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 														</select>
@@ -905,7 +1038,7 @@ if ( $product_query->have_posts() ) {
 														<?php
 														if ( $connected_product_type[ $cak ] == 'percentage' ) {
 															esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-														} else {
+														} elseif ( $connected_product_type[ $cak ] == 'amount' ) {
 															esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 														}
 														?>
@@ -946,6 +1079,7 @@ if ( $product_query->have_posts() ) {
 													<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
 													<div class="edit-form">
 														<select name="bsd_spscwt_shipping_type[<?php echo $variation_id; ?>][<?php echo $cak; ?>]" class="bsd_spscwt_shipping_type" id="bsd_spscwt_shipping_type_<?php echo $variation_id . '_' . $cak; ?>">
+															<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="percentage" <?php echo ( isset( $connected_shipping_type[ $cak ] ) && 'percentage' == $connected_shipping_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Percentage' ); ?></option>
 															<option value="amount" <?php echo ( isset( $connected_shipping_type[ $cak ] ) && 'amount' == $connected_shipping_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Fixed Amount' ); ?></option>
 														</select>
@@ -964,7 +1098,7 @@ if ( $product_query->have_posts() ) {
 														<?php
 														if ( $connected_shipping_type[ $cak ] == 'percentage' ) {
 															esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-														} else {
+														} elseif ( $connected_shipping_type[ $cak ] == 'amount' ) {
 															esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 														}
 														?>
@@ -1050,6 +1184,7 @@ if ( $product_query->have_posts() ) {
 													<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="Edit" title="Edit" /></a>
 													<div class="edit-form">
 														<select name="_bsd_spscwt_product_type[<?php echo $variation_id; ?>][<?php echo $cak; ?>]" class="bsd_spscwt_type" id="bsd_spscwt_type_<?php echo $variation_id . '_' . $cak; ?>">
+															<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="percentage" <?php echo ( 'percentage' == $connected_product_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Percentage', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="amount" <?php echo ( 'amount' == $connected_product_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 														</select>
@@ -1067,7 +1202,7 @@ if ( $product_query->have_posts() ) {
 														<?php
 														if ( $connected_product_type[ $cak ] == 'percentage' ) {
 															esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-														} else {
+														} elseif ( $connected_product_type[ $cak ] == 'amount' ) {
 															esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 														}
 														?>
@@ -1108,6 +1243,7 @@ if ( $product_query->have_posts() ) {
 													<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
 													<div class="edit-form">
 														<select name="bsd_spscwt_shipping_type[<?php echo $variation_id; ?>][<?php echo $cak; ?>]" class="bsd_spscwt_shipping_type" id="bsd_spscwt_shipping_type_<?php echo $variation_id . '_' . $cak; ?>">
+															<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>  
 															<option value="percentage" <?php echo ( isset( $connected_shipping_type[ $cak ] ) && 'percentage' == $connected_shipping_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Percentage' ); ?></option>
 															<option value="amount" <?php echo ( isset( $connected_shipping_type[ $cak ] ) && 'amount' == $connected_shipping_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Fixed Amount' ); ?></option>
 														</select>
@@ -1126,7 +1262,7 @@ if ( $product_query->have_posts() ) {
 														<?php
 														if ( $connected_shipping_type[ $cak ] == 'percentage' ) {
 															esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-														} else {
+														} elseif ( $connected_shipping_type[ $cak ] == 'amount' ) {
 															esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 														}
 														?>
@@ -1215,6 +1351,7 @@ if ( $product_query->have_posts() ) {
 													<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="Edit" title="Edit" /></a>
 													<div class="edit-form">
 														<select name="_bsd_spscwt_product_type[<?php echo $variation_id; ?>][<?php echo $cak; ?>]" class="bsd_spscwt_type" id="bsd_spscwt_type_<?php echo $variation_id . '_' . $cak; ?>">
+															<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="percentage" <?php echo ( 'percentage' == $connected_product_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Percentage', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="amount" <?php echo ( 'amount' == $connected_product_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 														</select>
@@ -1232,7 +1369,7 @@ if ( $product_query->have_posts() ) {
 														<?php
 														if ( $connected_product_type[ $cak ] == 'percentage' ) {
 															esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-														} else {
+														} elseif ( $connected_product_type[ $cak ] == 'amount' ) {
 															esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 														}
 														?>
@@ -1272,6 +1409,7 @@ if ( $product_query->have_posts() ) {
 													<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
 													<div class="edit-form">
 														<select name="bsd_spscwt_shipping_type[<?php echo $variation_id; ?>][<?php echo $cak; ?>]" class="bsd_spscwt_shipping_type" id="bsd_spscwt_shipping_type_<?php echo $variation_id . '_' . $cak; ?>">
+															<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="percentage" <?php echo ( isset( $connected_shipping_type[ $cak ] ) && 'percentage' == $connected_shipping_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Percentage' ); ?></option>
 															<option value="amount" <?php echo ( isset( $connected_shipping_type[ $cak ] ) && 'amount' == $connected_shipping_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Fixed Amount' ); ?></option>
 														</select>
@@ -1290,7 +1428,7 @@ if ( $product_query->have_posts() ) {
 														<?php
 														if ( $connected_shipping_type[ $cak ] == 'percentage' ) {
 															esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-														} else {
+														} elseif ( $connected_shipping_type[ $cak ] == 'amount' ) {
 															esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 														}
 														?>
@@ -1376,6 +1514,7 @@ if ( $product_query->have_posts() ) {
 													<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="Edit" title="Edit" /></a>
 													<div class="edit-form">
 														<select name="_bsd_spscwt_product_type[<?php echo $variation_id; ?>][<?php echo $cak; ?>]" class="bsd_spscwt_type" id="bsd_spscwt_type_<?php echo $variation_id . '_' . $cak; ?>">
+															<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="percentage" <?php echo ( 'percentage' == $connected_product_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Percentage', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="amount" <?php echo ( 'amount' == $connected_product_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html__( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 														</select>
@@ -1393,7 +1532,7 @@ if ( $product_query->have_posts() ) {
 														<?php
 														if ( $connected_product_type[ $cak ] == 'percentage' ) {
 															esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-														} else {
+														} elseif ( $connected_product_type[ $cak ] == 'amount' ) {
 															esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 														}
 														?>
@@ -1433,6 +1572,7 @@ if ( $product_query->have_posts() ) {
 													<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
 													<div class="edit-form">
 														<select name="bsd_spscwt_shipping_type[<?php echo $variation_id; ?>][<?php echo $cak; ?>]" class="bsd_spscwt_shipping_type" id="bsd_spscwt_shipping_type_<?php echo $variation_id . '_' . $cak; ?>">
+															<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 															<option value="percentage" <?php echo ( isset( $connected_shipping_type[ $cak ] ) && 'percentage' == $connected_shipping_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Percentage' ); ?></option>
 															<option value="amount" <?php echo ( isset( $connected_shipping_type[ $cak ] ) && 'amount' == $connected_shipping_type[ $cak ] ) ? "selected='selected'" : ''; ?>><?php echo esc_html( 'Fixed Amount' ); ?></option>
 														</select>
@@ -1451,7 +1591,7 @@ if ( $product_query->have_posts() ) {
 														<?php
 														if ( $connected_shipping_type[ $cak ] == 'percentage' ) {
 															esc_attr_e( 'Percentage', 'bsd-split-pay-stripe-connect-woo' );
-														} else {
+														} elseif ( $connected_shipping_type[ $cak ] == 'amount' ) {
 															esc_attr_e( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' );
 														}
 														?>
@@ -1502,7 +1642,8 @@ if ( $product_query->have_posts() ) {
 										++$connected_account_td_counter;
 										++$last_row_counter;
 									}
-								} elseif ( isset( $_POST['search_type'] ) && $_POST['search_type'] == 'show-all' && empty( $connected_account ) ) {
+								}
+								if ( empty( $connected_account ) ) {
 									?>
 									<input type="hidden" name="product_type[<?php echo $variation_id; ?>]" value="<?php echo $product_type; ?>" />
 
@@ -1550,6 +1691,7 @@ if ( $product_query->have_posts() ) {
 											<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="Edit" title="Edit" /></a>
 											<div class="edit-form">
 												<select name="_bsd_spscwt_product_type[<?php echo $variation_id; ?>][0]" class="bsd_spscwt_type" id="bsd_spscwt_type_<?php echo $variation_id . '_0'; ?>">
+													<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 													<option value="percentage"><?php echo esc_html__( 'Percentage', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 													<option value="amount"><?php echo esc_html__( 'Fixed Amount', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 												</select>
@@ -1588,6 +1730,7 @@ if ( $product_query->have_posts() ) {
 											<a href="javascript:void(0);" class="edit-item"><img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/edit.svg" alt="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" title="<?php esc_attr_e( 'Edit', 'bsd-split-pay-stripe-connect-woo' ); ?>" /></a>
 											<div class="edit-form">
 												<select name="bsd_spscwt_shipping_type[<?php echo $variation_id; ?>][0]" class="bsd_spscwt_shipping_type" id="bsd_spscwt_shipping_type_<?php echo $variation_id . '_0'; ?>">
+													<option value=""><?php esc_attr_e( 'Select', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 													<option value="percentage"><?php echo esc_html( 'Percentage' ); ?></option>
 													<option value="amount"><?php echo esc_html( 'Fixed Amount' ); ?></option>
 												</select>
