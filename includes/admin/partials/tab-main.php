@@ -37,7 +37,7 @@ if ( !empty( $woocommerce_stripe_settings ) ) {
 }
 /** table started */
 if ( empty( $woocommerce_stripe_settings ) ) {
-    echo __( "Please <a href='" . admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe' ) . "'>connect your Stripe Platform account</a>.", 'bsd-split-pay-stripe-connect-woo' );
+    echo sprintf( __( "Please <a href='%s'>connect your Stripe Platform account</a>", 'bsd-split-pay-stripe-connect-woo' ), admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe' ) );
     return "";
 }
 $is_all_sca_fetched = get_option( 'is_all_sca_fetched', false );
@@ -114,7 +114,7 @@ printf(
 esc_html_e( 'Global Transfer Value', 'bsd-split-pay-stripe-connect-woo' );
 ?></strong>
                 <p class="bsd-scsp-helper-text"><?php 
-echo __( "Used if a <a href='https://docs.splitpayplugin.com/how-to-split-payments/product-specific-split-transfers' target='_blank'>product-level transfer value</a> is not set." );
+echo __( "Used if a <a href='https://docs.splitpayplugin.com/how-to-split-payments/product-specific-split-transfers' target='_blank'>product-level transfer value</a> is not set.", 'bsd-split-pay-stripe-connect-woo' );
 ?></p>
             </td>
             <td scope="row">
@@ -393,10 +393,10 @@ if ( empty( $connected_account_results ) ) {
         ?>
                             <select class="bsd_spscwt_type bsd_shipping_type" disabled="true">
                                 <option value="percentage"><?php 
-        echo __( "Percentage" );
+        echo __( "Percentage", 'bsd-split-pay-stripe-connect-woo' );
         ?></option>
                                 <option value="amount"><?php 
-        echo __( "Fixed Amount" );
+        echo __( "Fixed Amount", 'bsd-split-pay-stripe-connect-woo' );
         ?></option>
                             </select>
 							<?php 
@@ -476,7 +476,7 @@ if ( empty( $connected_account_results ) ) {
 echo BSD_SCSP_PLUGIN_URI;
 ?>assets/copy-account-id.svg"
                                  alt="copy-account-id" title="<?php 
-esc_html_e( "Copy Account ID" );
+esc_html_e( "Copy Account ID", 'bsd-split-pay-stripe-connect-woo' );
 ?>"/>
                         </button>
                     </div>
@@ -536,67 +536,90 @@ esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
     <input type="hidden" name="bsd_connected_acc_primary_remove_ids" id="bsd_connected_acc_primary_remove_ids"
            value=""/>
 
-
 	<?php 
+$documentation_link = '';
+$can_use_premium_code = \BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code();
+$upgrade_text = sprintf( __( '<a href="%s" target="_blank">Upgrade ></a>', 'bsd-split-pay-stripe-connect-woo' ), $upgrade_url );
+$vendor_onboading = get_option( "vendor_onboading", false );
+$enable_title_description = get_option( "enable_title_description", false );
+$sending_meta = get_option( "sending_meta", false );
+$transfer_email = get_option( "transfer_email", false );
+$settings = [
+    'transfer_email'           => [
+        'label'              => __( 'Enable a Transfer Confirmation email after transactions occur.', 'bsd-split-pay-stripe-connect-woo' ),
+        'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), esc_url( 'https://docs.splitpayplugin.com/features/transfer-confirmation-email/' ) ),
+        'checked'            => ( $can_use_premium_code && $transfer_email ? "checked = checked" : '' ),
+        'disabled'           => ( !$can_use_premium_code ? "disabled" : '' ),
+        'upgrade_text'       => ( !$can_use_premium_code ? $upgrade_text : '' ),
+        'is_visible_in_free' => true,
+        'class'              => '',
+    ],
+    'sending_meta'             => [
+        'label'              => __( 'Include Order Details in Stripe Transfer Metadata.', 'bsd-split-pay-stripe-connect-woo' ),
+        'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), 'https://docs.splitpayplugin.com/features/stripe-metadata' ),
+        'checked'            => ( $can_use_premium_code && $sending_meta ? "checked = checked" : '' ),
+        'disabled'           => ( !$can_use_premium_code ? "disabled" : '' ),
+        'upgrade_text'       => ( !$can_use_premium_code ? $upgrade_text : '' ),
+        'is_visible_in_free' => true,
+        'class'              => '',
+    ],
+    'vendor_onboading'         => [
+        'label'              => __( 'Enable Vendor Onboarding.', 'bsd-split-pay-stripe-connect-woo' ),
+        'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), esc_url( 'https://docs.splitpayplugin.com/features/connecting-vendor-stripe-accounts' ) ),
+        'checked'            => ( $can_use_premium_code && $vendor_onboading ? "checked = checked" : '' ),
+        'disabled'           => ( !$can_use_premium_code ? "disabled" : '' ),
+        'upgrade_text'       => ( !$can_use_premium_code ? $upgrade_text : '' ),
+        'is_visible_in_free' => true,
+        'class'              => '',
+    ],
+    'enable_title_description' => [
+        'label'              => __( 'Enable Title & Description.', 'bsd-split-pay-stripe-connect-woo' ),
+        'description'        => '',
+        'checked'            => ( $can_use_premium_code && $enable_title_description ? "checked = checked" : '' ),
+        'disabled'           => ( !$can_use_premium_code ? "disabled" : '' ),
+        'upgrade_text'       => '',
+        'is_visible_in_free' => false,
+        'class'              => 'show_td_cb_row' . (( !$can_use_premium_code || !$vendor_onboading ? ' bsd_hidden' : '' )),
+    ],
+];
 ?>
         <div class="form-table sps_connect_accounts">
-            <div class="form-block-row form-block-checkbox-row">
-                <div class="form-block-checkbox">
+			<?php 
+foreach ( $settings as $key => $setting ) {
+    if ( $setting['is_visible_in_free'] ) {
+        ?>
+                <div class="form-block-row form-block-checkbox-row <?php 
+        echo $setting['class'];
+        ?>">
                     <div class="form-block-checkbox">
-                        <input type="checkbox" disabled/>
+                        <div class="form-block-checkbox">
+                            <input type="checkbox" name="<?php 
+        echo $key;
+        ?>" id="<?php 
+        echo $key;
+        ?>"
+                                   value="1" <?php 
+        echo $setting['checked'];
+        ?>  <?php 
+        echo $setting['disabled'];
+        ?>/>
+                            <label><?php 
+        echo "{$setting['label']} <i>{$setting['upgrade_text']}</i>";
+        ?> </label>
+                        </div>
                     </div>
-                    <label>
+                    <div class="form-block-nots">
 						<?php 
-esc_html_e( "To send metadata with Transfer details to Connected accounts, please", 'bsd-split-pay-stripe-connect-woo' );
-?>
-                        <a href="<?php 
-echo esc_url( $upgrade_url );
-?>"><?php 
-esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
-?></a>
-                    </label>
-                </div>
-                <div class="form-block-nots notes-free-version-block">
-                    <i>To allow vendor onboarding from within the WordPress Dashboard, please <a
-                                href="<?php 
-echo esc_url( $upgrade_url );
-?>"
-                                target="_blank"><?php 
-echo esc_html( __( 'Upgrade >', 'bsd-split-pay-stripe-connect-woo' ) );
-?></a></i>
-                </div>
-                <div class="form-block-checkbox">
-                    <div class="form-block-checkbox">
-                        <input type="checkbox" disabled/>
+        echo $setting['description'];
+        ?>
                     </div>
-                    <label>
-						<?php 
-esc_html_e( "Enable Vendor Onboarding", 'bsd-split-pay-stripe-connect-woo' );
-?>
-                    </label>
                 </div>
-
-                <div class="form-block-nots">
-                    <i>
-						<?php 
-printf(
-    esc_html__( 'Adds a checkbox on the default WordPress registration page to allow registration as a Vendor when the "%sAnyone can register%s" setting is enabled on the %sGeneral%s site settings. Alternatively, if you prefer to keep site registration disabled, you can create Vendor Profiles manually in the %sUsers%s section as you normally would for any User. Please read our %sdocumentation%s for details.', 'bsd-split-pay-stripe-connect-woo' ),
-    '<a href="' . esc_url( admin_url( 'options-general.php' ) ) . '">',
-    '</a>',
-    '<a href="' . esc_url( admin_url( 'options-general.php' ) ) . '">',
-    '</a>',
-    '<a href="' . esc_url( admin_url( 'users.php' ) ) . '">',
-    '</a>',
-    '<a href="' . esc_url( "https://docs.splitpayplugin.com/features/connecting-vendor-stripe-accounts" ) . '" target="_blank">',
-    '</a>'
-);
+			<?php 
+    }
+}
 ?>
-                    </i>
-                </div>
-            </div>
-
         </div>
-		<?php 
+        <?php 
 ?>
     <div class="form-block-submit">
 		<?php 

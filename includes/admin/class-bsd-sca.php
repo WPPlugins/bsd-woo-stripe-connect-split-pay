@@ -362,8 +362,8 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         public function sps_custom_menus() {
             if ( current_user_can( 'vendor_split_pay_plugin' ) && !current_user_can( 'administrator' ) ) {
                 add_menu_page(
-                    __( 'Stripe Connect', 'textdomain' ),
-                    __( 'Stripe Connect', 'textdomain' ),
+                    __( 'Stripe Connect', 'bsd-split-pay-stripe-connect-woo' ),
+                    __( 'Stripe Connect', 'bsd-split-pay-stripe-connect-woo' ),
                     'spp_custom_menu',
                     'split-pay-stripe-connect',
                     array($this, 'sps_connect_menu_page_cb'),

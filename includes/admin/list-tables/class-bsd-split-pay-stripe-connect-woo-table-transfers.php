@@ -215,16 +215,13 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 		}
 
 		public function get_bulk_actions() {
-
-			$actions = [
-				'10'  => esc_html__( '10', 'bsd-split-pay-stripe-connect-woo' ),
-				'25'  => esc_html__( '25', 'bsd-split-pay-stripe-connect-woo' ),
-				'50'  => esc_html__( '50', 'bsd-split-pay-stripe-connect-woo' ),
-				'100' => esc_html__( '100', 'bsd-split-pay-stripe-connect-woo' ),
-				'250' => esc_html__( '250', 'bsd-split-pay-stripe-connect-woo' ),
+			return [
+				'10'  => 10,
+				'25'  => 25,
+				'50'  => 50,
+				'100' => 100,
+				'250' => 250,
 			];
-
-			return $actions;
 		}
 
 		protected function bulk_actions( $which = '' ) {
@@ -265,7 +262,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 
 			echo '<label for="bulk-action-selector-' . esc_attr( $which ) . '" class="screen-reader-text">' .
 			     /* translators: Hidden accessibility text. */
-			     __( 'Select bulk action' ) .
+			     __( 'Select bulk action', 'bsd-split-pay-stripe-connect-woo' ) .
 			     '</label>';
 			echo '<select name="action' . $two . '" id="bulk-action-selector-' . esc_attr( $which ) . "\">\n";
 
@@ -288,7 +285,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 
 			echo "</select>\n";
 
-			submit_button( __( 'Apply' ), 'action', '', false, [ 'id' => "doaction$two" ] );
+			submit_button( __( 'Apply', 'bsd-split-pay-stripe-connect-woo' ), 'action', '', false, [ 'id' => "doaction$two" ] );
 			echo "\n";
 		}
 
@@ -331,7 +328,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 			<label for="cb-select-all-' . $cb_counter . '">' .
 				                 '<span class="screen-reader-text">' .
 				                 /* translators: Hidden accessibility text. */
-				                 __( 'Select All' ) .
+				                 __( 'Select All', 'bsd-split-pay-stripe-connect-woo' ) .
 				                 '</span>' .
 				                 '</label>';
 				++ $cb_counter;
@@ -403,9 +400,9 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 						$class[] = 'desc' === $order ? 'asc' : 'desc';
 
 						/* translators: Hidden accessibility text. */
-						$asc_text = __( 'Sort ascending.' );
+						$asc_text = __( 'Sort ascending.', 'bsd-split-pay-stripe-connect-woo' );
 						/* translators: Hidden accessibility text. */
-						$desc_text  = __( 'Sort descending.' );
+						$desc_text  = __( 'Sort descending.', 'bsd-split-pay-stripe-connect-woo' );
 						$order_text = 'asc' === $order ? $asc_text : $desc_text;
 					}
 
@@ -498,7 +495,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 
 			$output = '<span class="displaying-num">' . sprintf(
 				/* translators: %s: Number of items. */
-					_n( '%s item', '%s items', $total_items ),
+					_n( '%s item', '%s items', $total_items, 'bsd-split-pay-stripe-connect-woo' ),
 					number_format_i18n( $total_items )
 				) . '</span>';
 
@@ -534,7 +531,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 				$page_links[] = sprintf(
 					"<a class='first-page button' href='%s'><span class='screen-reader-text'>%s</span><span aria-hidden='true'>%s</span></a>",
 					esc_url( remove_query_arg( 'paged', $current_url ) ),
-					__( 'First page' ),
+					__( 'First page', 'bsd-split-pay-stripe-connect-woo' ),
 					'&laquo;'
 				);
 			}
@@ -545,18 +542,18 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 				$page_links[] = sprintf(
 					"<a class='prev-page button' href='%s'><span class='screen-reader-text'>%s</span><span aria-hidden='true'>%s</span></a>",
 					esc_url( add_query_arg( 'paged', max( 1, $current - 1 ), $current_url ) ),
-					__( 'Previous page' ),
+					__( 'Previous page', 'bsd-split-pay-stripe-connect-woo' ),
 					'&lsaquo;'
 				);
 			}
 
 			if ( 'bottom' === $which ) {
 				$html_current_page  = $current;
-				$total_pages_before = '<span class="screen-reader-text">' . __( 'Current Page' ) . '</span><span id="table-paging" class="paging-input"><span class="tablenav-paging-text">';
+				$total_pages_before = '<span class="screen-reader-text">' . __( 'Current Page', 'bsd-split-pay-stripe-connect-woo' ) . '</span><span id="table-paging" class="paging-input"><span class="tablenav-paging-text">';
 			} else {
 				$html_current_page = sprintf(
 					"%s<input class='current-page' id='current-page-selector' type='text' name='paged' value='%s' size='%d' aria-describedby='table-paging' /><span class='tablenav-paging-text'>",
-					'<label for="current-page-selector" class="screen-reader-text">' . __( 'Current Page' ) . '</label>',
+					'<label for="current-page-selector" class="screen-reader-text">' . __( 'Current Page', 'bsd-split-pay-stripe-connect-woo' ) . '</label>',
 					$current,
 					strlen( $total_pages )
 				);
@@ -564,7 +561,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 			$html_total_pages = sprintf( "<span class='total-pages'>%s</span>", number_format_i18n( $total_pages ) );
 			$page_links[]     = $total_pages_before . sprintf(
 				/* translators: 1: Current page, 2: Total pages. */
-					_x( '%1$s of %2$s', 'paging' ),
+					_x( '%1$s of %2$s', 'paging', 'bsd-split-pay-stripe-connect-woo' ),
 					$html_current_page,
 					$html_total_pages
 				) . $total_pages_after;
@@ -575,7 +572,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 				$page_links[] = sprintf(
 					"<a class='next-page button' href='%s'><span class='screen-reader-text'>%s</span><span aria-hidden='true'>%s</span></a>",
 					esc_url( add_query_arg( 'paged', min( $total_pages, $current + 1 ), $current_url ) ),
-					__( 'Next page' ),
+					__( 'Next page', 'bsd-split-pay-stripe-connect-woo' ),
 					'&rsaquo;'
 				);
 			}
@@ -586,7 +583,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 				$page_links[] = sprintf(
 					"<a class='last-page button' href='%s'><span class='screen-reader-text'>%s</span><span aria-hidden='true'>%s</span></a>",
 					esc_url( add_query_arg( 'paged', $total_pages, $current_url ) ),
-					__( 'Last page' ),
+					__( 'Last page', 'bsd-split-pay-stripe-connect-woo' ),
 					'&raquo;'
 				);
 			}

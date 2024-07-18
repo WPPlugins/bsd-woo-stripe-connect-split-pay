@@ -22,11 +22,11 @@ update_user_meta( $current_user->ID, 'is_onboard', '0' );
 	?>
 	<div class="connect_disconnect_wrapper">
 		<div class="connect_disconnect_step_one_wrapper">
-			<!-- <div class="cd_title"><?php esc_html_e( $onboarding_title ); ?></div> -->
+			<!-- <div class="cd_title"><?php esc_html_e( $onboarding_title, 'bsd-split-pay-stripe-connect-woo' ); ?></div> -->
 			<?php
 			if ( $enable_title_description && ! empty( $onboarding_description ) ) {
 				?>
-				<p><?php esc_html_e( $onboarding_description ); ?><p]>
+				<p><?php esc_html_e( $onboarding_description, 'bsd-split-pay-stripe-connect-woo' ); ?><p]>
 				<?php
 			} else {
 				?>

@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Split Pay for Stripe Connect on WooCommerce
  * Description:       Split payments made in WooCommerce stores between a Stripe Connected Account and a Stripe Platform Account
- * Version:           3.4.3
+ * Version:           3.4.4
  * Tested up to:      6.6
  * Author:            Gaucho Plugins
  * Author URI:        https://gauchoplugins.com
@@ -69,7 +69,7 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
         if ( SCRIPT_DEBUG ) {
             define( 'BSD_SCSP_PLUGIN_VER', time() );
         } else {
-            define( 'BSD_SCSP_PLUGIN_VER', '3.4.3' );
+            define( 'BSD_SCSP_PLUGIN_VER', '3.4.4' );
         }
     }
     if ( !defined( 'BSD_SCSP_PLUGIN_MAIN_FILE_PATH' ) ) {
@@ -188,8 +188,8 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
                 $woocommerce_sg_link = '<a href="' . admin_url( 'plugin-install.php?s=WooCommerce Stripe Payment Gateway&tab=search&type=term' ) . '" target="_blank">WooCommerce Stripe Payment Gateway</a>';
             }
             $class = 'notice notice-error';
-            $message = __( 'The Split Pay Plugin requires ' . $woocommerce_link . ' and the ' . $woocommerce_sg_link . ' plugins to be installed and active.', 'bsd-split-pay-stripe-connect-woo' );
-            printf( '<div class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), __( $message ) );
+            $message = sprintf( __( 'The Split Pay Plugin requires %1$s and %2$s plugins to be installed and active.', 'bsd-split-pay-stripe-connect-woo' ), $woocommerce_link, $woocommerce_sg_link );
+            printf( '<div class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), $message );
         }
 
     }

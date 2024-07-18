@@ -139,7 +139,7 @@ class WC_Transfer_Order_Email extends \WC_Email {
             'heading'    => array(
                 'title'       => 'Email Heading',
                 'type'        => 'text',
-                'description' => sprintf( __( 'This controls the main heading contained within the email notification. Leave blank to use the default heading: <code>%s</code>.' ), $this->heading ),
+                'description' => sprintf( __( 'This controls the main heading contained within the email notification. Leave blank to use the default heading: <code>%s</code>.', 'bsd-split-pay-stripe-connect-woo' ), $this->heading ),
                 'placeholder' => '',
                 'default'     => '',
             ),
