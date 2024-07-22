@@ -20,10 +20,8 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         public function run() {
             add_action( 'woocommerce_api_wc_stripe', array($this, 'check_for_webhook'), 9 );
             if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
-                // if (\BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code()) {
                 // Add account link to plugin links
                 add_filter( 'plugin_action_links_' . BSD_SCSP_PLUGIN_BASE_NAME, array($this, 'bsd_scsp_plugin_links') );
-                // }
             }
             // Add Documentation link to plugin row meta
             add_filter(
@@ -54,73 +52,11 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             add_action( 'init', array($this, 'bsd_background_actions') );
             add_action( 'bsd_migrate_existing_split_type_values', array($this, 'bsd_migrate_existing_split_type_values_cb') );
             add_action( 'before_woocommerce_init', array($this, 'spp_hpos_declare_compatibility') );
-            // add_action("template_redirect", array($this, "test_transfer"));
-            add_action( 'template_redirect', array($this, 'test_get_coupons') );
         }
 
         public function spp_hpos_declare_compatibility() {
             if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
                 \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', BSD_SCSP_PLUGIN_MAIN_FILE_PATH, true );
-            }
-        }
-
-        public function test_get_coupons() {
-            if ( isset( $_GET['test_get_coupons'] ) ) {
-                $order_id = 368;
-                $order = wc_get_order( $order_id );
-                foreach ( $order->get_coupons() as $coupon ) {
-                    $code = $coupon->get_code();
-                    $original_coupon_details = new \WC_Coupon($code);
-                    $product_ids = $original_coupon_details->get_product_ids();
-                    $discount_type = $original_coupon_details->get_discount_type();
-                    echo '<pre>';
-                    var_dump( $discount_type );
-                    echo '</pre>';
-                    die;
-                }
-            }
-        }
-
-        public function test_transfer() {
-            if ( isset( $_GET['test_transfer'] ) ) {
-                global $wpdb;
-                $table_prefix = $wpdb->prefix;
-                $table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
-                $data_keys = $this->stp_retrieve_keys();
-                try {
-                    $stripe_test_mode = $data_keys['stripeInTestMode'] == 'yes';
-                    $default_percentage = $data_keys['percentage'] / 100;
-                    $order_id = 124;
-                    $order = wc_get_order( $order_id );
-                    $source_transaction = 'ch_3Oyr7MABqnxcBWBV06M0Hoxe';
-                    $total_amount = 281;
-                    $cus_email = $order->get_billing_email();
-                    // Customer billing information details
-                    $cus_first_name = $order->get_billing_first_name();
-                    $cus_last_name = $order->get_billing_last_name();
-                    $transfer_description = $cus_first_name . ' ' . $cus_last_name . ' - Order ' . $order_id;
-                    if ( $stripe_test_mode ) {
-                        \Stripe\Stripe::setApiKey( $data_keys['secretTestKey'] );
-                    } else {
-                        \Stripe\Stripe::setApiKey( $data_keys['secretLiveKey'] );
-                    }
-                    $woo_currency = get_woocommerce_currency();
-                    $currency = ( $woo_currency ? $woo_currency : 'usd' );
-                    $connected_accounts = $wpdb->get_results( 'select * from ' . $table_name . ' ', ARRAY_A );
-                    \Stripe\Transfer::create( array(
-                        'amount'             => 100,
-                        'currency'           => $currency,
-                        'source_transaction' => $source_transaction,
-                        'destination'        => 'acct_1OrFJIPPW4mFa5FT',
-                        'description'        => 'TEst',
-                    ) );
-                } catch ( \InvalidRequestException $e ) {
-                    echo '<pre>';
-                    var_dump( $e );
-                    echo '</pre>';
-                    die;
-                    return array();
-                }
             }
         }
 
@@ -448,14 +384,6 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 // Generate the expected signature.
                 $signed_payload = $timestamp . '.' . $request_body;
                 $expected_signature = hash_hmac( 'sha256', $signed_payload, $this->secret );
-                // Check if the expected signature is present.
-                // BSD: For some reason this is failing when multiple sites use the same Stripe Account ID
-                // TO DO: Figure out a fix
-                /*
-                				if ( ! preg_match( '/,v\d+=' . preg_quote( $expected_signature, '/' ) . '/', $matches['signatures'] ) ) {
-                				$expt_sign = '/,v\d+=' . preg_quote( $expected_signature, '/' ) . '/';
-                				return false;
-                				}*/
             }
             return true;
         }
@@ -470,6 +398,10 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             $total_transfer_amount = 0;
             $order = wc_get_order( $order_id );
             $ordered_items = $order->get_items();
+            /** tax starts */
+            $tax = new \WC_Tax();
+            $product_wise_rates = array();
+            /** tax ends */
             /* shipping */
             $shipping_total = $order->get_shipping_total();
             $global_shipping_amount = $shipping_total;
@@ -499,7 +431,6 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 $discount_type = $original_coupon_details->get_discount_type();
                 if ( isset( $coupon->get_data()['meta_data'][0]->get_data()['value'] ) && is_string( $coupon->get_data()['meta_data'][0]->get_data()['value'] ) ) {
                     $cpn_meta_data = json_decode( $coupon->get_data()['meta_data'][0]->get_data()['value'], true );
-                    // \WC_Stripe_Logger::log( $this->log_prefix . ': coupon->get_data ' . print_r( json_decode($coupon->get_data()['meta_data'][0]->get_data()['value'], true), true ) );
                     $applied_coupon_arry[] = array(
                         'code'            => ( isset( $cpn_meta_data[1] ) ? $cpn_meta_data[1] : '' ),
                         'discount_type'   => ( isset( $cpn_meta_data[2] ) ? $cpn_meta_data[2] : $discount_type ),
@@ -528,9 +459,29 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 }
             }
             \WC_Stripe_Logger::log( $this->log_prefix . ': fixed_cart_discounted_amount ' . print_r( $fixed_cart_discounted_amount, true ) );
+            $customer_id = $order->get_customer_id();
+            $customer = new \WC_Customer($customer_id);
             $data_array = array();
+            /** tax starts */
+            $all_taxes_array = array();
+            foreach ( $order->get_items( 'tax' ) as $tx_item_id => $tx_item ) {
+                $tax_rate_id = $tx_item->get_rate_id();
+                // Tax rate ID
+                $all_taxes_array[$tax_rate_id]['tax_total'] = $tx_item->get_tax_total();
+                $all_taxes_array[$tax_rate_id]['tax_ship_total'] = $tx_item->get_shipping_tax_total();
+            }
+            /** tax ends */
+            \WC_Stripe_Logger::log( $this->log_prefix . ': all_taxes_array ' . print_r( $all_taxes_array, true ) );
             foreach ( $ordered_items as $item ) {
                 $product = $item->get_product();
+                /** tax starts */
+                $taxes = $tax->get_rates( $item->get_tax_class(), $customer );
+                \WC_Stripe_Logger::log( $this->log_prefix . ': get_tax_class ' . print_r( $item->get_tax_class(), true ) );
+                foreach ( $taxes as $txk => $txv ) {
+                    $product_wise_rates[$product->get_id()]['tax_rate_id'] = $txk;
+                }
+                /** tax ends */
+                \WC_Stripe_Logger::log( $this->log_prefix . ': product_wise_rates ' . print_r( $product_wise_rates, true ) );
                 $shipping_class_id = '';
                 $variation_id = $product_wise_shipping_cost = 0;
                 $product_id = $item->get_product_id();
@@ -592,6 +543,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     }
                 }
                 $data_array[$product_id]['product_discount'] = $product_discount;
+                $data_array[$product_id]['product_price_wo_qty'] = $product_price;
                 $product_price = $product_price * $quantity;
                 $data_array[$product_id]['product_price_x_qty'] = $product_price;
                 $data_array[$product_id]['product_discounted_price_x_qty'] = $product_price - $product_discount;
@@ -631,6 +583,8 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 }
                 if ( empty( $_bsd_spscwt_product_connected_account ) ) {
                     $data_array[$product_id]['transfer_level'] = 'global';
+                    $data_array[$product_id]['global_tax'] = $product_wise_rates[$product_id];
+                    /** tax starts */
                 } else {
                     $data_array[$product_id]['transfer_level'] = 'product';
                     // if($data_array[$product_id]["product_type"] == "simple"){
@@ -642,6 +596,8 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     $data_array[$product_id]['transfer_shipping_type'] = $_bsd_spscwt_shipping_type;
                     $data_array[$product_id]['transfer_shipping_percentage'] = $transfer_shipping_percentage;
                     $data_array[$product_id]['transfer_shipping_amount'] = $_bsd_spscwt_shipping_amount;
+                    $data_array[$product_id]['product_tax'] = $product_wise_rates[$product_id];
+                    /** tax starts */
                 }
             }
             \WC_Stripe_Logger::log( $this->log_prefix . ': data_array before calculation ' . print_r( $data_array, true ) );
@@ -652,6 +608,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             $global_product_qty_total = 0;
             $store_acc_wise_array = array();
             $store_acc_wise_shipping_array = array();
+            $global_tax = 0;
             if ( !empty( $data_array ) ) {
                 foreach ( $data_array as $dak => $dav ) {
                     if ( $dav['transfer_level'] == 'global' ) {
@@ -667,6 +624,12 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                         $global_product_qty_total += $dav['product_quantity'];
                         // shipping
                         $global_shipping_amount = $global_shipping_amount + $data_array[$dak]['product_shipping_cost'];
+                        /** tax start */
+                        $tax_rate_id = $data_array[$dak]['global_tax']['tax_rate_id'];
+                        $tax = $all_taxes_array[$tax_rate_id]['tax_total'];
+                        $tax_ship_total = $all_taxes_array[$tax_rate_id]['tax_ship_total'];
+                        $data_array['global_tax_total'] = $global_tax + $tax + $tax_ship_total;
+                        /** tax end */
                     } else {
                         if ( !empty( $fixed_cart_percentage_discounted_amount ) ) {
                             $fcpdam = $fixed_cart_percentage_discounted_amount / 100;
@@ -674,12 +637,21 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                             $data_array[$dak]['product_discounted_price_x_qty'] = $dav['product_discounted_price_x_qty'] - $data_array[$dak]['fxd_crt_prcntg_dscunt_amt'];
                             $dav['product_discounted_price_x_qty'] = $data_array[$dak]['product_discounted_price_x_qty'];
                         }
+                        /** tax start */
+                        $tax_rate_id = $data_array[$dak]['product_tax']['tax_rate_id'];
+                        $tax = $all_taxes_array[$tax_rate_id]['tax_total'];
+                        $tax_ship_total = $all_taxes_array[$tax_rate_id]['tax_ship_total'];
+                        $data_array[$dak]['tax_total'] = $tax + $tax_ship_total;
+                        /** tax end */
                         if ( isset( $dav['transfer_accounts'] ) && !empty( $dav['transfer_accounts'] ) ) {
                             foreach ( $dav['transfer_accounts'] as $dtak => $dtav ) {
                                 if ( isset( $dav['transfer_type'][$dtak] ) ) {
                                     if ( $dav['transfer_type'][$dtak] == 'percentage' ) {
                                         $percentage_amount = $dav['transfer_percentage'][$dtak] / 100;
                                         $product_discounted_price_x_qty_total = $dav['product_discounted_price_x_qty'] * $percentage_amount;
+                                        /** tax start */
+                                        $account_wise_tax = $data_array[$dak]['tax_total'] * $percentage_amount;
+                                        /** tax end */
                                         $data_array[$dak]['transfer_amount_account_wise'][$dtak] = array(
                                             'product_id'                           => $dav['product_id'],
                                             'connected_acc_id'                     => $dtav,
@@ -687,6 +659,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                             'transfer_type'                        => $dav['transfer_type'][$dtak],
                                             'transfer_percentage_or_amount'        => $dav['transfer_percentage'][$dtak],
                                             'product_type'                         => $dav['product_type'],
+                                            'account_wise_tax'                     => $account_wise_tax,
                                         );
                                         // $dav["product_discounted_price_x_qty"] = $dav["product_discounted_price_x_qty"] - $product_discounted_price_x_qty_total;
                                     } elseif ( $dav['transfer_type'][$dtak] == 'amount' ) {
@@ -699,6 +672,9 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                             } else {
                                                 $product_discounted_price_x_qty_total = $transfer_amount_x_qty;
                                             }
+                                            /** tax start */
+                                            $account_wise_tax = $dav['transfer_amount'][$dtak] / $dav['product_price_wo_qty'] * $data_array[$dak]['tax_total'];
+                                            /** tax end */
                                             $data_array[$dak]['transfer_amount_account_wise'][$dtak] = array(
                                                 'product_id'                           => $dav['product_id'],
                                                 'connected_acc_id'                     => $dtav,
@@ -706,6 +682,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 'transfer_type'                        => $dav['transfer_type'][$dtak],
                                                 'transfer_percentage_or_amount'        => $transfer_amount_x_qty,
                                                 'product_type'                         => $dav['product_type'],
+                                                'account_wise_tax'                     => $account_wise_tax,
                                             );
                                         }
                                         // $dav["product_discounted_price_x_qty"] = $dav["product_discounted_price_x_qty"] - $product_discounted_price_x_qty_total;
@@ -780,7 +757,6 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             }
             \WC_Stripe_Logger::log( $this->log_prefix . ': data_array after calculation ' . print_r( $data_array, true ) );
             \WC_Stripe_Logger::log( $this->log_prefix . ': global_product_discounted_price_x_qty_total ' . print_r( $global_product_discounted_price_x_qty_total, true ) );
-            // \WC_Stripe_Logger::log($this->log_prefix . ': product_discounted_price_x_qty_total ' . print_r($product_discounted_price_x_qty_total, true));
             if ( !empty( $fixed_cart_discounted_amount ) ) {
                 $total_global_transfer_amount = $global_product_discounted_price_x_qty_total - $fixed_cart_discounted_amount;
                 \WC_Stripe_Logger::log( $this->log_prefix . ': fixed_cart_discounted_amount ' . print_r( $fixed_cart_discounted_amount, true ) );
@@ -790,10 +766,8 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             \WC_Stripe_Logger::log( $this->log_prefix . ': total_global_transfer_amount ' . print_r( $total_global_transfer_amount, true ) );
             \WC_Stripe_Logger::log( $this->log_prefix . ': data_keys["bsd_spscwt_type"] ' . print_r( $data_keys['bsd_spscwt_type'], true ) );
             \WC_Stripe_Logger::log( $this->log_prefix . ': default_percentage ' . print_r( $default_percentage, true ) );
-            // $total_transfer_amount = $total_global_transfer_amount + $product_discounted_price_x_qty_total;
             $total_transfer_amount = $total_global_transfer_amount;
             \WC_Stripe_Logger::log( $this->log_prefix . ': total_transfer_amount before subtotal ' . print_r( $total_transfer_amount, true ) );
-            // $total_transfer_amount = $total_transfer_amount * 100;
             $subtotal = $order->get_subtotal();
             if ( $total_transfer_amount > $subtotal ) {
                 $total_transfer_amount = $subtotal;
@@ -802,17 +776,6 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             \WC_Stripe_Logger::log( $this->log_prefix . ': store_acc_wise_array after subtotal ' . print_r( $store_acc_wise_array, true ) );
             \WC_Stripe_Logger::log( $this->log_prefix . ': global_shipping_amount ' . print_r( $global_shipping_amount, true ) );
             \WC_Stripe_Logger::log( $this->log_prefix . ': store_acc_wise_shipping_array ' . print_r( $store_acc_wise_shipping_array, true ) );
-            /*
-            			$bsd_trnsfr_shpng_fees = get_option('bsd_trnsfr_shpng_fees');
-            			if (!empty($bsd_trnsfr_shpng_fees) && $bsd_trnsfr_shpng_fees == "1") {
-            				$shipping_total = $order->get_shipping_total();
-            				\WC_Stripe_Logger::log($this->log_prefix . ': shipping total ' . print_r($shipping_total, true));
-            				if ($shipping_total) {
-            					$total_transfer_amount = $total_transfer_amount + $shipping_total;
-            					\WC_Stripe_Logger::log($this->log_prefix . ': total_transfer_amount after shipping ' . print_r($total_transfer_amount, true));
-            				}
-            			} */
-            // $total_transfer_amount = bsd_wcsc_get_amount($total_transfer_amount);
             $data = array();
             $data['total_global_transfer_amount'] = $total_transfer_amount;
             $data['total_product_transfer_amount'] = $store_acc_wise_array;
@@ -1080,6 +1043,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             $meta_data = array();
             $transfer_description = $cus_first_name = $cus_last_name = '';
             $sending_meta = get_option( 'sending_meta', false );
+            $transfer_taxes = get_option( 'transfer_taxes', false );
             $data_keys = $this->stp_retrieve_keys();
             if ( !$data_keys ) {
                 $result_message = 'Missing WooCommerce Stripe settings';
@@ -1171,7 +1135,11 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     $currency = ( $woo_currency ? $woo_currency : 'usd' );
                     $connected_accounts = $wpdb->get_results( 'select * from ' . $table_name . ' ', ARRAY_A );
                     $store_global_transfer_amount = $transfer_amount['total_global_transfer_amount'];
+                    $global_tax_total = $transfer_amount['data_array']['global_tax_total'];
+                    /** tax start */
                     \WC_Stripe_Logger::log( $this->log_prefix . ': store_global_transfer_amount ' . print_r( $store_global_transfer_amount, true ) );
+                    \WC_Stripe_Logger::log( $this->log_prefix . ': global_tax_total ' . print_r( $global_tax_total, true ) );
+                    /** tax start */
                     \WC_Stripe_Logger::log( $this->log_prefix . ': transfer started for order ==================> ' . print_r( $order_id, true ) );
                     $email_log_global_transfer = array();
                     /** global transfers */
@@ -1179,12 +1147,24 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     if ( !empty( $connected_accounts ) && !empty( $store_global_transfer_amount ) ) {
                         foreach ( $connected_accounts as $cak ) {
                             if ( !empty( $store_global_transfer_amount ) ) {
+                                $account_wise_tax = 0;
                                 if ( $cak['bsd_spscwt_type'] == 'percentage' ) {
                                     $percentage_divided = $cak['bsd_spscwt_percentage_amount'] / 100;
                                     $actual_transfer_amount = $transfer_amount['total_global_transfer_amount'] * $percentage_divided;
+                                    /** tax start */
+                                    if ( !empty( $global_tax_total ) && $transfer_taxes == '1' ) {
+                                        $account_wise_tax = $global_tax_total * $percentage_divided;
+                                        $meta_data['account_wise_tax'] = $account_wise_tax;
+                                    }
+                                    /** tax end */
+                                    \WC_Stripe_Logger::log( $this->log_prefix . ': global account_wise_tax ' . print_r( $account_wise_tax, true ) );
                                     \WC_Stripe_Logger::log( $this->log_prefix . ': actual_transfer_amount ' . print_r( $actual_transfer_amount, true ) );
                                     if ( !empty( $actual_transfer_amount ) ) {
-                                        $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $actual_transfer_amount );
+                                        if ( $transfer_taxes == '1' ) {
+                                            $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $actual_transfer_amount + $account_wise_tax );
+                                        } else {
+                                            $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $actual_transfer_amount );
+                                        }
                                         \WC_Stripe_Logger::log( $this->log_prefix . ': actual_transfer_amount_into_hundred ' . print_r( $actual_transfer_amount_into_hundred, true ) );
                                         if ( $actual_transfer_amount < $store_global_transfer_amount ) {
                                             if ( $index == 0 ) {
@@ -1207,6 +1187,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                     'transfer_value'               => $actual_transfer_amount,
                                                     'status'                       => 'success',
                                                     'transfer'                     => $transfer[$index],
+                                                    'account_wise_tax'             => $account_wise_tax,
                                                 );
                                                 if ( !empty( $meta_data ) ) {
                                                     $destination_payment = $transfer[$index]->destination_payment;
@@ -1219,6 +1200,11 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 $other_transfer_info[$index]['transfer_type'] = '1';
                                                 // 1 stands for global percentage transfer
                                                 $other_transfer_info[$index]['entered_transfer_value'] = $cak['bsd_spscwt_percentage_amount'];
+                                                if ( $transfer_taxes == '1' ) {
+                                                    $other_transfer_info[$index]['account_wise_tax'] = $account_wise_tax;
+                                                } else {
+                                                    $other_transfer_info[$index]['account_wise_tax'] = 0;
+                                                }
                                                 \WC_Stripe_Logger::log( $this->log_prefix . ': transfer ' . print_r( $transfer[$index], true ) );
                                                 // \WC_Stripe_Logger::log($this->log_prefix . ': PaymentIntent Log ' . print_r($paymentIntent[$index], true));
                                                 $store_global_transfer_amount = $store_global_transfer_amount - $actual_transfer_amount;
@@ -1239,8 +1225,19 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                         }
                                     }
                                 } else {
-                                    $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $cak['bsd_spscwt_percentage_amount'] );
+                                    /** tax start */
+                                    if ( !empty( $global_tax_total ) ) {
+                                        $account_wise_tax = $cak['bsd_spscwt_percentage_amount'] / $store_global_transfer_amount * $global_tax_total;
+                                        $meta_data['account_wise_tax'] = $account_wise_tax;
+                                    }
+                                    /** tax end */
+                                    if ( $transfer_taxes == '1' ) {
+                                        $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $cak['bsd_spscwt_percentage_amount'] + $account_wise_tax );
+                                    } else {
+                                        $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $cak['bsd_spscwt_percentage_amount'] );
+                                    }
                                     \WC_Stripe_Logger::log( $this->log_prefix . ': cak["bsd_spscwt_percentage_amount"] ' . print_r( $cak['bsd_spscwt_percentage_amount'], true ) );
+                                    \WC_Stripe_Logger::log( $this->log_prefix . ': fixed account_wise_tax ' . print_r( $account_wise_tax, true ) );
                                     \WC_Stripe_Logger::log( $this->log_prefix . ': actual_transfer_amount_into_hundred ' . print_r( $actual_transfer_amount_into_hundred, true ) );
                                     if ( !empty( $actual_transfer_amount_into_hundred ) ) {
                                         if ( $cak['bsd_spscwt_percentage_amount'] < $store_global_transfer_amount ) {
@@ -1264,6 +1261,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                     'transfer_value'               => $cak['bsd_spscwt_percentage_amount'],
                                                     'status'                       => 'success',
                                                     'transfer'                     => $transfer[$index],
+                                                    'account_wise_tax'             => $account_wise_tax,
                                                 );
                                                 if ( !empty( $meta_data ) ) {
                                                     $destination_payment = $transfer[$index]->destination_payment;
@@ -1276,6 +1274,11 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 $other_transfer_info[$index]['transfer_type'] = '2';
                                                 // 2 stands for global fixed transfer
                                                 $other_transfer_info[$index]['entered_transfer_value'] = $cak['bsd_spscwt_percentage_amount'];
+                                                if ( $transfer_taxes == '1' ) {
+                                                    $other_transfer_info[$index]['account_wise_tax'] = $account_wise_tax;
+                                                } else {
+                                                    $other_transfer_info[$index]['account_wise_tax'] = 0;
+                                                }
                                                 \WC_Stripe_Logger::log( $this->log_prefix . ': transfer ' . print_r( $transfer[$index], true ) );
                                                 // \WC_Stripe_Logger::log($this->log_prefix . ': PaymentIntent ' . print_r($paymentIntent[$index], true));
                                                 $store_global_transfer_amount = $store_global_transfer_amount - $cak['bsd_spscwt_percentage_amount'];
@@ -1310,8 +1313,13 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                             foreach ( $sptav as $sptavk => $sptavv ) {
                                 \WC_Stripe_Logger::log( $this->log_prefix . ': acc_wise - sptak ' . print_r( $sptak, true ) );
                                 \WC_Stripe_Logger::log( $this->log_prefix . ': acc_wise - sptav ' . print_r( $sptav, true ) );
+                                \WC_Stripe_Logger::log( $this->log_prefix . ': acc_wise - account_wise_tax ' . print_r( $sptavv['account_wise_tax'], true ) );
                                 \WC_Stripe_Logger::log( $this->log_prefix . ': acc_wise - actual_transfer_amount ' . print_r( $sptavv['product_discounted_price_x_qty_total'], true ) );
-                                $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $sptavv['product_discounted_price_x_qty_total'] );
+                                if ( $transfer_taxes == '1' ) {
+                                    $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $sptavv['product_discounted_price_x_qty_total'] + $sptavv['account_wise_tax'] );
+                                } else {
+                                    $actual_transfer_amount_into_hundred = bsd_wcsc_get_amount( $sptavv['product_discounted_price_x_qty_total'] );
+                                }
                                 \WC_Stripe_Logger::log( $this->log_prefix . ': acc_wise - actual_transfer_amount_into_hundred ' . print_r( $actual_transfer_amount_into_hundred, true ) );
                                 if ( !empty( $actual_transfer_amount_into_hundred ) ) {
                                     try {
@@ -1325,6 +1333,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 'Order Id'                      => $order_id,
                                                 'Customer Name'                 => $cus_first_name . ' ' . $cus_last_name,
                                                 'Customer Email'                => $cus_email,
+                                                'account_wise_tax'              => $sptavv['account_wise_tax'],
                                             );
                                         }
                                         $transfer[$index] = \Stripe\Transfer::create( array(
@@ -1343,6 +1352,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                             'transfer_value'               => $sptavv['product_discounted_price_x_qty_total'],
                                             'status'                       => 'success',
                                             'transfer'                     => $transfer[$index],
+                                            'account_wise_tax'             => $sptavv['account_wise_tax'],
                                         );
                                         if ( !empty( $meta_data ) ) {
                                             $destination_payment = $transfer[$index]->destination_payment;
@@ -1370,6 +1380,11 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                             }
                                         }
                                         $other_transfer_info[$index]['entered_transfer_value'] = $sptavv['transfer_percentage_or_amount'];
+                                        if ( $transfer_taxes == '1' ) {
+                                            $other_transfer_info[$index]['account_wise_tax'] = $sptavv['account_wise_tax'];
+                                        } else {
+                                            $other_transfer_info[$index]['account_wise_tax'] = 0;
+                                        }
                                         \WC_Stripe_Logger::log( $this->log_prefix . ': acc_wise - transfer ' . print_r( $transfer[$index], true ) );
                                         // \WC_Stripe_Logger::log($this->log_prefix . ': acc_wise - PaymentIntent ' . print_r($paymentIntent[$index], true));
                                     } catch ( Exception $e ) {
@@ -1437,6 +1452,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                     $other_transfer_info[$shipping_index]['shipping_transfer_type'] = '3';
                                                     // 3 stands for global shipping percentage transfer
                                                     $other_transfer_info[$shipping_index]['entered_transfer_value'] = $cak['bsd_global_shipping_percentage_amount'];
+                                                    $other_transfer_info[$shipping_index]['account_wise_tax'] = 0;
                                                     \WC_Stripe_Logger::log( $this->log_prefix . ': shipping transfer ' . print_r( $shipping_transfer[$shipping_index], true ) );
                                                     // \WC_Stripe_Logger::log($this->log_prefix . ': shipping transfer PaymentIntent' . print_r($paymentIntent[$shipping_index], true));
                                                     $adjustable_transfer_global_shipping_amount = $adjustable_transfer_global_shipping_amount - $actual_transfer_amount;
@@ -1489,6 +1505,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                     $other_transfer_info[$shipping_index]['shipping_transfer_type'] = '4';
                                                     // 4 stands for global shipping fixed transfer
                                                     $other_transfer_info[$shipping_index]['entered_transfer_value'] = $cak['bsd_global_shipping_percentage_amount'];
+                                                    $other_transfer_info[$shipping_index]['account_wise_tax'] = 0;
                                                     \WC_Stripe_Logger::log( $this->log_prefix . ': shipping transfer ' . print_r( $shipping_transfer[$shipping_index], true ) );
                                                     // \WC_Stripe_Logger::log($this->log_prefix . ': shipping transfer PaymentIntent' . print_r($paymentIntent[$shipping_index], true));
                                                     $adjustable_transfer_global_shipping_amount = $adjustable_transfer_global_shipping_amount - $cak['bsd_global_shipping_percentage_amount'];
@@ -1573,6 +1590,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                             // 7 stands for product shiping fixed transfer
                                         }
                                         $other_transfer_info[$shipping_index]['entered_transfer_value'] = $sptavv['transfer_percentage_or_amount'];
+                                        $other_transfer_info[$shipping_index]['account_wise_tax'] = 0;
                                         \WC_Stripe_Logger::log( $this->log_prefix . ': shipping acc_wise - transfer ' . print_r( $shipping_transfer[$shipping_index], true ) );
                                         // \WC_Stripe_Logger::log($this->log_prefix . ': shipping acc_wise - transfer PaymentIntent ' . print_r($paymentIntent[$shipping_index], true));
                                     } catch ( Exception $e ) {
@@ -1699,11 +1717,15 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     $transfer_info = $this->get_transfer_meta( $trv );
                     $transfer_type = 0;
                     $entered_transfer_value = 0;
+                    $account_wise_tax = 0;
                     if ( isset( $other_transfer_info[$trk]['transfer_type'] ) && !empty( $other_transfer_info[$trk]['transfer_type'] ) ) {
                         $transfer_type = $other_transfer_info[$trk]['transfer_type'];
                     }
                     if ( isset( $other_transfer_info[$trk]['entered_transfer_value'] ) && !empty( $other_transfer_info[$trk]['entered_transfer_value'] ) ) {
                         $entered_transfer_value = $other_transfer_info[$trk]['entered_transfer_value'];
+                    }
+                    if ( isset( $other_transfer_info[$trk]['account_wise_tax'] ) && !empty( $other_transfer_info[$trk]['account_wise_tax'] ) ) {
+                        $account_wise_tax = $other_transfer_info[$trk]['account_wise_tax'];
                     }
                     if ( !$event_info || !$transfer_info ) {
                         return;
@@ -1727,6 +1749,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                             'transfer_destination'   => $transfer_info['transfer_destination'],
                             'stripe_mode'            => $event_info['stripe_mode'],
                             'transfer_type'          => $transfer_type,
+                            'transfer_tax_value'     => $account_wise_tax,
                         );
                         $wpdb->insert( $table, $data );
                     }

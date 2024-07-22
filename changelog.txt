@@ -1,3 +1,6 @@
+= 3.4.5 = 
+* Updated translations. 
+
 = 3.4.4 = 
 * Updated translation .POT file. 
 * Updates to UI. 

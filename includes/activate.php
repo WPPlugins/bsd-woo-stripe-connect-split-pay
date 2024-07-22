@@ -20,6 +20,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_
                         , wc_order_id BIGINT UNSIGNED
                         , charge_amount decimal(10,2)
                         , transfer_amount decimal(10,2)
+                        , transfer_tax_value decimal(10,2)
                         , transfer_entered_value decimal(10,2)
                         , charge_id VARCHAR(50)
                         , charge_date DATETIME

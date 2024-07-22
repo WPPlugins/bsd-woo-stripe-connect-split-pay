@@ -811,6 +811,18 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                     error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] Error updating database table: ' . $table_name );
                 }
             }
+            if ( !empty( $bsd_log_table_created ) && $bsd_log_table_created == '1.2' ) {
+                global $wpdb;
+                $table_name = $wpdb->prefix . BSD_TRANSFER_LOG_TABLE;
+                try {
+                    if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) == $table_name ) {
+                        $wpdb->query( 'ALTER TABLE ' . $table_name . ' ADD `transfer_tax_value` decimal(10,2) NULL AFTER `transfer_amount`' );
+                        update_option( 'bsd_log_table_created', '1.3' );
+                    }
+                } catch ( \Exception $e ) {
+                    error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] Error updating database table: ' . $table_name );
+                }
+            }
         }
 
         public function create_connect_id_table() {
@@ -959,6 +971,11 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                             update_option( 'sending_meta', '1' );
                         } else {
                             update_option( 'sending_meta', '0' );
+                        }
+                        if ( isset( $_POST['transfer_taxes'] ) && $_POST['transfer_taxes'] == '1' ) {
+                            update_option( 'transfer_taxes', '1' );
+                        } else {
+                            update_option( 'transfer_taxes', '0' );
                         }
                         if ( isset( $_POST['transfer_email'] ) && $_POST['transfer_email'] == '1' ) {
                             update_option( 'transfer_email', '1' );

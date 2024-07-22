@@ -544,7 +544,17 @@ $vendor_onboading = get_option( "vendor_onboading", false );
 $enable_title_description = get_option( "enable_title_description", false );
 $sending_meta = get_option( "sending_meta", false );
 $transfer_email = get_option( "transfer_email", false );
+$transfer_taxes = get_option( "transfer_taxes", false );
 $settings = [
+    'transfer_taxes'           => [
+        'label'              => __( 'Transfer proportional taxes for each product to Connected Accounts.', 'bsd-split-pay-stripe-connect-woo' ),
+        'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), esc_url( 'https://docs.splitpayplugin.com/features/tax-handling/' ) ),
+        'checked'            => ( $can_use_premium_code && $transfer_taxes ? "checked = checked" : '' ),
+        'disabled'           => ( !$can_use_premium_code ? "disabled" : '' ),
+        'upgrade_text'       => ( !$can_use_premium_code ? $upgrade_text : '' ),
+        'is_visible_in_free' => true,
+        'class'              => '',
+    ],
     'transfer_email'           => [
         'label'              => __( 'Enable a Transfer Confirmation email after transactions occur.', 'bsd-split-pay-stripe-connect-woo' ),
         'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), esc_url( 'https://docs.splitpayplugin.com/features/transfer-confirmation-email/' ) ),

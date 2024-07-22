@@ -1,6 +1,7 @@
 <?php
 
 namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
+
 /**
  * Source:  WP Core
  * Per:    https://codex.wordpress.org/Class_Reference/WP_List_Table
@@ -44,7 +45,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @since 3.1.0
 	 * @var array
 	 */
-	protected $_pagination_args = [];
+	protected $_pagination_args = array();
 
 	/**
 	 * The current screen.
@@ -76,7 +77,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @since 4.1.0
 	 * @var array
 	 */
-	protected $modes = [];
+	protected $modes = array();
 
 	/**
 	 * Stores the value returned by ->get_column_info().
@@ -91,14 +92,14 @@ class BSD_SCSP_WP_List_Table {
 	 *
 	 * @var array
 	 */
-	protected $compat_fields = [ '_args', '_pagination_args', 'screen', '_actions', '_pagination' ];
+	protected $compat_fields = array( '_args', '_pagination_args', 'screen', '_actions', '_pagination' );
 
 	/**
 	 * {@internal Missing Summary}
 	 *
 	 * @var array
 	 */
-	protected $compat_methods = [
+	protected $compat_methods = array(
 		'set_pagination_args',
 		'get_views',
 		'get_bulk_actions',
@@ -115,7 +116,7 @@ class BSD_SCSP_WP_List_Table {
 		'display_tablenav',
 		'extra_tablenav',
 		'single_row_columns',
-	];
+	);
 
 	/**
 	 * Constructor.
@@ -142,20 +143,20 @@ class BSD_SCSP_WP_List_Table {
 	 *                               Default null.
 	 *                               }
 	 */
-	public function __construct( $args = [] ) {
+	public function __construct( $args = array() ) {
 		$args = wp_parse_args(
 			$args,
-			[
+			array(
 				'plural'   => '',
 				'singular' => '',
 				'ajax'     => false,
 				'screen'   => null,
-			]
+			)
 		);
 
 		$this->screen = convert_to_screen( $args['screen'] );
 
-		add_filter( "manage_{$this->screen->id}_columns", [ $this, 'get_columns' ], 0 );
+		add_filter( "manage_{$this->screen->id}_columns", array( $this, 'get_columns' ), 0 );
 
 		if ( ! $args['plural'] ) {
 			$args['plural'] = $this->screen->base;
@@ -168,14 +169,14 @@ class BSD_SCSP_WP_List_Table {
 
 		if ( $args['ajax'] ) {
 			// wp_enqueue_script( 'list-table' );
-			add_action( 'admin_footer', [ $this, '_js_vars' ] );
+			add_action( 'admin_footer', array( $this, '_js_vars' ) );
 		}
 
 		if ( empty( $this->modes ) ) {
-			$this->modes = [
+			$this->modes = array(
 				'list'    => __( 'List View', 'bsd-split-pay-stripe-connect-woo' ),
 				'excerpt' => __( 'Excerpt View', 'bsd-split-pay-stripe-connect-woo' ),
-			];
+			);
 		}
 	}
 
@@ -272,7 +273,6 @@ class BSD_SCSP_WP_List_Table {
 	 * @since 3.1.0
 	 * @abstract
 	 * @uses  WP_List_Table::set_pagination_args()
-	 *
 	 */
 	public function prepare_items() {
 		die( 'function WP_List_Table::prepare_items() must be over-ridden in a sub-class.' );
@@ -288,11 +288,11 @@ class BSD_SCSP_WP_List_Table {
 	protected function set_pagination_args( $args ) {
 		$args = wp_parse_args(
 			$args,
-			[
+			array(
 				'total_items' => 0,
 				'total_pages' => 0,
 				'per_page'    => 10,
-			]
+			)
 		);
 
 		if ( ! $args['total_pages'] && $args['per_page'] > 0 ) {
@@ -376,13 +376,13 @@ class BSD_SCSP_WP_List_Table {
 			echo '<input type="hidden" name="detached" value="' . esc_attr( $_REQUEST['detached'] ) . '" />';
 		}
 		?>
-        <p class="search-box">
-            <label class="screen-reader-text"
-                   for="<?php echo esc_attr( $input_id ); ?>"><?php echo esc_attr( $text ); ?>:</label>
-            <input type="search" id="<?php echo esc_attr( $input_id ); ?>" name="s"
-                   value="<?php _admin_search_query(); ?>"/>
-			<?php submit_button( $text, '', '', false, [ 'id' => 'search-submit' ] ); ?>
-        </p>
+		<p class="search-box">
+			<label class="screen-reader-text"
+					for="<?php echo esc_attr( $input_id ); ?>"><?php echo esc_attr( $text ); ?>:</label>
+			<input type="search" id="<?php echo esc_attr( $input_id ); ?>" name="s"
+					value="<?php _admin_search_query(); ?>"/>
+			<?php submit_button( $text, '', '', false, array( 'id' => 'search-submit' ) ); ?>
+		</p>
 		<?php
 	}
 
@@ -395,7 +395,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @return array
 	 */
 	protected function get_views() {
-		return [];
+		return array();
 	}
 
 	/**
@@ -440,7 +440,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @return array
 	 */
 	protected function get_bulk_actions() {
-		return [];
+		return array();
 	}
 
 	/**
@@ -488,7 +488,7 @@ class BSD_SCSP_WP_List_Table {
 
 		echo "</select>\n";
 
-		submit_button( __( 'Apply', 'bsd-split-pay-stripe-connect-woo' ), 'action', '', false, [ 'id' => "doaction$two" ] );
+		submit_button( __( 'Apply', 'bsd-split-pay-stripe-connect-woo' ), 'action', '', false, array( 'id' => "doaction$two" ) );
 		echo "\n";
 	}
 
@@ -535,9 +535,9 @@ class BSD_SCSP_WP_List_Table {
 
 		$out = '<div class="' . ( $always_visible ? 'row-actions visible' : 'row-actions' ) . '">';
 		foreach ( $actions as $action => $link ) {
-			++ $i;
+			++$i;
 			( $i == $action_count ) ? $sep = '' : $sep = ' | ';
-			$out .= "<span class='$action'>$link$sep</span>";
+			$out                          .= "<span class='$action'>$link$sep</span>";
 		}
 		$out .= '</div>';
 
@@ -551,7 +551,7 @@ class BSD_SCSP_WP_List_Table {
 	 *
 	 * @since 3.1.0
 	 *
-	 * @param string     $post_type
+	 * @param string $post_type
 	 *
 	 * @global WP_Locale $wp_locale WordPress date and time locale object.
 	 *
@@ -610,9 +610,9 @@ class BSD_SCSP_WP_List_Table {
 
 		$m = isset( $_GET['m'] ) ? (int) $_GET['m'] : 0;
 		?>
-        <label for="filter-by-date" class="screen-reader-text"><?php _e( 'Filter by date', 'bsd-split-pay-stripe-connect-woo' ); ?></label>
-        <select name="m" id="filter-by-date">
-            <option<?php selected( $m, 0 ); ?> value="0"><?php _e( 'All dates', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
+		<label for="filter-by-date" class="screen-reader-text"><?php _e( 'Filter by date', 'bsd-split-pay-stripe-connect-woo' ); ?></label>
+		<select name="m" id="filter-by-date">
+			<option<?php selected( $m, 0 ); ?> value="0"><?php _e( 'All dates', 'bsd-split-pay-stripe-connect-woo' ); ?></option>
 			<?php
 			foreach ( $months as $arc_row ) {
 				if ( 0 == $arc_row->year ) {
@@ -631,7 +631,7 @@ class BSD_SCSP_WP_List_Table {
 				);
 			}
 			?>
-        </select>
+		</select>
 		<?php
 	}
 
@@ -644,11 +644,11 @@ class BSD_SCSP_WP_List_Table {
 	 */
 	protected function view_switcher( $current_mode ) {
 		?>
-        <input type="hidden" name="mode" value="<?php echo esc_attr( $current_mode ); ?>"/>
-        <div class="view-switch">
+		<input type="hidden" name="mode" value="<?php echo esc_attr( $current_mode ); ?>"/>
+		<div class="view-switch">
 			<?php
 			foreach ( $this->modes as $mode => $title ) {
-				$classes = [ 'view-' . $mode ];
+				$classes = array( 'view-' . $mode );
 				if ( $current_mode === $mode ) {
 					$classes[] = 'current';
 				}
@@ -660,7 +660,7 @@ class BSD_SCSP_WP_List_Table {
 				);
 			}
 			?>
-        </div>
+		</div>
 		<?php
 	}
 
@@ -708,10 +708,10 @@ class BSD_SCSP_WP_List_Table {
 				'<a href="%s" class="post-com-count post-com-count-approved"><span class="comment-count-approved" aria-hidden="true">%s</span><span class="screen-reader-text">%s</span></a>',
 				esc_url(
 					add_query_arg(
-						[
+						array(
 							'p'              => $post_id,
 							'comment_status' => 'approved',
-						],
+						),
 						admin_url( 'edit-comments.php' )
 					)
 				),
@@ -731,10 +731,10 @@ class BSD_SCSP_WP_List_Table {
 				'<a href="%s" class="post-com-count post-com-count-pending"><span class="comment-count-pending" aria-hidden="true">%s</span><span class="screen-reader-text">%s</span></a>',
 				esc_url(
 					add_query_arg(
-						[
+						array(
 							'p'              => $post_id,
 							'comment_status' => 'moderated',
-						],
+						),
 						admin_url( 'edit-comments.php' )
 					)
 				),
@@ -824,9 +824,9 @@ class BSD_SCSP_WP_List_Table {
 
 		$output = '<span class="displaying-num">' . sprintf(
 			/* translators: %s: Number of items. */
-				_n( '%s item', '%s items', $total_items, 'bsd-split-pay-stripe-connect-woo' ),
-				number_format_i18n( $total_items )
-			) . '</span>';
+			_n( '%s item', '%s items', $total_items, 'bsd-split-pay-stripe-connect-woo' ),
+			number_format_i18n( $total_items )
+		) . '</span>';
 
 		$current              = $this->get_pagenum();
 		$removable_query_args = wp_removable_query_args();
@@ -834,7 +834,7 @@ class BSD_SCSP_WP_List_Table {
 		$current_url = sanitize_url( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
 		$current_url = remove_query_arg( $removable_query_args, $current_url );
 
-		$page_links = [];
+		$page_links = array();
 
 		$total_pages_before = '<span class="paging-input">';
 		$total_pages_after  = '</span></span>';
@@ -895,10 +895,10 @@ class BSD_SCSP_WP_List_Table {
 		$html_total_pages = sprintf( "<span class='total-pages'>%s</span>", number_format_i18n( $total_pages ) );
 		$page_links[]     = $total_pages_before . sprintf(
 			/* translators: 1: Current page, 2: Total pages. */
-				_x( '%1$s of %2$s', 'paging', 'bsd-split-pay-stripe-connect-woo' ),
-				$html_current_page,
-				$html_total_pages
-			) . $total_pages_after;
+			_x( '%1$s of %2$s', 'paging', 'bsd-split-pay-stripe-connect-woo' ),
+			$html_current_page,
+			$html_total_pages
+		) . $total_pages_after;
 
 		if ( $disable_next ) {
 			$page_links[] = '<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&rsaquo;</span>';
@@ -964,7 +964,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @return array
 	 */
 	protected function get_sortable_columns() {
-		return [];
+		return array();
 	}
 
 	/**
@@ -1021,7 +1021,7 @@ class BSD_SCSP_WP_List_Table {
 		// If the primary column doesn't exist fall back to the
 		// first non-checkbox column.
 		if ( ! isset( $columns[ $default ] ) ) {
-			$default = BSD_SCSP_WP_List_Table::get_default_primary_column_name();
+			$default = self::get_default_primary_column_name();
 		}
 
 		/**
@@ -1053,7 +1053,7 @@ class BSD_SCSP_WP_List_Table {
 		if ( isset( $this->_column_headers ) && is_array( $this->_column_headers ) ) {
 			// Back-compat for list tables that have been manually setting $_column_headers for horse reasons.
 			// In 4.3, we added a fourth argument for primary column.
-			$column_headers = [ [], [], [], $this->get_primary_column_name() ];
+			$column_headers = array( array(), array(), array(), $this->get_primary_column_name() );
 			foreach ( $this->_column_headers as $key => $value ) {
 				$column_headers[ $key ] = $value;
 			}
@@ -1077,7 +1077,7 @@ class BSD_SCSP_WP_List_Table {
 		 */
 		$_sortable = apply_filters( "manage_{$this->screen->id}_sortable_columns", $sortable_columns );
 
-		$sortable = [];
+		$sortable = array();
 		foreach ( $_sortable as $id => $data ) {
 			if ( empty( $data ) ) {
 				continue;
@@ -1092,7 +1092,7 @@ class BSD_SCSP_WP_List_Table {
 		}
 
 		$primary               = $this->get_primary_column_name();
-		$this->_column_headers = [ $columns, $hidden, $sortable, $primary ];
+		$this->_column_headers = array( $columns, $hidden, $sortable, $primary );
 
 		return $this->_column_headers;
 	}
@@ -1106,7 +1106,7 @@ class BSD_SCSP_WP_List_Table {
 	 */
 	public function get_column_count() {
 		[ $columns, $hidden ] = $this->get_column_info();
-		$hidden = array_intersect( array_keys( $columns ), array_filter( $hidden ) );
+		$hidden               = array_intersect( array_keys( $columns ), array_filter( $hidden ) );
 
 		return count( $columns ) - count( $hidden );
 	}
@@ -1141,13 +1141,13 @@ class BSD_SCSP_WP_List_Table {
 
 		if ( ! empty( $columns['cb'] ) ) {
 			static $cb_counter = 1;
-			$columns['cb'] = '<label class="screen-reader-text" for="cb-select-all-' . $cb_counter . '">' . __( 'Select All', 'bsd-split-pay-stripe-connect-woo' ) . '</label>'
-			                 . '<input id="cb-select-all-' . $cb_counter . '" type="checkbox" />';
-			$cb_counter ++;
+			$columns['cb']     = '<label class="screen-reader-text" for="cb-select-all-' . $cb_counter . '">' . __( 'Select All', 'bsd-split-pay-stripe-connect-woo' ) . '</label>'
+							. '<input id="cb-select-all-' . $cb_counter . '" type="checkbox" />';
+			++$cb_counter;
 		}
 
 		foreach ( $columns as $column_key => $column_display_name ) {
-			$class = [ 'manage-column', "column-$column_key" ];
+			$class = array( 'manage-column', "column-$column_key" );
 
 			if ( in_array( $column_key, $hidden ) ) {
 				$class[] = 'hidden';
@@ -1155,7 +1155,7 @@ class BSD_SCSP_WP_List_Table {
 
 			if ( 'cb' === $column_key ) {
 				$class[] = 'check-column';
-			} elseif ( in_array( $column_key, [ 'posts', 'comments', 'links' ] ) ) {
+			} elseif ( in_array( $column_key, array( 'posts', 'comments', 'links' ) ) ) {
 				$class[] = 'num';
 			}
 
@@ -1203,30 +1203,30 @@ class BSD_SCSP_WP_List_Table {
 
 		$this->screen->render_screen_reader_content( 'heading_list' );
 		?>
-        <table class="wp-list-table <?php echo implode( ' ', $this->get_table_classes() ); ?>">
-            <thead>
-            <tr>
+		<table class="wp-list-table <?php echo implode( ' ', $this->get_table_classes() ); ?>">
+			<thead>
+			<tr>
 				<?php $this->print_column_headers(); ?>
-            </tr>
-            </thead>
+			</tr>
+			</thead>
 
-            <tbody id="the-list"
+			<tbody id="the-list"
 				<?php
 				if ( $singular ) {
 					echo " data-wp-lists='list:" . esc_attr( $singular ) . "'";
 				}
 				?>
-            >
+			>
 			<?php $this->display_rows_or_placeholder(); ?>
-            </tbody>
+			</tbody>
 
-            <tfoot>
-            <tr>
+			<tfoot>
+			<tr>
 				<?php $this->print_column_headers( false ); ?>
-            </tr>
-            </tfoot>
+			</tr>
+			</tfoot>
 
-        </table>
+		</table>
 		<?php
 		$this->display_tablenav( 'bottom' );
 	}
@@ -1239,7 +1239,7 @@ class BSD_SCSP_WP_List_Table {
 	 * @return array List of CSS classes for the table tag.
 	 */
 	protected function get_table_classes() {
-		return [ 'widefat', 'fixed', 'striped', $this->_args['plural'] ];
+		return array( 'widefat', 'fixed', 'striped', $this->_args['plural'] );
 	}
 
 	/**
@@ -1254,20 +1254,20 @@ class BSD_SCSP_WP_List_Table {
 			wp_nonce_field( 'bulk-' . $this->_args['plural'] );
 		}
 		?>
-        <div class="tablenav <?php echo esc_attr( $which ); ?>">
+		<div class="tablenav <?php echo esc_attr( $which ); ?>">
 
 			<?php if ( $this->has_items() ) : ?>
-                <div class="alignleft actions bulkactions">
+				<div class="alignleft actions bulkactions">
 					<?php $this->bulk_actions( $which ); ?>
-                </div>
-			<?php
+				</div>
+				<?php
 			endif;
 			$this->extra_tablenav( $which );
 			$this->pagination( $which );
 			?>
 
-            <br class="clear"/>
-        </div>
+			<br class="clear"/>
+		</div>
 		<?php
 	}
 
@@ -1365,19 +1365,19 @@ class BSD_SCSP_WP_List_Table {
 				echo '</th>';
 			} elseif ( method_exists( $this, '_column_' . $column_name ) ) {
 				echo call_user_func(
-					[ $this, '_column_' . $column_name ],
+					array( $this, '_column_' . $column_name ),
 					$item,
 					$classes,
 					$data,
 					$primary
 				);
 			} elseif ( method_exists( $this, 'column_' . $column_name ) ) {
-				echo "<td " . esc_html( $attributes ) . ">";
-				echo call_user_func( [ $this, 'column_' . $column_name ], $item );
+				echo '<td ' . esc_html( $attributes ) . '>';
+				echo call_user_func( array( $this, 'column_' . $column_name ), $item );
 				echo $this->handle_row_actions( $item, $column_name, $primary );
 				echo '</td>';
 			} else {
-				echo "<td " . esc_html( $attributes ) . ">";
+				echo '<td ' . esc_html( $attributes ) . '>';
 				echo $this->column_default( $item, $column_name );
 				echo $this->handle_row_actions( $item, $column_name, $primary );
 				echo '</td>';
@@ -1417,7 +1417,7 @@ class BSD_SCSP_WP_List_Table {
 
 		$rows = ob_get_clean();
 
-		$response = [ 'rows' => $rows ];
+		$response = array( 'rows' => $rows );
 
 		if ( isset( $this->_pagination_args['total_items'] ) ) {
 			$response['total_items_i18n'] = sprintf(
@@ -1438,13 +1438,13 @@ class BSD_SCSP_WP_List_Table {
 	 * Send required variables to JavaScript land
 	 */
 	public function _js_vars() {
-		$args = [
+		$args = array(
 			'class'  => get_class( $this ),
-			'screen' => [
+			'screen' => array(
 				'id'   => $this->screen->id,
 				'base' => $this->screen->base,
-			],
-		];
+			),
+		);
 
 		printf( "<script type='text/javascript'>list_args = %s;</script>\n", wp_json_encode( $args ) );
 	}

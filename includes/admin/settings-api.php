@@ -37,18 +37,15 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_set
 		delete_option( 'bsd_split_pay_stripe_connect_woo_exclude_shipping' );
 		delete_option( 'bsd_split_pay_stripe_connect_woo_exclude_tax' );
 
-
 		register_setting(
 			'bsd_scsp_options_main',
 			'bsd_trnsfr_shpng_fees',
-			[
+			array(
 				'type'              => 'boolean',
 				'show_in_rest'      => true,
 				'sanitize_callback' => 'sanitize_text_field',
-			]
+			)
 		);
-
-
 	}
 }
 
@@ -72,4 +69,3 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_set
 		return $input;
 	}
 }
-
