@@ -1,3 +1,8 @@
+= 3.4.4 = 
+* Updated translation .POT file. 
+* Updates to UI. 
+* Updated Freemius SDK. 
+
 = 3.4.3 = 
 * Added Transfer Confirmation email in WooCommerce settings.
 * Fixes to bulk editor. 
