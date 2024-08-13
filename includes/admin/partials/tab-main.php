@@ -545,15 +545,33 @@ $enable_title_description = get_option( "enable_title_description", false );
 $sending_meta = get_option( "sending_meta", false );
 $transfer_email = get_option( "transfer_email", false );
 $transfer_taxes = get_option( "transfer_taxes", false );
+$tax_transfer_type = get_option( "tax_transfer_type", false );
+$is_disabled = "";
+if ( !$can_use_premium_code ) {
+    $is_disabled = "disabled";
+}
+$tax_transfer_type_dropdown = '<select name="tax_transfer_type" id="tax_transfer_type" ' . $is_disabled . '>';
+$selected = "";
+if ( $tax_transfer_type == "all" ) {
+    $selected = "selected='selected'";
+}
+$tax_transfer_type_dropdown .= '<option value="all" ' . $selected . '>' . esc_html__( "All (100%)", 'bsd-split-pay-stripe-connect-woo' ) . '</option>';
+$selected = "";
+if ( $tax_transfer_type == "partial" ) {
+    $selected = "selected='selected'";
+}
+$tax_transfer_type_dropdown .= '<option value="partial" ' . $selected . '>' . esc_html__( "Partial", 'bsd-split-pay-stripe-connect-woo' ) . '</option>';
+$tax_transfer_type_dropdown .= ' </select>';
 $settings = [
     'transfer_taxes'           => [
-        'label'              => __( 'Transfer proportional taxes for each product to Connected Accounts.', 'bsd-split-pay-stripe-connect-woo' ),
+        'label'              => sprintf( __( 'Transfer %s Tax for each product to Connected Accounts.', 'bsd-split-pay-stripe-connect-woo' ), $tax_transfer_type_dropdown ),
         'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), esc_url( 'https://docs.splitpayplugin.com/features/tax-handling/' ) ),
         'checked'            => ( $can_use_premium_code && $transfer_taxes ? "checked = checked" : '' ),
         'disabled'           => ( !$can_use_premium_code ? "disabled" : '' ),
         'upgrade_text'       => ( !$can_use_premium_code ? $upgrade_text : '' ),
         'is_visible_in_free' => true,
         'class'              => '',
+        'type'               => 'checkbox',
     ],
     'transfer_email'           => [
         'label'              => __( 'Enable a Transfer Confirmation email after transactions occur.', 'bsd-split-pay-stripe-connect-woo' ),
@@ -563,6 +581,7 @@ $settings = [
         'upgrade_text'       => ( !$can_use_premium_code ? $upgrade_text : '' ),
         'is_visible_in_free' => true,
         'class'              => '',
+        'type'               => 'checkbox',
     ],
     'sending_meta'             => [
         'label'              => __( 'Include Order Details in Stripe Transfer Metadata.', 'bsd-split-pay-stripe-connect-woo' ),
@@ -572,6 +591,7 @@ $settings = [
         'upgrade_text'       => ( !$can_use_premium_code ? $upgrade_text : '' ),
         'is_visible_in_free' => true,
         'class'              => '',
+        'type'               => 'checkbox',
     ],
     'vendor_onboading'         => [
         'label'              => __( 'Enable Vendor Onboarding.', 'bsd-split-pay-stripe-connect-woo' ),
@@ -581,6 +601,7 @@ $settings = [
         'upgrade_text'       => ( !$can_use_premium_code ? $upgrade_text : '' ),
         'is_visible_in_free' => true,
         'class'              => '',
+        'type'               => 'checkbox',
     ],
     'enable_title_description' => [
         'label'              => __( 'Enable Title & Description.', 'bsd-split-pay-stripe-connect-woo' ),
@@ -590,6 +611,7 @@ $settings = [
         'upgrade_text'       => '',
         'is_visible_in_free' => false,
         'class'              => 'show_td_cb_row' . (( !$can_use_premium_code || !$vendor_onboading ? ' bsd_hidden' : '' )),
+        'type'               => 'checkbox',
     ],
 ];
 ?>

@@ -977,6 +977,11 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                         } else {
                             update_option( 'transfer_taxes', '0' );
                         }
+                        if ( isset( $_POST['tax_transfer_type'] ) && !empty( $_POST['tax_transfer_type'] ) ) {
+                            update_option( 'tax_transfer_type', $_POST['tax_transfer_type'] );
+                        } else {
+                            update_option( 'tax_transfer_type', '0' );
+                        }
                         if ( isset( $_POST['transfer_email'] ) && $_POST['transfer_email'] == '1' ) {
                             update_option( 'transfer_email', '1' );
                         } else {

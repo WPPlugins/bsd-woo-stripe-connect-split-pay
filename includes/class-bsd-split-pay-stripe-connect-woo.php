@@ -401,6 +401,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             /** tax starts */
             $tax = new \WC_Tax();
             $product_wise_rates = array();
+            $tax_transfer_type = get_option( 'tax_transfer_type', false );
             /** tax ends */
             /* shipping */
             $shipping_total = $order->get_shipping_total();
@@ -645,12 +646,15 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                         /** tax end */
                         if ( isset( $dav['transfer_accounts'] ) && !empty( $dav['transfer_accounts'] ) ) {
                             foreach ( $dav['transfer_accounts'] as $dtak => $dtav ) {
+                                $account_wise_tax = 0;
                                 if ( isset( $dav['transfer_type'][$dtak] ) ) {
                                     if ( $dav['transfer_type'][$dtak] == 'percentage' ) {
                                         $percentage_amount = $dav['transfer_percentage'][$dtak] / 100;
                                         $product_discounted_price_x_qty_total = $dav['product_discounted_price_x_qty'] * $percentage_amount;
                                         /** tax start */
-                                        $account_wise_tax = $data_array[$dak]['tax_total'] * $percentage_amount;
+                                        if ( $tax_transfer_type == 'partial' ) {
+                                            $account_wise_tax = $data_array[$dak]['tax_total'] * $percentage_amount;
+                                        }
                                         /** tax end */
                                         $data_array[$dak]['transfer_amount_account_wise'][$dtak] = array(
                                             'product_id'                           => $dav['product_id'],
@@ -660,6 +664,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                             'transfer_percentage_or_amount'        => $dav['transfer_percentage'][$dtak],
                                             'product_type'                         => $dav['product_type'],
                                             'account_wise_tax'                     => $account_wise_tax,
+                                            'tax_total'                            => $data_array[$dak]['tax_total'],
                                         );
                                         // $dav["product_discounted_price_x_qty"] = $dav["product_discounted_price_x_qty"] - $product_discounted_price_x_qty_total;
                                     } elseif ( $dav['transfer_type'][$dtak] == 'amount' ) {
@@ -673,7 +678,9 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 $product_discounted_price_x_qty_total = $transfer_amount_x_qty;
                                             }
                                             /** tax start */
-                                            $account_wise_tax = $dav['transfer_amount'][$dtak] / $dav['product_price_wo_qty'] * $data_array[$dak]['tax_total'];
+                                            if ( $tax_transfer_type == 'partial' ) {
+                                                $account_wise_tax = $dav['transfer_amount'][$dtak] / $dav['product_price_wo_qty'] * $data_array[$dak]['tax_total'];
+                                            }
                                             /** tax end */
                                             $data_array[$dak]['transfer_amount_account_wise'][$dtak] = array(
                                                 'product_id'                           => $dav['product_id'],
@@ -683,6 +690,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 'transfer_percentage_or_amount'        => $transfer_amount_x_qty,
                                                 'product_type'                         => $dav['product_type'],
                                                 'account_wise_tax'                     => $account_wise_tax,
+                                                'tax_total'                            => $data_array[$dak]['tax_total'],
                                             );
                                         }
                                         // $dav["product_discounted_price_x_qty"] = $dav["product_discounted_price_x_qty"] - $product_discounted_price_x_qty_total;
@@ -748,6 +756,22 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                 }
                             }
                             $store_acc_wise_array[$dav['product_id']] = $data_array[$dak]['transfer_amount_account_wise'];
+                            if ( $tax_transfer_type == 'all' ) {
+                                $total_transfer_amount_per_product = 0;
+                                foreach ( $store_acc_wise_array[$dav['product_id']] as $sawadpik ) {
+                                    $total_transfer_amount_per_product = $total_transfer_amount_per_product + $sawadpik['product_discounted_price_x_qty_total'];
+                                    \WC_Stripe_Logger::log( $this->log_prefix . ': sawadpik ' . print_r( $sawadpik, true ) );
+                                }
+                                \WC_Stripe_Logger::log( $this->log_prefix . ': total_transfer_amount_per_product ' . print_r( $total_transfer_amount_per_product, true ) );
+                                foreach ( $store_acc_wise_array[$dav['product_id']] as $sawadpik => $sawadpiv ) {
+                                    $partial_transfer_percentage = $sawadpiv['product_discounted_price_x_qty_total'] / $total_transfer_amount_per_product * 100;
+                                    $divided_amount = $sawadpiv['tax_total'] / 100;
+                                    $account_wise_tax = $divided_amount * $partial_transfer_percentage;
+                                    $store_acc_wise_array[$dav['product_id']][$sawadpik]['partial_transfer_percentage'] = $partial_transfer_percentage;
+                                    $store_acc_wise_array[$dav['product_id']][$sawadpik]['account_wise_tax'] = $account_wise_tax;
+                                }
+                            }
+                            \WC_Stripe_Logger::log( $this->log_prefix . ': transfer_amount_account_wise ' . print_r( $store_acc_wise_array[$dav['product_id']], true ) );
                             // shipping
                             // $global_shipping_amount = $global_shipping_amount + $data_array[$dak]["product_shipping_cost"];
                             $store_acc_wise_shipping_array[$dav['product_id']] = ( isset( $data_array[$dak]['transfer_shipping_amount_account_wise'] ) ? $data_array[$dak]['transfer_shipping_amount_account_wise'] : array() );
@@ -1044,6 +1068,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             $transfer_description = $cus_first_name = $cus_last_name = '';
             $sending_meta = get_option( 'sending_meta', false );
             $transfer_taxes = get_option( 'transfer_taxes', false );
+            $tax_transfer_type = get_option( 'tax_transfer_type', false );
             $data_keys = $this->stp_retrieve_keys();
             if ( !$data_keys ) {
                 $result_message = 'Missing WooCommerce Stripe settings';
@@ -1056,6 +1081,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 );
             }
             $event_data = $this->get_event_meta( $request_body );
+            \WC_Stripe_Logger::log( $this->log_prefix . ': tax_transfer_type ==> ' . print_r( $tax_transfer_type, true ) );
             if ( $event_data ) {
                 try {
                     $stripe_test_mode = $data_keys['stripeInTestMode'] == 'yes';
@@ -1152,8 +1178,14 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                     $percentage_divided = $cak['bsd_spscwt_percentage_amount'] / 100;
                                     $actual_transfer_amount = $transfer_amount['total_global_transfer_amount'] * $percentage_divided;
                                     /** tax start */
-                                    if ( !empty( $global_tax_total ) && $transfer_taxes == '1' ) {
+                                    if ( !empty( $global_tax_total ) && $transfer_taxes == '1' && $tax_transfer_type == 'partial' ) {
                                         $account_wise_tax = $global_tax_total * $percentage_divided;
+                                        $meta_data['account_wise_tax'] = $account_wise_tax;
+                                    } elseif ( !empty( $global_tax_total ) && $transfer_taxes == '1' && $tax_transfer_type == 'all' ) {
+                                        $partial_transfer_percentage = $actual_transfer_amount / $store_global_transfer_amount * 100;
+                                        \WC_Stripe_Logger::log( $this->log_prefix . ': global partial_transfer_percentage ' . print_r( $partial_transfer_percentage, true ) );
+                                        $divided_amount = $global_tax_total / 100;
+                                        $account_wise_tax = $divided_amount * $partial_transfer_percentage;
                                         $meta_data['account_wise_tax'] = $account_wise_tax;
                                     }
                                     /** tax end */
@@ -1226,8 +1258,14 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                     }
                                 } else {
                                     /** tax start */
-                                    if ( !empty( $global_tax_total ) ) {
+                                    if ( !empty( $global_tax_total ) && $transfer_taxes == '1' && $tax_transfer_type == 'partial' ) {
                                         $account_wise_tax = $cak['bsd_spscwt_percentage_amount'] / $store_global_transfer_amount * $global_tax_total;
+                                        $meta_data['account_wise_tax'] = $account_wise_tax;
+                                    } elseif ( !empty( $global_tax_total ) && $transfer_taxes == '1' && $tax_transfer_type == 'all' ) {
+                                        $partial_transfer_percentage = $cak['bsd_spscwt_percentage_amount'] / $store_global_transfer_amount * 100;
+                                        \WC_Stripe_Logger::log( $this->log_prefix . ': global fixed partial_transfer_percentage ' . print_r( $partial_transfer_percentage, true ) );
+                                        $divided_amount = $global_tax_total / 100;
+                                        $account_wise_tax = $divided_amount * $partial_transfer_percentage;
                                         $meta_data['account_wise_tax'] = $account_wise_tax;
                                     }
                                     /** tax end */

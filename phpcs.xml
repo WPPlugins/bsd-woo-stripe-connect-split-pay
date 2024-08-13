@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <ruleset name="split_pay">
-	<description>Split Pay for Stripe Connect on Woocommerce</description>
+	<description>Split Pay for Stripe Connect on WooCommerce</description>
 
 	<rule ref="WordPress">
 		<exclude name="PEAR.NamingConventions.ValidClassName.StartWithCapital"/>

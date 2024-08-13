@@ -1,10 +1,10 @@
-=== Split Pay for Stripe on Woocommerce | Create a Multi-Vendor Marketplace in Minutes ===
+=== Split Pay for Stripe on WooCommerce | Create a Multi-Vendor Marketplace in Minutes ===
 Contributors: gauchoplugins, brandonfire, freemius
 Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.6
-Stable tag: 3.4.6
+Stable tag: 3.4.7
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -60,6 +60,9 @@ The following plugins are required to use the Split Pay Plugin:
 
 ## 🚢 OPTIONALLY TRANSFER SHIPPING FEES
 * Are your vendors offering product fulfillment and shipping? Transfer a percentage or fixed amount of shipping fees associated with each product to connected accounts. 
+
+## 💸 OPTIONALLY TRANSFER TAXES
+* Transfer 100% of taxes to connected Vendor accounts or transfer partial taxes based on product transfer values. 
 
 ## 📃 VIEW TRANSFERS EASILY & EXPORT VIA CSV
 * The Transfers tab in the WordPress Dashboard displays a summary of all split pay transactions that can be easily exported into CSV format. 
@@ -142,5 +145,5 @@ Yes, the Transfers tab in the WordPress Dashboard provides a summary of all spli
 
 == Changelog ==
 
-= 3.4.6 = 
-* Add Tax Handling. 
+= 3.4.7 = 
+* Improved tax handling.  
