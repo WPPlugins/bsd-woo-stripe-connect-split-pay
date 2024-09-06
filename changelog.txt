@@ -1,3 +1,6 @@
+= 3.4.7 = 
+* Improved tax handling. 
+
 = 3.4.6 = 
 * Add Tax Handling. 
 

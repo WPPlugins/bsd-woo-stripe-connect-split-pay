@@ -40,54 +40,8 @@ if ( empty( $woocommerce_stripe_settings ) ) {
     echo sprintf( __( "Please <a href='%s'>connect your Stripe Platform account</a>", 'bsd-split-pay-stripe-connect-woo' ), admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe' ) );
     return "";
 }
-$is_all_sca_fetched = get_option( 'is_all_sca_fetched', false );
 ?>
-    <table class="form-table " role="presentation">
-        <tbody>
-        <tr>
-            <th scope="row">
-                <a href="javascript:;" id="sync_accounts_btn" class="button button-secondary bsd-spscws-btns">
-
-                            <span id="sync_btn_text">
-                                <?php 
-esc_html_e( 'Synchronize Stripe Accounts', 'bsd-split-pay-stripe-connect-woo' );
-?>
-                            </span>
-                    <img src="<?php 
-echo BSD_SCSP_PLUGIN_URI;
-?>assets/loader.gif" alt="loader" class="bsd_loader"/>
-                </a>
-				<?php 
-if ( $is_all_sca_fetched ) {
-    ?>
-                    <a href="javascript:;" id="csync_accounts_btn" class="button button-secondary bsd-spscws-btns">
-
-                                    <span id="csync_btn_text">
-                                        <?php 
-    esc_html_e( 'Clear Synced Stripe Data', 'bsd-split-pay-stripe-connect-woo' );
-    ?>
-                                    </span>
-                        <img src="<?php 
-    echo BSD_SCSP_PLUGIN_URI;
-    ?>assets/loader.gif" alt="loader" class="bsd_loader"/>
-                    </a>
-                    <style>
-                        .bsd-spscws-btns {
-                            margin-bottom: 10px !important;
-                        }
-                    </style>
-					<?php 
-}
-?>
-            </th>
-            <td>
-                <p class="bsd-scsp-helper-text"><?php 
-esc_html_e( 'Syncing allows you to search Connected Stripe accounts by Account Name or ID.', 'bsd-split-pay-stripe-connect-woo' );
-?></p>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+    
     <table class="form-table bsd-scsp-settings-table" role="presentation">
         <thead>
         <tr>
@@ -540,8 +494,6 @@ esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
 $documentation_link = '';
 $can_use_premium_code = \BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code();
 $upgrade_text = sprintf( __( '<a href="%s" target="_blank">Upgrade ></a>', 'bsd-split-pay-stripe-connect-woo' ), $upgrade_url );
-$vendor_onboading = get_option( "vendor_onboading", false );
-$enable_title_description = get_option( "enable_title_description", false );
 $sending_meta = get_option( "sending_meta", false );
 $transfer_email = get_option( "transfer_email", false );
 $transfer_taxes = get_option( "transfer_taxes", false );
@@ -563,7 +515,7 @@ if ( $tax_transfer_type == "partial" ) {
 $tax_transfer_type_dropdown .= '<option value="partial" ' . $selected . '>' . esc_html__( "Partial", 'bsd-split-pay-stripe-connect-woo' ) . '</option>';
 $tax_transfer_type_dropdown .= ' </select>';
 $settings = [
-    'transfer_taxes'           => [
+    'transfer_taxes' => [
         'label'              => sprintf( __( 'Transfer %s Tax for each product to Connected Accounts.', 'bsd-split-pay-stripe-connect-woo' ), $tax_transfer_type_dropdown ),
         'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), esc_url( 'https://docs.splitpayplugin.com/features/tax-handling/' ) ),
         'checked'            => ( $can_use_premium_code && $transfer_taxes ? "checked = checked" : '' ),
@@ -573,7 +525,7 @@ $settings = [
         'class'              => '',
         'type'               => 'checkbox',
     ],
-    'transfer_email'           => [
+    'transfer_email' => [
         'label'              => __( 'Enable a Transfer Confirmation email after transactions occur.', 'bsd-split-pay-stripe-connect-woo' ),
         'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), esc_url( 'https://docs.splitpayplugin.com/features/transfer-confirmation-email/' ) ),
         'checked'            => ( $can_use_premium_code && $transfer_email ? "checked = checked" : '' ),
@@ -583,7 +535,7 @@ $settings = [
         'class'              => '',
         'type'               => 'checkbox',
     ],
-    'sending_meta'             => [
+    'sending_meta'   => [
         'label'              => __( 'Include Order Details in Stripe Transfer Metadata.', 'bsd-split-pay-stripe-connect-woo' ),
         'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), 'https://docs.splitpayplugin.com/features/stripe-metadata' ),
         'checked'            => ( $can_use_premium_code && $sending_meta ? "checked = checked" : '' ),
@@ -591,26 +543,6 @@ $settings = [
         'upgrade_text'       => ( !$can_use_premium_code ? $upgrade_text : '' ),
         'is_visible_in_free' => true,
         'class'              => '',
-        'type'               => 'checkbox',
-    ],
-    'vendor_onboading'         => [
-        'label'              => __( 'Enable Vendor Onboarding.', 'bsd-split-pay-stripe-connect-woo' ),
-        'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), esc_url( 'https://docs.splitpayplugin.com/features/connecting-vendor-stripe-accounts' ) ),
-        'checked'            => ( $can_use_premium_code && $vendor_onboading ? "checked = checked" : '' ),
-        'disabled'           => ( !$can_use_premium_code ? "disabled" : '' ),
-        'upgrade_text'       => ( !$can_use_premium_code ? $upgrade_text : '' ),
-        'is_visible_in_free' => true,
-        'class'              => '',
-        'type'               => 'checkbox',
-    ],
-    'enable_title_description' => [
-        'label'              => __( 'Enable Title & Description.', 'bsd-split-pay-stripe-connect-woo' ),
-        'description'        => '',
-        'checked'            => ( $can_use_premium_code && $enable_title_description ? "checked = checked" : '' ),
-        'disabled'           => ( !$can_use_premium_code ? "disabled" : '' ),
-        'upgrade_text'       => '',
-        'is_visible_in_free' => false,
-        'class'              => 'show_td_cb_row' . (( !$can_use_premium_code || !$vendor_onboading ? ' bsd_hidden' : '' )),
         'type'               => 'checkbox',
     ],
 ];

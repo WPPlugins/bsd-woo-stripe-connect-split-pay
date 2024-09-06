@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Split Pay for Stripe Connect on WooCommerce
  * Description:       Split payments made in WooCommerce stores between a Stripe Connected Account and a Stripe Platform Account
- * Version:           3.4.7
+ * Version:           3.4.8
  * Tested up to:      6.6
  * Author:            Gaucho Plugins
  * Author URI:        https://gauchoplugins.com
@@ -37,8 +37,8 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
             global $bsdwcscsp_fs;
             if ( !isset( $bsdwcscsp_fs ) ) {
                 // Include Freemius SDK.
-                require_once dirname( __FILE__ ) . '/freemius/start.php';
-                $bsdwcscsp_fs = fs_dynamic_init( [
+                require_once __DIR__ . '/freemius/start.php';
+                $bsdwcscsp_fs = fs_dynamic_init( array(
                     'id'             => '5491',
                     'slug'           => 'bsd-split-pay-stripe-connect-woo',
                     'premium_slug'   => 'split-pay-plugin-pro',
@@ -48,12 +48,12 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
                     'premium_suffix' => 'PRO',
                     'has_addons'     => false,
                     'has_paid_plans' => true,
-                    'menu'           => [
+                    'menu'           => array(
                         'first-path' => 'plugins.php',
                         'support'    => false,
-                    ],
+                    ),
                     'is_live'        => true,
-                ] );
+                ) );
             }
             return $bsdwcscsp_fs;
         }
@@ -69,14 +69,14 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
         if ( SCRIPT_DEBUG ) {
             define( 'BSD_SCSP_PLUGIN_VER', time() );
         } else {
-            define( 'BSD_SCSP_PLUGIN_VER', '3.4.7' );
+            define( 'BSD_SCSP_PLUGIN_VER', '3.4.8' );
         }
     }
     if ( !defined( 'BSD_SCSP_PLUGIN_MAIN_FILE_PATH' ) ) {
         define( 'BSD_SCSP_PLUGIN_MAIN_FILE_PATH', __FILE__ );
     }
     if ( !defined( 'BSD_SCSP_PLUGIN_DIR' ) ) {
-        define( 'BSD_SCSP_PLUGIN_DIR', dirname( __FILE__ ) );
+        define( 'BSD_SCSP_PLUGIN_DIR', __DIR__ );
     }
     if ( !defined( 'BSD_SCSP_PLUGIN_URL' ) ) {
         define( 'BSD_SCSP_PLUGIN_URL', __FILE__ );
@@ -108,15 +108,6 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
     if ( !defined( 'BSD_SCSP_CONNECTED_ID_TABLE' ) ) {
         define( 'BSD_SCSP_CONNECTED_ID_TABLE', 'bsd_strp_connected_id' );
     }
-    /*if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
-    		if ( ! defined( 'SPP_IS_HPOS_ENABLED' ) ) {
-    			define( 'SPP_IS_HPOS_ENABLED', true );
-    		}
-    	} else {
-    		if ( ! defined( 'SPP_IS_HPOS_ENABLED' ) ) {
-    			define( 'SPP_IS_HPOS_ENABLED', false );
-    		}
-    	}*/
     function bsdwcscsp_fs_custom_icon() {
         return BSD_SCSP_PLUGIN_DIR . '/assets/bsd-split-pay-stripe-connect-woo-icon-300x300.png';
     }

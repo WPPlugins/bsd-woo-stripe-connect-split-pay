@@ -4,7 +4,7 @@ Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.6
-Stable tag: 3.4.7
+Stable tag: 3.4.8
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -145,5 +145,12 @@ Yes, the Transfers tab in the WordPress Dashboard provides a summary of all spli
 
 == Changelog ==
 
-= 3.4.7 = 
-* Improved tax handling.  
+= 3.4.8 = 
+* Major bug fixes and improvements.
+* Reconfiguration of API key approach due to changes in WooCommerce Stripe Payment Gateway plugin.   
+
+See our full changelog in our [documentation](https://docs.splitpayplugin.com/support/changelog). 
+
+== Upgrade Notice ==
+
+Warning: You will need to reconfigure your API keys in the Split Pay Plugin settings in order for Transfers to continue to work. 

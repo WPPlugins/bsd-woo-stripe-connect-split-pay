@@ -1006,17 +1006,17 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             if ( !$woocommerce_stripe_settings ) {
                 return false;
             }
-            $wc_stripe_live_secret_key = ( isset( $woocommerce_stripe_settings['secret_key'] ) ? $woocommerce_stripe_settings['secret_key'] : null );
             $wc_stripe_test_mode = ( isset( $woocommerce_stripe_settings['testmode'] ) ? $woocommerce_stripe_settings['testmode'] : null );
-            $wc_stripe_test_secret_key = ( isset( $woocommerce_stripe_settings['test_secret_key'] ) ? $woocommerce_stripe_settings['test_secret_key'] : null );
+            $stripe_test_api_secret_key = get_option( 'stripe_test_api_secret_key', false );
+            $stripe_api_secret_key = get_option( 'stripe_api_secret_key', false );
             // Get our settings and theirs
             $data = array(
                 'connectedKey'      => get_option( 'bsd_split_pay_stripe_connect_woo_stripe_connected_account' ),
                 'bsd_spscwt_type'   => get_option( 'bsd_spscwt_type' ),
                 'percentage'        => get_option( 'bsd_split_pay_stripe_connect_woo_transfer_percentage' ),
                 'bsd_spscwt_amount' => get_option( 'bsd_spscwt_amount' ),
-                'secretTestKey'     => $wc_stripe_test_secret_key,
-                'secretLiveKey'     => $wc_stripe_live_secret_key,
+                'secretTestKey'     => $stripe_test_api_secret_key,
+                'secretLiveKey'     => $stripe_api_secret_key,
                 'stripeInTestMode'  => $wc_stripe_test_mode,
             );
             return $data;

@@ -809,6 +809,48 @@ p.bsd-scsp-helper-text.bsd-ps-helper-text.bigger-text {
     font-size: 14px;
 }
 
+.form-table.keys_table_wrapper td {
+    padding: 0px 10px;
+}
+
+.keys_table {
+    width: 60%;
+}
+
+.keys_table td {
+    width: 50%;
+}
+
+#sync_webhooks {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0 !important;
+}
+
+.sync_webhook_table td p {
+    margin-bottom: 14px;
+}
+
+.webhook_button_row_wrapper th {
+    vertical-align: unset;
+    padding: 10px 10px 0px 0;
+}
+
+.webhook_response_status_upate td {
+    margin: 0;
+    padding: 0;
+}
+
+table.form-table.sync_webhook_table {
+    margin-left: 0;
+    margin-top: 40px;
+}
+
+.sync_account_btn_wrapper th {
+    padding: 40px 10px 20px 0;
+}
+
 @media only screen and (min-width: 1400px) {
     .form-table.bsd-scsp-settings-table td:nth-child(2) {
         width: 30%;

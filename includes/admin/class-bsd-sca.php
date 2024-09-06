@@ -16,12 +16,14 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
 
         public function run() {
             add_action( 'admin_init', array($this, 'bsd_connect_standard_account') );
+            // add_action( 'admin_init', array( $this, 'spp_no_keys_redirect_rule' ) );
             add_action( 'admin_init', array($this, 'get_initial_accounts') );
             add_action( 'wp_ajax_fetch_accounts', array($this, 'fetch_accounts') );
             add_action( 'wp_ajax_clear_accounts', array($this, 'clear_accounts') );
             add_action( 'wp_ajax_add_custom_account', array($this, 'add_custom_account') );
             add_action( 'wp_loaded', array($this, 'create_connect_id_table') );
-            add_action( 'admin_init', array($this, 'store_selected_accounts') );
+            add_action( 'admin_init', array($this, 'store_selected_accounts'), 10 );
+            add_action( 'admin_init', array($this, 'spp_vendor_options_process'), 12 );
             add_action( 'plugins_loaded', array($this, 'update_connected_id_table') );
             add_action( 'plugins_loaded', array($this, 'update_log_table') );
             add_action( 'admin_notices', array($this, 'sps_admin_notices') );
@@ -39,6 +41,167 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 add_filter( 'woocommerce_email_classes', array($this, 'add_transfer_success_order_woocommerce_email') );
             }
             // Use the woocommerce email template under this plugin directory.
+            add_filter(
+                'pre_update_option',
+                array($this, 'filter_masked_key'),
+                10,
+                3
+            );
+            $stripe_test_api_public_key = get_option( 'stripe_test_api_public_key', false );
+            $stripe_test_api_secret_key = get_option( 'stripe_test_api_secret_key', false );
+            $stripe_api_public_key = get_option( 'stripe_api_public_key', false );
+            $stripe_api_secret_key = get_option( 'stripe_api_secret_key', false );
+            if ( empty( $stripe_test_api_public_key ) && empty( $stripe_test_api_secret_key ) || empty( $stripe_api_public_key ) && empty( $stripe_api_secret_key ) ) {
+                add_action( 'admin_notices', array($this, 'stripe_key_notice_cb') );
+            }
+            add_action( 'wp_ajax_sync_webhooks', array($this, 'sync_webhooks') );
+            add_action( 'plugins_loaded', array($this, 'required_plugin_update_things') );
+        }
+
+        public function required_plugin_update_things() {
+            if ( defined( 'WC_STRIPE_VERSION' ) ) {
+                if ( !version_compare( WC_STRIPE_VERSION, '8.6.0', '>=' ) ) {
+                    $spp_keys_copied = get_option( 'spp_keys_copied', false );
+                    $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
+                    if ( empty( $spp_keys_copied ) && !empty( $woocommerce_stripe_settings ) ) {
+                        if ( isset( $woocommerce_stripe_settings['enabled'] ) && $woocommerce_stripe_settings['enabled'] == 'yes' ) {
+                            update_option( 'stripe_test_api_public_key', $woocommerce_stripe_settings['test_publishable_key'] );
+                            update_option( 'stripe_test_api_secret_key', $woocommerce_stripe_settings['test_secret_key'] );
+                            update_option( 'stripe_api_public_key', $woocommerce_stripe_settings['publishable_key'] );
+                            update_option( 'stripe_api_secret_key', $woocommerce_stripe_settings['secret_key'] );
+                            update_option( 'spp_keys_copied', '1' );
+                        }
+                    }
+                }
+            }
+        }
+
+        public function sync_webhooks() {
+            $send_ajax_data = array(
+                'success' => false,
+                'message' => 'Something Wrong!!!',
+                'data'    => array(),
+            );
+            if ( isset( $_POST['security'] ) && wp_verify_nonce( $_POST['security'], 'ajax-security' ) ) {
+                $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
+                if ( isset( $woocommerce_stripe_settings['enabled'] ) && $woocommerce_stripe_settings['enabled'] == 'yes' ) {
+                    $webhook_data = array();
+                    if ( isset( $woocommerce_stripe_settings['testmode'] ) && $woocommerce_stripe_settings['testmode'] == 'yes' ) {
+                        $webhook_data = $woocommerce_stripe_settings['test_webhook_data'];
+                    } else {
+                        $webhook_data = $woocommerce_stripe_settings['webhook_data'];
+                    }
+                    if ( isset( $webhook_data['id'] ) && !empty( $webhook_data['id'] ) ) {
+                        $data_keys = $this->stp_retrieve_keys();
+                        $stripe_key = $data_keys['secret_key'];
+                        try {
+                            $stripe = new \Stripe\StripeClient($stripe_key);
+                            $existing_webhook_response = $stripe->webhookEndpoints->retrieve( $webhook_data['id'], array() );
+                            $merged_events = array();
+                            if ( $existing_webhook_response ) {
+                                $existing_events = $existing_webhook_response->enabled_events;
+                                $created_exists = array_search( 'transfer.created', $existing_events );
+                                if ( $created_exists ) {
+                                    unset($existing_events[$created_exists]);
+                                }
+                                $reversed_exists = array_search( 'transfer.reversed', $existing_events );
+                                if ( $reversed_exists ) {
+                                    unset($existing_events[$reversed_exists]);
+                                }
+                                $updated_exists = array_search( 'transfer.updated', $existing_events );
+                                if ( $updated_exists ) {
+                                    unset($existing_events[$updated_exists]);
+                                }
+                                $merged_events = array_merge( $existing_events, array('transfer.created', 'transfer.reversed', 'transfer.updated') );
+                            }
+                            $updated_response = $stripe->webhookEndpoints->update( $webhook_data['id'], array(
+                                'enabled_events' => $merged_events,
+                            ) );
+                            if ( $updated_response ) {
+                                update_option( 'sps_webhook_update', '1' );
+                            }
+                            $send_ajax_data = array(
+                                'success' => true,
+                                'message' => 'Successfully updated',
+                                'data'    => $updated_response,
+                            );
+                        } catch ( \Exception $e ) {
+                            $error_message = $e->getMessage();
+                            \WC_Stripe_Logger::log( $this->log_prefix . ': error_message ' . print_r( $error_message, true ) );
+                            $send_ajax_data = array(
+                                'success' => false,
+                                'message' => 'error',
+                                'data'    => $error_message,
+                            );
+                            update_option( 'sps_webhook_update', '2' );
+                        }
+                    }
+                }
+            }
+            wp_send_json( $send_ajax_data );
+            die;
+        }
+
+        public function stripe_key_notice_cb() {
+            $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
+            if ( isset( $woocommerce_stripe_settings['enabled'] ) && $woocommerce_stripe_settings['enabled'] == 'yes' ) {
+                $test_mode = $woocommerce_stripe_settings['testmode'];
+                if ( $test_mode == 'yes' ) {
+                    $stripe_api_public_key = get_option( 'stripe_test_api_public_key', false );
+                    $stripe_api_secret_key = get_option( 'stripe_test_api_secret_key', false );
+                } else {
+                    $stripe_api_public_key = get_option( 'stripe_api_public_key', false );
+                    $stripe_api_secret_key = get_option( 'stripe_api_secret_key', false );
+                }
+                if ( empty( $stripe_api_public_key ) && empty( $stripe_api_secret_key ) ) {
+                    ?>
+						<div class="notice notice-warning">
+							<p><?php 
+                    _e( '<b>Split Pay Plugin</b>', 'bsd-split-pay-stripe-connect-woo' );
+                    ?></p>
+							<p>
+							<?php 
+                    $tab_url = admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings&tab=stripe-configuration' );
+                    _e( ' In order for Transfers to work, please <a href="' . $tab_url . '">configure your Stripe API keys.</a> Read our <a href="https://docs.splitpayplugin.com/getting-started/quick-start" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' );
+                    ?></p>
+						</div>
+					<?php 
+                }
+            }
+        }
+
+        public function filter_masked_key( $value, $option, $old_value ) {
+            if ( $option == 'stripe_test_api_public_key' || $option == 'stripe_test_api_secret_key' || $option == 'stripe_api_public_key' || $option == 'stripe_api_secret_key' ) {
+                if ( strpos( $value, '******' ) !== false ) {
+                    return $old_value;
+                }
+            }
+            return $value;
+        }
+
+        public function spp_no_keys_redirect_rule() {
+            if ( isset( $_GET['page'] ) && $_GET['page'] == 'bsd-split-pay-stripe-connect-woo-settings' && isset( $_GET['tab'] ) && $_GET['tab'] != 'stripe-configuration' ) {
+                $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
+                if ( isset( $woocommerce_stripe_settings['enabled'] ) && $woocommerce_stripe_settings['enabled'] == 'yes' ) {
+                    $testmode = '';
+                    if ( isset( $woocommerce_stripe_settings['testmode'] ) ) {
+                        $testmode = $woocommerce_stripe_settings['testmode'];
+                    }
+                    $stripe_test_api_public_key = get_option( 'stripe_test_api_public_key', false );
+                    $stripe_test_api_secret_key = get_option( 'stripe_test_api_secret_key', false );
+                    $stripe_api_public_key = get_option( 'stripe_api_public_key', false );
+                    $stripe_api_secret_key = get_option( 'stripe_api_secret_key', false );
+                    if ( $testmode == 'yes' ) {
+                        if ( empty( $stripe_test_api_public_key ) && empty( $stripe_test_api_secret_key ) ) {
+                            wp_safe_redirect( admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings&tab=stripe-configuration' ) );
+                            die;
+                        }
+                    } elseif ( empty( $stripe_api_public_key ) && empty( $stripe_api_secret_key ) ) {
+                        wp_safe_redirect( admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings&tab=stripe-configuration' ) );
+                        die;
+                    }
+                }
+            }
         }
 
         /**
@@ -447,13 +610,13 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             if ( !$woocommerce_stripe_settings ) {
                 return false;
             }
-            $wc_stripe_live_secret_key = ( isset( $woocommerce_stripe_settings['secret_key'] ) ? $woocommerce_stripe_settings['secret_key'] : null );
             $wc_stripe_test_mode = ( isset( $woocommerce_stripe_settings['testmode'] ) ? $woocommerce_stripe_settings['testmode'] : null );
-            $wc_stripe_test_secret_key = ( isset( $woocommerce_stripe_settings['test_secret_key'] ) ? $woocommerce_stripe_settings['test_secret_key'] : null );
             if ( $wc_stripe_test_mode == 'yes' ) {
-                $stripe_key = $wc_stripe_test_secret_key;
+                $stripe_test_api_secret_key = get_option( 'stripe_test_api_secret_key', false );
+                $stripe_key = $stripe_test_api_secret_key;
             } else {
-                $stripe_key = $wc_stripe_live_secret_key;
+                $stripe_api_secret_key = get_option( 'stripe_api_secret_key', false );
+                $stripe_key = $stripe_api_secret_key;
             }
             // Get our settings and theirs
             $data = array(
@@ -962,11 +1125,6 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                 }
                             }
                         }
-                        if ( isset( $_POST['vendor_onboading'] ) && $_POST['vendor_onboading'] == '1' ) {
-                            update_option( 'vendor_onboading', '1' );
-                        } else {
-                            update_option( 'vendor_onboading', '0' );
-                        }
                         if ( isset( $_POST['sending_meta'] ) && $_POST['sending_meta'] == '1' ) {
                             update_option( 'sending_meta', '1' );
                         } else {
@@ -986,6 +1144,20 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                             update_option( 'transfer_email', '1' );
                         } else {
                             update_option( 'transfer_email', '0' );
+                        }
+                    }
+                }
+            }
+        }
+
+        public function spp_vendor_options_process() {
+            if ( isset( $_POST ) && !empty( $_POST ) ) {
+                if ( isset( $_POST['_wpnonce'] ) && wp_verify_nonce( $_POST['_wpnonce'], 'spp_vendor_options-options' ) ) {
+                    if ( isset( $_POST['option_page'] ) && $_POST['option_page'] == 'spp_vendor_options' ) {
+                        if ( isset( $_POST['vendor_onboading'] ) && $_POST['vendor_onboading'] == '1' ) {
+                            update_option( 'vendor_onboading', '1' );
+                        } else {
+                            update_option( 'vendor_onboading', '0' );
                         }
                         if ( isset( $_POST['enable_title_description'] ) && $_POST['enable_title_description'] == '1' ) {
                             update_option( 'enable_title_description', '1' );
@@ -1012,10 +1184,12 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 global $wpdb;
                 $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
                 $client_id = BSD_SCSP_TEST_CONNECT_ID;
+                $data_keys = $this->stp_retrieve_keys();
+                $secret_key = $data_keys['secret_key'];
                 if ( isset( $woocommerce_stripe_settings['testmode'] ) && $woocommerce_stripe_settings['testmode'] == 'yes' ) {
-                    $secret_key = $woocommerce_stripe_settings['test_secret_key'];
+                    // $secret_key = $woocommerce_stripe_settings['test_secret_key'];
                 } else {
-                    $secret_key = $woocommerce_stripe_settings['secret_key'];
+                    // $secret_key = $woocommerce_stripe_settings['secret_key'];
                     $client_id = BSD_SCSP_LIVE_CONNECT_ID;
                 }
                 if ( !empty( $woocommerce_stripe_settings ) && !empty( $secret_key ) ) {
@@ -1102,11 +1276,14 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             );
             if ( isset( $_POST['security'] ) && wp_verify_nonce( $_POST['security'], 'ajax-security' ) ) {
                 $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
-                if ( isset( $woocommerce_stripe_settings['testmode'] ) && $woocommerce_stripe_settings['testmode'] == 'yes' ) {
-                    $secret_key = $woocommerce_stripe_settings['test_secret_key'];
-                } else {
-                    $secret_key = $woocommerce_stripe_settings['secret_key'];
-                }
+                $data_keys = $this->stp_retrieve_keys();
+                $secret_key = $data_keys['secret_key'];
+                /*
+                				if ( isset( $woocommerce_stripe_settings['testmode'] ) && $woocommerce_stripe_settings['testmode'] == 'yes' ) {
+                					$secret_key = $woocommerce_stripe_settings['test_secret_key'];
+                				} else {
+                					$secret_key = $woocommerce_stripe_settings['secret_key'];
+                				} */
                 if ( !empty( $woocommerce_stripe_settings ) && !empty( $secret_key ) ) {
                     try {
                         $stripe = new \Stripe\StripeClient($secret_key);

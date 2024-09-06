@@ -134,9 +134,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 
 			$woo_stripe_settings = get_option( 'woocommerce_stripe_settings' );
 
-	if ( isset( $woo_stripe_settings['testmode'] ) ) {
-				$stripe_mode = $woo_stripe_settings['testmode'] == 'yes' ? 'test' : 'live';
-	}
+           	$stripe_mode = isset( $woo_stripe_settings['testmode'] ) && $woo_stripe_settings['testmode'] === 'yes' ? 'test' : 'live';
 
 			return $stripe_mode;
 		}

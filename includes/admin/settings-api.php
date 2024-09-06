@@ -46,6 +46,80 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_set
 				'sanitize_callback' => 'sanitize_text_field',
 			)
 		);
+		register_setting(
+			'spp_vendor_options',
+			'vendor_onboading',
+			array(
+				'type'              => 'boolean',
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'sanitize_text_field',
+			)
+		);
+		register_setting(
+			'spp_vendor_options',
+			'enable_title_description',
+			array(
+				'type'              => 'boolean',
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'sanitize_text_field',
+			)
+		);
+		register_setting(
+			'spp_vendor_options',
+			'onboarding_title',
+			array(
+				'type'              => 'string',
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'sanitize_text_field',
+			)
+		);
+		register_setting(
+			'spp_vendor_options',
+			'onboarding_description',
+			array(
+				'type'              => 'string',
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'sanitize_text_field',
+			)
+		);
+
+		register_setting(
+			'spp_stripe_configuration_options',
+			'stripe_test_api_public_key',
+			array(
+				'type'              => 'string',
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'sanitize_text_field',
+			)
+		);
+		register_setting(
+			'spp_stripe_configuration_options',
+			'stripe_test_api_secret_key',
+			array(
+				'type'              => 'string',
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'sanitize_text_field',
+			)
+		);
+
+		register_setting(
+			'spp_stripe_configuration_options',
+			'stripe_api_public_key',
+			array(
+				'type'              => 'string',
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'sanitize_text_field',
+			)
+		);
+		register_setting(
+			'spp_stripe_configuration_options',
+			'stripe_api_secret_key',
+			array(
+				'type'              => 'string',
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'sanitize_text_field',
+			)
+		);
 	}
 }
 
