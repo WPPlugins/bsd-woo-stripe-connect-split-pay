@@ -17,6 +17,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         public function run() {
             add_action( 'admin_init', array($this, 'bsd_connect_standard_account') );
             // add_action( 'admin_init', array( $this, 'spp_no_keys_redirect_rule' ) );
+            add_action( 'admin_init', array($this, 'spp_redirect_to_settings') );
             add_action( 'admin_init', array($this, 'get_initial_accounts') );
             add_action( 'wp_ajax_fetch_accounts', array($this, 'fetch_accounts') );
             add_action( 'wp_ajax_clear_accounts', array($this, 'clear_accounts') );
@@ -26,6 +27,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             add_action( 'admin_init', array($this, 'spp_vendor_options_process'), 12 );
             add_action( 'plugins_loaded', array($this, 'update_connected_id_table') );
             add_action( 'plugins_loaded', array($this, 'update_log_table') );
+            add_action( 'plugins_loaded', array($this, 'update_account_id_table') );
             add_action( 'admin_notices', array($this, 'sps_admin_notices') );
             add_action( 'wp_ajax_fetch_more_filter', array($this, 'add_more_bulk_editor_filter') );
             add_action( 'wp_ajax_fetch_search_result', array($this, 'product_search_data') );
@@ -84,60 +86,140 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             );
             if ( isset( $_POST['security'] ) && wp_verify_nonce( $_POST['security'], 'ajax-security' ) ) {
                 $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
+                $errors = array();
+                $successes = array();
                 if ( isset( $woocommerce_stripe_settings['enabled'] ) && $woocommerce_stripe_settings['enabled'] == 'yes' ) {
+                    $test_webhook_data = array();
                     $webhook_data = array();
-                    if ( isset( $woocommerce_stripe_settings['testmode'] ) && $woocommerce_stripe_settings['testmode'] == 'yes' ) {
-                        $webhook_data = $woocommerce_stripe_settings['test_webhook_data'];
-                    } else {
-                        $webhook_data = $woocommerce_stripe_settings['webhook_data'];
+                    if ( !empty( $woocommerce_stripe_settings['test_webhook_data'] ) ) {
+                        $test_webhook_data = $woocommerce_stripe_settings['test_webhook_data'];
+                        $test_secret_key = $woocommerce_stripe_settings['test_secret_key'];
+                        if ( isset( $test_webhook_data['id'] ) && !empty( $test_webhook_data['id'] ) ) {
+                            $stripe_key = get_option( 'stripe_test_api_secret_key', false );
+                            try {
+                                $wc_plugin_stripe = new \Stripe\StripeClient($test_secret_key);
+                                $wc_plugin_account_obj = $wc_plugin_stripe->accounts->retrieve( null, array() );
+                                $our_stripe_obj = new \Stripe\StripeClient($stripe_key);
+                                $our_account_obj = $our_stripe_obj->accounts->retrieve( null, array() );
+                                if ( $wc_plugin_account_obj && $our_account_obj ) {
+                                    if ( $wc_plugin_account_obj->id != $our_account_obj->id ) {
+                                        $woo_stripe_settings_url = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe&panel=settings' );
+                                        $errors['test_mode'][] = __( 'API keys do not match the account connected to the <a href="' . $woo_stripe_settings_url . '" target="_blank">WooCommerce Stripe Payment Gateway plugin</a>.', 'bsd-split-pay-stripe-connect-woo' );
+                                        update_option( 'sps_test_webhook_update', '2' );
+                                    }
+                                }
+                            } catch ( \Exception $e ) {
+                                $error_message = $e->getMessage();
+                                \WC_Stripe_Logger::log( $this->log_prefix . ': error_message ' . print_r( $error_message, true ) );
+                                $errors['test_mode'][] = $error_message;
+                            }
+                            if ( !isset( $errors['test_mode'][0] ) ) {
+                                try {
+                                    $stripe = new \Stripe\StripeClient($stripe_key);
+                                    $existing_webhook_response = $stripe->webhookEndpoints->retrieve( $test_webhook_data['id'], array() );
+                                    $merged_events = array();
+                                    if ( $existing_webhook_response ) {
+                                        $existing_events = $existing_webhook_response->enabled_events;
+                                        $created_exists = array_search( 'transfer.created', $existing_events );
+                                        if ( $created_exists ) {
+                                            unset($existing_events[$created_exists]);
+                                        }
+                                        $reversed_exists = array_search( 'transfer.reversed', $existing_events );
+                                        if ( $reversed_exists ) {
+                                            unset($existing_events[$reversed_exists]);
+                                        }
+                                        $updated_exists = array_search( 'transfer.updated', $existing_events );
+                                        if ( $updated_exists ) {
+                                            unset($existing_events[$updated_exists]);
+                                        }
+                                        $merged_events = array_merge( $existing_events, array('transfer.created', 'transfer.reversed', 'transfer.updated') );
+                                    }
+                                    $updated_response = $stripe->webhookEndpoints->update( $test_webhook_data['id'], array(
+                                        'enabled_events' => $merged_events,
+                                    ) );
+                                    if ( $updated_response ) {
+                                        $successes['test_mode'][] = $updated_response;
+                                        update_option( 'sps_test_webhook_update', '1' );
+                                    }
+                                } catch ( \Exception $e ) {
+                                    $error_message = $e->getMessage();
+                                    \WC_Stripe_Logger::log( $this->log_prefix . ': error_message ' . print_r( $error_message, true ) );
+                                    $errors['test_mode'][] = $error_message;
+                                    update_option( 'sps_test_webhook_update', '2' );
+                                }
+                            }
+                        }
                     }
-                    if ( isset( $webhook_data['id'] ) && !empty( $webhook_data['id'] ) ) {
-                        $data_keys = $this->stp_retrieve_keys();
-                        $stripe_key = $data_keys['secret_key'];
+                    if ( isset( $woocommerce_stripe_settings['webhook_data'] ) && !empty( $woocommerce_stripe_settings['webhook_data'] ) ) {
+                        $webhook_data = $woocommerce_stripe_settings['webhook_data'];
+                        $wc_stripe_secret_key = $woocommerce_stripe_settings['secret_key'];
+                        if ( isset( $webhook_data['id'] ) && !empty( $webhook_data['id'] ) ) {
+                            $stripe_key = get_option( 'stripe_api_secret_key', false );
+                        }
                         try {
-                            $stripe = new \Stripe\StripeClient($stripe_key);
-                            $existing_webhook_response = $stripe->webhookEndpoints->retrieve( $webhook_data['id'], array() );
-                            $merged_events = array();
-                            if ( $existing_webhook_response ) {
-                                $existing_events = $existing_webhook_response->enabled_events;
-                                $created_exists = array_search( 'transfer.created', $existing_events );
-                                if ( $created_exists ) {
-                                    unset($existing_events[$created_exists]);
+                            $wc_plugin_stripe = new \Stripe\StripeClient($wc_stripe_secret_key);
+                            $wc_plugin_account_obj = $wc_plugin_stripe->accounts->retrieve( null, array() );
+                            $our_stripe_obj = new \Stripe\StripeClient($stripe_key);
+                            $our_account_obj = $our_stripe_obj->accounts->retrieve( null, array() );
+                            if ( $wc_plugin_account_obj && $our_account_obj ) {
+                                if ( $wc_plugin_account_obj->id != $our_account_obj->id ) {
+                                    $woo_stripe_settings_url = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe&panel=settings' );
+                                    $errors['live_mode'][] = __( 'API keys do not match the account connected to the <a href="' . $woo_stripe_settings_url . '" target="_blank">WooCommerce Stripe Payment Gateway plugin</a>.', 'bsd-split-pay-stripe-connect-woo' );
+                                    update_option( 'sps_webhook_update', '2' );
                                 }
-                                $reversed_exists = array_search( 'transfer.reversed', $existing_events );
-                                if ( $reversed_exists ) {
-                                    unset($existing_events[$reversed_exists]);
-                                }
-                                $updated_exists = array_search( 'transfer.updated', $existing_events );
-                                if ( $updated_exists ) {
-                                    unset($existing_events[$updated_exists]);
-                                }
-                                $merged_events = array_merge( $existing_events, array('transfer.created', 'transfer.reversed', 'transfer.updated') );
                             }
-                            $updated_response = $stripe->webhookEndpoints->update( $webhook_data['id'], array(
-                                'enabled_events' => $merged_events,
-                            ) );
-                            if ( $updated_response ) {
-                                update_option( 'sps_webhook_update', '1' );
-                            }
-                            $send_ajax_data = array(
-                                'success' => true,
-                                'message' => 'Successfully updated',
-                                'data'    => $updated_response,
-                            );
                         } catch ( \Exception $e ) {
                             $error_message = $e->getMessage();
                             \WC_Stripe_Logger::log( $this->log_prefix . ': error_message ' . print_r( $error_message, true ) );
-                            $send_ajax_data = array(
-                                'success' => false,
-                                'message' => 'error',
-                                'data'    => $error_message,
-                            );
+                            $errors['live_mode'][] = $error_message;
                             update_option( 'sps_webhook_update', '2' );
+                        }
+                        if ( !isset( $errors['live_mode'][0] ) ) {
+                            try {
+                                $stripe = new \Stripe\StripeClient($stripe_key);
+                                $existing_webhook_response = $stripe->webhookEndpoints->retrieve( $webhook_data['id'], array() );
+                                $merged_events = array();
+                                if ( $existing_webhook_response ) {
+                                    $existing_events = $existing_webhook_response->enabled_events;
+                                    $created_exists = array_search( 'transfer.created', $existing_events );
+                                    if ( $created_exists ) {
+                                        unset($existing_events[$created_exists]);
+                                    }
+                                    $reversed_exists = array_search( 'transfer.reversed', $existing_events );
+                                    if ( $reversed_exists ) {
+                                        unset($existing_events[$reversed_exists]);
+                                    }
+                                    $updated_exists = array_search( 'transfer.updated', $existing_events );
+                                    if ( $updated_exists ) {
+                                        unset($existing_events[$updated_exists]);
+                                    }
+                                    $merged_events = array_merge( $existing_events, array('transfer.created', 'transfer.reversed', 'transfer.updated') );
+                                }
+                                $updated_response = $stripe->webhookEndpoints->update( $webhook_data['id'], array(
+                                    'enabled_events' => $merged_events,
+                                ) );
+                                if ( $updated_response ) {
+                                    $successes['live_mode'][] = $updated_response;
+                                    update_option( 'sps_webhook_update', '1' );
+                                }
+                            } catch ( \Exception $e ) {
+                                $error_message = $e->getMessage();
+                                \WC_Stripe_Logger::log( $this->log_prefix . ': error_message ' . print_r( $error_message, true ) );
+                                $errors['live_mode'][] = $error_message;
+                                update_option( 'sps_webhook_update', '2' );
+                            }
                         }
                     }
                 }
             }
+            $send_ajax_data = array(
+                'success' => true,
+                'message' => '',
+                'data'    => array(
+                    'error_messages' => $errors,
+                    'successes'      => $successes,
+                ),
+            );
             wp_send_json( $send_ajax_data );
             die;
         }
@@ -201,6 +283,22 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                         die;
                     }
                 }
+            }
+        }
+
+        public function spp_redirect_to_settings() {
+            $spp_setting_redirect = get_option( 'spp_setting_redirect', false );
+            error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] spp_setting_redirect' . print_r( $spp_setting_redirect, true ) );
+            if ( $spp_setting_redirect == '1' ) {
+                delete_option( 'spp_setting_redirect' );
+                wp_safe_redirect( admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings&tab=stripe-configuration' ) );
+                die;
+            }
+            if ( $spp_setting_redirect == '2' ) {
+                delete_option( 'spp_setting_redirect' );
+                $woo_stripe_settings_url = admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings&tab=main' );
+                wp_safe_redirect( $woo_stripe_settings_url );
+                die;
             }
         }
 
@@ -986,6 +1084,38 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                     error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] Error updating database table: ' . $table_name );
                 }
             }
+            if ( !empty( $bsd_log_table_created ) && $bsd_log_table_created == '1.3' ) {
+                global $wpdb;
+                $table_name = $wpdb->prefix . BSD_TRANSFER_LOG_TABLE;
+                try {
+                    if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) == $table_name ) {
+                        $wpdb->query( 'ALTER TABLE ' . $table_name . ' 
+						ADD column `item_total` decimal(10,2) NULL AFTER `transfer_entered_value`, 
+						ADD column `item_transfer_amount` decimal(10,2) NULL AFTER `transfer_entered_value`, 
+						ADD column `item_tax_total` decimal(10,2) NULL AFTER `transfer_entered_value`, 
+						ADD column `tax_transfer_type` char(5) NOT NULL AFTER `transfer_entered_value`' );
+                        update_option( 'bsd_log_table_created', '1.4' );
+                    }
+                } catch ( \Exception $e ) {
+                    error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] Error updating database table: ' . $table_name );
+                }
+            }
+        }
+
+        public function update_account_id_table() {
+            $spp_account_id_table = get_option( 'spp_account_id_table', false );
+            if ( empty( $spp_account_id_table ) ) {
+                global $wpdb;
+                $table_name = $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE;
+                try {
+                    if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) == $table_name ) {
+                        $wpdb->query( 'ALTER TABLE ' . $table_name . ' ADD `bsd_account_email` varchar(255) DEFAULT "" NOT NULL AFTER `bsd_account_name`' );
+                        update_option( 'spp_account_id_table', '1.1' );
+                    }
+                } catch ( \Exception $e ) {
+                    error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] Error updating database table: ' . $table_name );
+                }
+            }
         }
 
         public function create_connect_id_table() {
@@ -1081,9 +1211,11 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                             if ( !empty( $insert_array ) ) {
                                 foreach ( $insert_array as $irk ) {
                                     if ( isset( $irk['account_id'] ) && empty( $irk['account_id'] ) ) {
-                                        $wpdb->delete( $table_name, array(
-                                            'bsd_connected_id' => $irk['id'],
-                                        ), array('%d') );
+                                        if ( isset( $irk['id'] ) && !empty( $irk['id'] ) ) {
+                                            $wpdb->delete( $table_name, array(
+                                                'bsd_connected_id' => $irk['id'],
+                                            ), array('%d') );
+                                        }
                                     }
                                     if ( isset( $irk['account_id'] ) && !empty( $irk['account_id'] ) && isset( $irk['bsd_spscwt_type'] ) && !empty( $irk['bsd_spscwt_type'] ) && isset( $irk['percentage_or_amount'] ) ) {
                                         if ( isset( $irk['id'] ) && !empty( $irk['id'] ) ) {
@@ -1228,7 +1360,8 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                 foreach ( $accounts->data as $acc ) {
                                     $account_id = $acc->id;
                                     $account_name = ( isset( $acc->business_profile->name ) ? $acc->business_profile->name : $account_id );
-                                    $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name) values (%s, %s)', array($account_id, $account_name) ) );
+                                    $account_email = ( !empty( $acc->email ) ? $acc->email : '' );
+                                    $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name, bsd_account_email) values (%s, %s, %s)', array($account_id, $account_name, $account_email) ) );
                                     ++$accIndex;
                                 }
                                 if ( isset( $account_id ) ) {
@@ -1278,12 +1411,6 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
                 $data_keys = $this->stp_retrieve_keys();
                 $secret_key = $data_keys['secret_key'];
-                /*
-                				if ( isset( $woocommerce_stripe_settings['testmode'] ) && $woocommerce_stripe_settings['testmode'] == 'yes' ) {
-                					$secret_key = $woocommerce_stripe_settings['test_secret_key'];
-                				} else {
-                					$secret_key = $woocommerce_stripe_settings['secret_key'];
-                				} */
                 if ( !empty( $woocommerce_stripe_settings ) && !empty( $secret_key ) ) {
                     try {
                         $stripe = new \Stripe\StripeClient($secret_key);
@@ -1302,9 +1429,10 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                             foreach ( $accounts->data as $acc ) {
                                 $account_id = $acc->id;
                                 $account_name = ( isset( $acc->business_profile->name ) ? $acc->business_profile->name : $account_id );
+                                $account_email = ( isset( $acc->email ) && !empty( $acc->email ) ? $acc->email : '' );
                                 $row = $wpdb->get_row( $wpdb->prepare( 'select * from ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . '  where bsd_account_id = %s', $account_id ), ARRAY_A );
                                 if ( empty( $row ) ) {
-                                    $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name) values (%s, %s)', array($account_id, $account_name) ) );
+                                    $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name, bsd_account_email) values (%s, %s, %s)', array($account_id, $account_name, $account_email) ) );
                                     $get_all_accounts[$accIndex]['account_id'] = $account_id;
                                     $get_all_accounts[$accIndex]['account_name'] = $account_name;
                                     ++$accIndex;
@@ -1388,6 +1516,31 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 $bsd_split_pay_stripe_connect_woo_stripe_connected_account = get_option( 'bsd_split_pay_stripe_connect_woo_stripe_connected_account' );
                 $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' (bsd_account_id) values (%s)', array($bsd_split_pay_stripe_connect_woo_stripe_connected_account) ) );
             }
+        }
+
+        public function is_stripe_enabled_and_configured() {
+            $enabled_configured = true;
+            $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
+            if ( isset( $woocommerce_stripe_settings['enabled'] ) && $woocommerce_stripe_settings['enabled'] == 'yes' ) {
+                $testmode = '';
+                if ( isset( $woocommerce_stripe_settings['testmode'] ) ) {
+                    $testmode = $woocommerce_stripe_settings['testmode'];
+                }
+                $stripe_test_api_public_key = get_option( 'stripe_test_api_public_key', false );
+                $stripe_test_api_secret_key = get_option( 'stripe_test_api_secret_key', false );
+                $stripe_api_public_key = get_option( 'stripe_api_public_key', false );
+                $stripe_api_secret_key = get_option( 'stripe_api_secret_key', false );
+                if ( $testmode == 'yes' ) {
+                    if ( empty( $stripe_test_api_public_key ) && empty( $stripe_test_api_secret_key ) ) {
+                        $enabled_configured = false;
+                    }
+                } elseif ( $testmode == 'no' ) {
+                    if ( empty( $stripe_api_public_key ) && empty( $stripe_api_secret_key ) ) {
+                        $enabled_configured = false;
+                    }
+                }
+            }
+            return $enabled_configured;
         }
 
     }

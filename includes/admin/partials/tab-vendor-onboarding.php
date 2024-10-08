@@ -6,16 +6,13 @@ $upgrade_url = BSD_SCSP_PLUGIN_UPGRADE_URL;
 if ( function_exists( 'bsdwcscsp_fs' ) ) {
     $upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
 }
+$text = sprintf( esc_html__( 'You can onboard Vendors in the Stripe Dashboard. If you want to onboard Vendors through your WordPress site, please configure the settings below. Read our %sdocumentation%s for details.', 'bsd-split-pay-stripe-connect-woo' ), '<a href="https://docs.splitpayplugin.com/features/connecting-vendor-stripe-accounts" target="_blank">', '</a>' );
 ?>
 <div class='bsd-scsp-settings'>
     <input type='hidden' name='tab_name' value='vendor_onboarding'>
 	<?php 
 settings_fields( 'spp_vendor_options' );
-?>
-    <h2><?php 
-esc_html_e( 'Vendor Onboarding Settings', 'bsd-split-pay-stripe-connect-woo' );
-?></h2>
-	<?php 
+echo '<p>' . wp_kses_post( $text ) . ' </p>';
 /** table started */
 if ( empty( $woocommerce_stripe_settings ) ) {
     echo sprintf( __( "Please <a href='%s'>connect your Stripe Platform account</a>", 'bsd-split-pay-stripe-connect-woo' ), admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe' ) );
@@ -80,7 +77,7 @@ foreach ( $settings as $key => $setting ) {
                     </div>
                     <div class="form-block-nots">
 						<?php 
-        echo esc_attr( $setting['description'] );
+        echo wp_kses( $setting['description'], SPP_ALLOWED_HTML_TAGS );
         ?>
                     </div>
                 </div>

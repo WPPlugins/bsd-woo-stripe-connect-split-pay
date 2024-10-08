@@ -34,16 +34,19 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 		 */
 		public function get_columns() {
 			$columns = array(
-				/* 'id'                    => __( 'ID', 'bsd-split-pay-stripe-connect-woo' ), */
 				'wc_order_id'            => __( 'Order ID', 'bsd-split-pay-stripe-connect-woo' ),
 				'charge_date'            => __( 'Date', 'bsd-split-pay-stripe-connect-woo' ),
-				'charge_amount'          => __( 'Order Total', 'bsd-split-pay-stripe-connect-woo' ),
-				'transfer_amount'        => __( 'Transfer Amount', 'bsd-split-pay-stripe-connect-woo' ),
-				'transfer_tax_value'        => __( 'Transfer Tax Amount', 'bsd-split-pay-stripe-connect-woo' ),
-				'transfer_type'          => __( 'Type', 'bsd-split-pay-stripe-connect-woo' ),
+				'transfer_type'          => __( 'Item', 'bsd-split-pay-stripe-connect-woo' ),
+				'level'                  => __( 'Level', 'bsd-split-pay-stripe-connect-woo' ),
 				'transfer_entered_value' => __( 'Value', 'bsd-split-pay-stripe-connect-woo' ),
 				'entered_variable'       => __( 'Variable', 'bsd-split-pay-stripe-connect-woo' ),
-				'level'                  => __( 'Level', 'bsd-split-pay-stripe-connect-woo' ),
+				// 'charge_amount'          => __( 'Item Total', 'bsd-split-pay-stripe-connect-woo' ),
+				'item_total'        => __( 'Item Total', 'bsd-split-pay-stripe-connect-woo' ),
+				'item_transfer_amount'        => __( 'Item Transfer Amount', 'bsd-split-pay-stripe-connect-woo' ),
+				'item_tax_total'        => __( 'Item Tax', 'bsd-split-pay-stripe-connect-woo' ),
+				'tax_transfer_type'        => __( 'Tax Transfer Type', 'bsd-split-pay-stripe-connect-woo' ),
+				'transfer_tax_value'        => __( 'Tax Transfer Amount', 'bsd-split-pay-stripe-connect-woo' ),
+				'transfer_amount'        => __( 'Total Transfer Amount', 'bsd-split-pay-stripe-connect-woo' ),
 				'transfer_destination'   => __( 'Connected Account', 'bsd-split-pay-stripe-connect-woo' ),
 				'transfer_id'            => __( 'Stripe Transfer ID', 'bsd-split-pay-stripe-connect-woo' ),
 				'charge_id'              => __( 'Stripe Charge ID', 'bsd-split-pay-stripe-connect-woo' ),
@@ -98,7 +101,13 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 						case 'transfer_entered_value':
 						case 'entered_variable':
 						case 'level':
+						case 'item_transfer_amount':
+						case 'item_tax_total':
+						case 'tax_transfer_type':
 					return $item[ $column_name ];
+						case 'item_total':
+							return ( empty( $item[ $column_name ] ) ) ? 0 : $item[ $column_name ];
+
 				default:
 					return print_r( $item, true );
 	}
@@ -134,7 +143,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 
 			$woo_stripe_settings = get_option( 'woocommerce_stripe_settings' );
 
-           	$stripe_mode = isset( $woo_stripe_settings['testmode'] ) && $woo_stripe_settings['testmode'] === 'yes' ? 'test' : 'live';
+			$stripe_mode = isset( $woo_stripe_settings['testmode'] ) && $woo_stripe_settings['testmode'] === 'yes' ? 'test' : 'live';
 
 			return $stripe_mode;
 		}
@@ -190,8 +199,11 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
                   id
                   , wc_order_id
                   , charge_amount
+                  , item_total
                   , transfer_amount
                   , transfer_tax_value
+                  , item_tax_total
+                  , tax_transfer_type
                   , charge_id
                   , charge_date
                   , transfer_id
@@ -200,6 +212,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
                   , transfer_entered_value
                   , transfer_type as entered_variable
                   , transfer_type as level
+                  , (transfer_amount - transfer_tax_value) as item_transfer_amount
               FROM $table_name
               WHERE stripe_mode = %s";
 	if ( ! empty( $search ) ) {
@@ -745,6 +758,40 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 						</td>
 						<?php
 						break;
+
+						case 'tax_transfer_type':
+						?>
+							<td class='bsd-scsp column-tax_transfer_type center-column'>
+						<?php
+						if ( isset( $item['tax_transfer_type'] ) ) {
+
+							if ( isset( $item['transfer_type'] ) ) {
+								if ( $item['transfer_type'] == 6 || $item['transfer_type'] == 7 ) {
+									$item['tax_transfer_type'] = 'product_shipping';
+								}
+							}
+
+							switch ( $item['tax_transfer_type'] ) {
+								case 'all':
+									echo esc_html__( 'All (100%)', 'bsd-split-pay-stripe-connect-woo' );
+									break;
+								case 'partial':
+									echo esc_html__( 'Partial', 'bsd-split-pay-stripe-connect-woo' );
+									break;
+								case 'product_shipping':
+									echo esc_html__( 'N/A', 'bsd-split-pay-stripe-connect-woo' );
+									echo '<span class="tooltip woocommerce-help-tip">';
+										echo __( '<span class="tooltiptext">Due to the way WooCommerce calculates tax on shipping, shipping tax transfers do not work with product-level settings configured. Read our <a href="https://docs.splitpayplugin.com/features/tax-handling" target="_blank">documentation</a> for details.</span>', 'bsd-split-pay-stripe-connect-woo' );
+									echo '</span>';
+									break;
+
+								}
+							}
+						?>
+							</td>
+						<?php
+							break;
+
 					case 'transfer_entered_value':
 						?>
 						<td class='bsd-scsp column-entered_value center-column'>

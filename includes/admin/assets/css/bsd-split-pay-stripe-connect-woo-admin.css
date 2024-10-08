@@ -114,7 +114,7 @@ th#wc_order_id {
 
 td.bsd-scsp.column-charge_date,
 th#charge_date {
-    width: 10%;
+    width: 8%;
 }
 
 td.bsd-scsp.column-charge_amount,
@@ -141,7 +141,7 @@ th#level {
 
 td.bsd-scsp.column-transfer_destination,
 th#transfer_destination {
-    width: 12%;
+    width: 9%;
 }
 
 td.bsd-scsp.column-subtotal_transfer_amount,
@@ -153,12 +153,12 @@ th#shipping_transfer_amount {
 
 td.bsd-scsp.column-charge_id,
 th#charge_id {
-    width: 10%;
+    width: 8%;
 }
 
 td.bsd-scsp.column-transfer_id,
 th#transfer_id {
-    width: 11%;
+    width: 8%;
 }
 
 td.bsd-scsp.column-transfer_destination input {
@@ -186,14 +186,14 @@ input#bsd_split_pay_stripe_connect_woo_stripe_connected_account {
 }
 
 .select2-result-repository__title {
-    font-size: 18px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 500;
 }
 
 .select2-result-repository__description {
     font-size: 13px;
     padding-top: 8px;
-    color: #a69797;
+    color: #5a4747;
 }
 
 .select2-results__option--highlighted .select2-result-repository__description {
@@ -658,10 +658,13 @@ input.bsd_spscwtp_input:disabled {
 }
 
 .export-button-wrapper {
-    padding: 0px 12px;
-    margin: 0;
-    line-height: 1.4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: .5rem;
+    position: relative;
     float: right;
+    margin: 11px 0;
 }
 
 .export-button-wrapper a {
@@ -692,6 +695,8 @@ input.bsd_spscwtp_input:disabled {
     padding: 15px 0;
     margin-bottom: 0;
 }
+
+
 
 /* .connect_disconnect_wrapper{
     width: 100%;
@@ -843,19 +848,116 @@ p.bsd-scsp-helper-text.bsd-ps-helper-text.bigger-text {
 }
 
 table.form-table.sync_webhook_table {
+    margin-top: 0;
     margin-left: 0;
-    margin-top: 40px;
+}
+
+
+
+.tab_description {
+    margin-top: 20px;
+}
+
+.grayed-tab {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+#poststuff .section_headings {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 10px 0;
+}
+
+.step2_heading {
+    margin-top: 2px;
+}
+
+#poststuff .section_headings.step2_heading,
+#poststuff .section_headings.step3_heading {
+    padding-top: 30px;
 }
 
 .sync_account_btn_wrapper th {
-    padding: 40px 10px 20px 0;
+    padding: 10px 10px 20px 0;
 }
 
-@media only screen and (min-width: 1400px) {
+.sync_account_btn_wrapper .bsd-spscws-btns:last-child {
+    margin: 0 !important;
+}
+
+.bsd_stripe_select_wrapper {
+    min-width: 470px;
+    max-width: 470px;
+}
+
+.woocommerce-help-tip {
+    color: #666;
+    display: inline-block;
+    font-size: 13px;
+    font-style: normal;
+    height: 16px;
+    line-height: 16px;
+    position: relative;
+    vertical-align: middle;
+    width: 16px;
+}
+
+.woocommerce-help-tip::after {
+    font-family: Dashicons;
+    content: "\f223";
+    font-size: 1.3em;
+    font-weight: 400;
+    font-variant: normal;
+    text-transform: none;
+    line-height: 1;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+    text-indent: 0;
+}
+
+.tooltip {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip .tooltiptext {
+    visibility: hidden;
+    width: 220px;
+    background-color: black;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 5px 0;
+    font-size: 13px;
+    /* Position the tooltip */
+    position: absolute;
+    z-index: 1;
+    bottom: 150%;
+    left: 0;
+    margin-left: -110px;
+}
+
+.tooltip .tooltiptext::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: black transparent transparent transparent;
+}
+
+.tooltip:hover .tooltiptext {
+    visibility: visible;
+}
+
+/* @media only screen and (min-width: 1400px) {
     .form-table.bsd-scsp-settings-table td:nth-child(2) {
         width: 30%;
     }
-}
+} */
 
 /* @media only screen and (max-width: 1900px) {
   #poststuff #post-body.columns-2{ margin-right: 0;}

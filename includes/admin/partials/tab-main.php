@@ -13,6 +13,7 @@ if ( empty( $bsd_sca ) ) {
 } else {
     $get_accounts = $bsd_sca->get_stored_accounts();
 }
+$need_to_gray_tabs = ( $bsd_sca->is_stripe_enabled_and_configured() ? '' : 'grayed-tab' );
 $bsd_spscwt_type = get_option( 'bsd_spscwt_type' );
 $bsd_split_pay_stripe_connect_woo_transfer_percentage = get_option( 'bsd_split_pay_stripe_connect_woo_transfer_percentage' );
 $bsd_spscwt_amount = get_option( 'bsd_spscwt_amount' );
@@ -21,25 +22,15 @@ if ( function_exists( 'bsdwcscsp_fs' ) ) {
     $upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
 }
 ?>
-<div class='bsd-scsp-settings'>
+<div class='bsd-scsp-settings <?php 
+echo $need_to_gray_tabs;
+?>'>
     <input type='hidden' name='tab_name' value='main'>
 	<?php 
 settings_fields( 'bsd_scsp_options_main' );
-?>
-    <h2><?php 
-esc_html_e( 'Split Pay Plugin Settings', 'bsd-split-pay-stripe-connect-woo' );
-?></h2>
-	<?php 
-$text = sprintf( esc_html__( 'The Connected Stripe Account ID should be the Account ID for one of your connected accounts. You can easily onboard connected accounts in the Stripe Dashboard. In the future, we plan to have a simple mechanism for onboarding vendors through the WordPress Dashboard. For questions about how to configure the settings below, please refer to our %sDocumentation%s.', 'bsd-split-pay-stripe-connect-woo' ), '<a href="https://docs.splitpayplugin.com/" target="_blank">', '</a>' );
-$text .= sprintf( ' <a href="%s" target="_blank">%s</a>', esc_url( $upgrade_url ), esc_html__( 'Upgrade Now >', 'bsd-split-pay-stripe-connect-woo' ) );
-if ( !empty( $woocommerce_stripe_settings ) ) {
-    echo '<p>' . wp_kses_post( $text ) . ' </p>';
-}
+$text = sprintf( esc_html__( 'The Connected Stripe Account ID should be the Account ID for one of your connected accounts. For questions about how to configure the settings below, please refer to our %sDocumentation%s.', 'bsd-split-pay-stripe-connect-woo' ), '<a href="https://docs.splitpayplugin.com/" target="_blank">', '</a>' );
+echo '<p>' . wp_kses_post( $text ) . ' </p>';
 /** table started */
-if ( empty( $woocommerce_stripe_settings ) ) {
-    echo sprintf( __( "Please <a href='%s'>connect your Stripe Platform account</a>", 'bsd-split-pay-stripe-connect-woo' ), admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe' ) );
-    return "";
-}
 ?>
     
     <table class="form-table bsd-scsp-settings-table" role="presentation">
@@ -88,9 +79,9 @@ if ( empty( $connected_account_results ) ) {
     ?>
             <tr class="bsd_connect_acc_first_row bsd_connect_acc_id_row" data-crow_index="0">
                 <td>
-                    <div class="bsd_stripe_select_wrapper">
+                    <div class="bsd_stripe_select_wrapper" style="max-width: 470px;min-width: 470px;">
                         <select name="bsd_split_pay_stripe_connect_woo_stripe_connected_account[0]"
-                                id="sspscwsca_select_0" class="sspscwsca_select">
+                                id="sspscwsca_select_0" class="sspscwsca_select" style="width: 420px;">
 							<?php 
     if ( !empty( $get_accounts ) ) {
         ?>
@@ -99,11 +90,19 @@ if ( empty( $connected_account_results ) ) {
         ?></option>
 								<?php 
         foreach ( $get_accounts as $gak ) {
+            $display_option = "";
+            if ( !empty( $gak["bsd_account_name"] ) && isset( $gak["bsd_account_email"] ) && !empty( $gak["bsd_account_email"] ) ) {
+                $display_option .= $gak["bsd_account_name"] . " - " . $gak["bsd_account_email"];
+            } elseif ( !empty( $gak["bsd_account_name"] ) ) {
+                $display_option .= $gak["bsd_account_name"];
+            } else {
+                $display_option .= $gak["bsd_account_id"];
+            }
             ?>
-                                    <option value="<?php 
+                                        <option value="<?php 
             echo $gak["bsd_account_id"];
             ?>"><?php 
-            echo ( empty( $gak["bsd_account_name"] ) ? $gak["bsd_account_id"] : $gak["bsd_account_name"] );
+            echo $display_option;
             ?></option>
 									<?php 
         }
@@ -237,13 +236,13 @@ if ( empty( $connected_account_results ) ) {
         echo $cark;
         ?>">
                     <td>
-                        <div class="bsd_stripe_select_wrapper">
+                        <div class="bsd_stripe_select_wrapper" style="max-width: 470px; min-width: 470px;">
                             <select name="bsd_split_pay_stripe_connect_woo_stripe_connected_account[<?php 
         echo $cark;
         ?>]"
                                     id="sspscwsca_select_<?php 
         echo $cark;
-        ?>" class="sspscwsca_select">
+        ?>" class="sspscwsca_select" style="width: 420px;">
 								<?php 
         if ( !empty( $get_accounts ) ) {
             ?>
@@ -252,13 +251,23 @@ if ( empty( $connected_account_results ) ) {
             ?></option>
 									<?php 
             foreach ( $get_accounts as $gak ) {
+                $display_option = "";
+                if ( !empty( $gak["bsd_account_name"] ) && isset( $gak["bsd_account_email"] ) && !empty( $gak["bsd_account_email"] ) ) {
+                    $display_option .= $gak["bsd_account_name"] . " - " . $gak["bsd_account_email"];
+                } else {
+                    if ( !empty( $gak["bsd_account_name"] ) ) {
+                        $display_option .= $gak["bsd_account_name"];
+                    } else {
+                        $display_option .= $gak["bsd_account_id"];
+                    }
+                }
                 ?>
                                         <option value="<?php 
                 echo $gak["bsd_account_id"];
                 ?>" <?php 
                 echo ( $gak["bsd_account_id"] == $carv["bsd_connected_account_id"] ? "selected='selected'" : "" );
                 ?>><?php 
-                echo ( empty( $gak["bsd_account_name"] ) ? $gak["bsd_account_id"] : $gak["bsd_account_name"] );
+                echo $display_option;
                 ?></option>
 										<?php 
             }
@@ -406,7 +415,7 @@ if ( empty( $connected_account_results ) ) {
 ?>
             <tr class=" multi-account-upgrade-row disabled">
                 <td>
-                    <div class="bsd_stripe_select_wrapper">
+                    <div class="bsd_stripe_select_wrapper" style="min-width: 470px;">
                                     
                                     <span class="select2 select2-container select2-container--default" dir="ltr"
                                           data-select2-id="4" style="width: 205.6px;">

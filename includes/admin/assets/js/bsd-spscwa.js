@@ -67,18 +67,37 @@ $(document).ready(function () {
             type: "post",
             data: data,
             beforeSend: function () {
-
                 $("#sync_webhooks .bsd_loader").show();
                 $("#sync_webhooks").addClass("disabled");
             },
             success: function (response) {
-
-                $(".webhook_response_status_upate td").html("");
                 if (response.success) {
-                    $(".webhook_response_status_upate td").html("✅ Webhook Configured");
-                } else {
-                    $(".webhook_response_status_upate td").html("❌ Reconfigure Webhook");
+
+                    if (response.data.error_messages.test_mode && response.data.error_messages.test_mode.length) {
+                        $(".webhook_response_status_upate td .test_mode_message_wrapper").html("");
+                        response.data.error_messages.test_mode.forEach(element => {
+                            $(".webhook_response_status_upate td .test_mode_message_wrapper").append("❌ Test " + element + "<br/>");
+                        });
+                    }
+                    if (response.data.error_messages.live_mode && response.data.error_messages.live_mode.length) {
+                        $(".webhook_response_status_upate td .live_mode_message_wrapper").html("");
+                        response.data.error_messages.live_mode.forEach(element => {
+                            $(".webhook_response_status_upate td .live_mode_message_wrapper").append("❌ Live " + element + "<br/>");
+                        });
+                    }
+
+
+                    if (response.data.successes.test_mode && response.data.successes.test_mode.length) {
+                        $(".webhook_response_status_upate td .test_mode_message_wrapper").html("");
+                        $(".webhook_response_status_upate td .test_mode_message_wrapper").html("✅ Test Mode Webhook Configured");
+                    }
+                    if (response.data.successes.live_mode && response.data.successes.live_mode.length) {
+                        $(".webhook_response_status_upate td .live_mode_message_wrapper").html("");
+                        $(".webhook_response_status_upate td .live_mode_message_wrapper").html("✅ Live Mode Webhook Configured");
+                    }
+
                 }
+
                 $(".webhook_response_status_upate").removeClass("bsd_hidden");
                 $("#sync_webhooks .bsd_loader").hide();
                 $("#sync_webhooks").removeClass("disabled");
@@ -399,7 +418,7 @@ function fetch_bulk_editor_search_result(search_type = "search", paged = 1) {
 function set_select2() {
     if ($(".sspscwsca_select").length) {
         $('.sspscwsca_select').select2({
-            width: 'element',
+            width: '100%',
             placeholder: "Select",
             allowClear: true,
             templateResult: formatOptions,
@@ -414,7 +433,7 @@ function set_select2() {
             // closeOnSelect: false,
             templateSelection: function (data) {
                 if (data.id !== "") {
-                    return data.text + " - " + data.id;
+                    return data.text;
                 }
                 return data.text;
             }

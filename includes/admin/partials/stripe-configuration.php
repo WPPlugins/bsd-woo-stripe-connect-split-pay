@@ -19,7 +19,8 @@ if(!isset($woocommerce_stripe_settings["enabled"]) || $woocommerce_stripe_settin
 }
 $test_mode = $woocommerce_stripe_settings["testmode"];
 
-$sps_webhook_update = get_option( "sps_webhook_update" );
+$sps_test_webhook_update = get_option( "sps_test_webhook_update", false );
+$sps_webhook_update = get_option( "sps_webhook_update", false );
 
 $upgrade_url = BSD_SCSP_PLUGIN_UPGRADE_URL;
 
@@ -54,28 +55,25 @@ if($test_mode == "yes"){
 }else{
     $stripe_api_keys_link = "https://dashboard.stripe.com/apikeys";
 }
-
-
-
+$tab_url = admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings&tab=main' );
 ?>
 <div class='bsd-scsp-settings'>
     <input type='hidden' name='tab_name' value='stripe-configuration'>
 	<?php
 	    settings_fields( 'spp_stripe_configuration_options' );
 	?>
-    <h2><?php esc_html_e( 'Stripe Configuration Settings', 'bsd-split-pay-stripe-connect-woo' ); ?></h2>
+
+    <h2 class="section_headings"><?php esc_html_e('Step 1 - Configure API Keys', 'bsd-split-pay-stripe-connect-woo' ); ?></h2>
     <p>
-        <?php _e( 'The <a href="'.$stripe_api_keys_link.'" target="_blank">API keys</a> used for Transfers must be from the same Stripe account processing your transactions with the <a href="'.$woo_stripe_settings_url.'">WooCommerce Stripe Payment Gateway</a> plugin.', 'bsd-split-pay-stripe-connect-woo' ); ?> 
+        <?php _e( 'The <a href="'.$stripe_api_keys_link.'" target="_blank">API keys</a> used for Transfers must be from the Stripe Platform account connected to the <a href="'.$woo_stripe_settings_url.'" target="_blank">WooCommerce Stripe Payment Gateway</a> plugin. Read our <a href="https://docs.splitpayplugin.com/getting-started/quick-start" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ); ?> 
     </p>
     
-
-
     <div class="form-table keys_table_wrapper">
                 
         <table class="keys_table">
+           
             <tr>
                 <td>
-
                     <div class="form-block-row">
                         <label for="stripe_test_api_public_key"><?php esc_html_e('Stripe Test Publishable Key', 'bsd-split-pay-stripe-connect-woo' ); ?></label>
                         <div class="form-block-field">
@@ -83,21 +81,7 @@ if($test_mode == "yes"){
                                 placeholder="<?php esc_html_e('Stripe Test Publishable Key', 'bsd-split-pay-stripe-connect-woo' ); ?>" value="<?php echo esc_attr($stripe_test_api_public_key); ?>"/>
                         </div>
                     </div>
-
                 </td>
-                <td>
-
-                    <div class="form-block-row">
-                        <label for="stripe_api_public_key"><?php esc_html_e('Stripe Live Publishable Key', 'bsd-split-pay-stripe-connect-woo' ); ?></label>
-                        <div class="form-block-field">
-                            <input type="text" name="stripe_api_public_key" id="stripe_api_public_key"
-                                placeholder="<?php esc_html_e('Stripe Live Publishable Key', 'bsd-split-pay-stripe-connect-woo' ); ?>" value="<?php echo esc_attr($stripe_api_public_key); ?>"/>
-                        </div>
-                    </div>
-
-                </td>
-            </tr>
-            <tr>
                 <td>
 
                     <div class="form-block-row">
@@ -108,6 +92,18 @@ if($test_mode == "yes"){
                         </div>
                     </div>
 
+                </td>
+                
+            </tr>
+            <tr>
+                <td>
+                    <div class="form-block-row">
+                        <label for="stripe_api_public_key"><?php esc_html_e('Stripe Live Publishable Key', 'bsd-split-pay-stripe-connect-woo' ); ?></label>
+                        <div class="form-block-field">
+                            <input type="text" name="stripe_api_public_key" id="stripe_api_public_key"
+                                placeholder="<?php esc_html_e('Stripe Live Publishable Key', 'bsd-split-pay-stripe-connect-woo' ); ?>" value="<?php echo esc_attr($stripe_api_public_key); ?>"/>
+                        </div>
+                    </div>
                 </td>
                 <td>
 
@@ -136,6 +132,7 @@ if($test_mode == "yes"){
     <?php 
         $is_all_sca_fetched = get_option( 'is_all_sca_fetched', false );
     ?>
+    <h2 class="section_headings step2_heading"><?php esc_html_e('Step 2 - Sync Webhook for Transfer Events', 'bsd-split-pay-stripe-connect-woo' ); ?></h2>
 
     <table class="form-table sync_webhook_table" role="presentation">
         <tbody>
@@ -155,18 +152,38 @@ if($test_mode == "yes"){
                     <p class="bsd-scsp-helper-text"><?php esc_html_e( 'Adds the Transfer events to the WooCommerce webhook endpoint automatically (WooCommerce Stripe Payment Gateway plugin).', 'bsd-split-pay-stripe-connect-woo' ) ?></p>
                 </td>
             </tr>
-            <tr class="webhook_response_status_upate <?php echo (empty($sps_webhook_update))? "bsd_hidden":""; ?>">
+            <tr class="webhook_response_status_upate <?php /* echo (empty($sps_test_webhook_update))? "bsd_hidden":""; */ ?>">
                 <td colspan="2">
-                    <?php 
-                        if($sps_webhook_update){
-                            echo"✅ "; esc_html_e( 'Webhook Configured', 'bsd-split-pay-stripe-connect-woo' );
-                        }else{
-                            echo "❌ "; esc_html_e( 'Reconfigure Webhook', 'bsd-split-pay-stripe-connect-woo' );   
-                        }
-                    ?>
+                    <p class="test_mode_message_wrapper">
+                        <?php 
+                            if($sps_test_webhook_update == "1"){
+                                echo"✅ "; esc_html_e( 'Test Mode Webhook Configured', 'bsd-split-pay-stripe-connect-woo' );
+                            }else{
+                                echo "❌ "; esc_html_e( 'Reconfigure Test Mode Webhook', 'bsd-split-pay-stripe-connect-woo' );   
+                            }
+                        ?>
+                    </p>
+                    <p class="live_mode_message_wrapper">
+                        <?php 
+                            if($sps_webhook_update == "1"){
+                                echo"✅ "; esc_html_e( 'Live Mode Webhook Configured', 'bsd-split-pay-stripe-connect-woo' );
+                            }else{
+                                echo "❌ "; esc_html_e( 'Reconfigure Live Mode Webhook', 'bsd-split-pay-stripe-connect-woo' );   
+                            }
+                        ?>
+                    </p>
                 </td>
                 
             </tr>
+
+        
+        </tbody>
+    </table>
+
+    <h2 class="section_headings step3_heading"><?php esc_html_e('Step 3 - Sync Stripe Connected Accounts', 'bsd-split-pay-stripe-connect-woo' ); ?></h2>
+
+    <table class="form-table sync_webhook_table" role="presentation">
+        <tbody>
 
             <tr class="sync_account_btn_wrapper">
                 <th scope="row">
@@ -187,21 +204,23 @@ if($test_mode == "yes"){
                                         </span>
                             <img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/loader.gif" alt="loader" class="bsd_loader"/>
                         </a>
-                        <style>
-                            .bsd-spscws-btns {
-                                margin-bottom: 10px !important;
-                            }
-                        </style>
+                        
                         <?php
                     }
                     ?>
                 </th>
+                <style>
+                    .bsd-spscws-btns {
+                        margin-bottom: 10px !important;
+                    }
+                </style>
                 <td>
-                    <p class="bsd-scsp-helper-text"><?php esc_html_e( 'Syncing allows you to search Connected Stripe accounts by Account Name or ID.', 'bsd-split-pay-stripe-connect-woo' ) ?></p>
+                    <p class="bsd-scsp-helper-text"><?php esc_html_e( 'Syncing allows you to search Connected Stripe accounts by Account Name or ID. This may take more than 30 seconds. Do not refresh the page.', 'bsd-split-pay-stripe-connect-woo' ) ?></p>
                 </td>
             </tr>
             
         </tbody>
     </table>
-    
+
+    <h2 class="section_headings step4_heading"><?php esc_html_e('Step 4 - Configure', 'bsd-split-pay-stripe-connect-woo' ); ?> <a href="<?php echo $tab_url; ?>" target="_blank"><?php esc_html_e('Transfer Settings', 'bsd-split-pay-stripe-connect-woo' ); ?></a></h2>
 </div>
