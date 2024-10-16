@@ -591,8 +591,10 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                 }
                 if ( empty( $_bsd_spscwt_product_connected_account ) ) {
                     $data_array[$product_id]['transfer_level'] = 'global';
-                    $data_array[$product_id]['global_tax'] = $product_wise_taxes[$product_id];
-                    /** tax starts */
+                    if ( isset( $product_wise_taxes[$product_id][0] ) ) {
+                        $data_array[$product_id]['global_tax'] = $data_array[$product_id]['global_tax'] + $product_wise_taxes[$product_id][0];
+                        /** tax starts */
+                    }
                 } else {
                     $data_array[$product_id]['transfer_level'] = 'product';
                     // if($data_array[$product_id]["product_type"] == "simple"){
@@ -633,14 +635,11 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                         // shipping
                         $global_shipping_amount = $global_shipping_amount + $data_array[$dak]['product_shipping_cost'];
                         /** tax start */
-                        $tax = 0;
                         if ( !empty( $data_array[$dak]['global_tax'] ) ) {
                             \WC_Stripe_Logger::log( $this->log_prefix . ': data_array global_tax ' . print_r( $data_array[$dak]['global_tax'], true ) );
-                            foreach ( $data_array[$dak]['global_tax'] as $gtk ) {
-                                $tax = $tax + $gtk;
-                            }
+                            $global_tax = $global_tax + $data_array[$dak]['global_tax'];
                         }
-                        $data_array['global_tax_total'] = $global_tax + $tax;
+                        $data_array['global_tax_total'] = $global_tax;
                         /** tax end */
                     } else {
                         if ( !empty( $fixed_cart_percentage_discounted_amount ) ) {

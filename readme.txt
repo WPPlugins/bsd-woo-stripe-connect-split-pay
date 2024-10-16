@@ -4,7 +4,7 @@ Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.7
-Stable tag: 3.4.9
+Stable tag: 3.5.0
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -145,7 +145,7 @@ Yes, the Transfers tab in the WordPress Dashboard provides a summary of all spli
 
 == Changelog ==
 
-= 3.4.9 = 
+= 3.5.0 = 
 * Tax handling improvements. 
 
 See our full changelog in our [documentation](https://docs.splitpayplugin.com/support/changelog). 

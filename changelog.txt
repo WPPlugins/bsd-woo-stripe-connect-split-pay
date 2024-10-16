@@ -1,3 +1,6 @@
+= 3.4.9 = 
+* Tax handling improvements. 
+
 = 3.4.8 = 
 * Major bug fixes and improvements.
 * Reconfiguration of API key approach due to changes in WooCommerce Stripe Payment Gateway plugin.

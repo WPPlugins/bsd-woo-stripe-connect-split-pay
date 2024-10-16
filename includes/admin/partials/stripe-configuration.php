@@ -34,20 +34,21 @@ $stripe_test_api_secret_key   = get_option( "stripe_test_api_secret_key", false 
 $stripe_api_public_key   = get_option( "stripe_api_public_key", false );
 $stripe_api_secret_key   = get_option( "stripe_api_secret_key", false );
 if(!empty($stripe_test_api_public_key)){
-    $total_string_length = max(strlen( $stripe_test_api_public_key ) - 70, 15);
+    // $total_string_length = max(strlen( $stripe_test_api_public_key ) - 70, 15);
+    $total_string_length = 10;
     $stripe_test_api_public_key = substr($stripe_test_api_public_key, 0, 10) . str_repeat("*", $total_string_length) . substr($stripe_test_api_public_key, -2) ;
 }
 if(!empty($stripe_test_api_secret_key)){
-    $total_string_length = max(strlen( $stripe_test_api_secret_key ) - 70, 15);
+    $total_string_length = 10;
     $stripe_test_api_secret_key = substr($stripe_test_api_secret_key, 0, 10) . str_repeat("*", $total_string_length) . substr($stripe_test_api_secret_key, -2) ;
 }
 
 if(!empty($stripe_api_public_key)){
-    $total_string_length = max(strlen( $stripe_api_public_key ) - 70, 15);
+    $total_string_length = 10;
     $stripe_api_public_key = substr($stripe_api_public_key, 0, 10) . str_repeat("*", $total_string_length) . substr($stripe_api_public_key, -2) ;
 }
 if(!empty($stripe_api_secret_key)){
-    $total_string_length = max(strlen( $stripe_api_secret_key ) - 70, 15);
+    $total_string_length = 10;
     $stripe_api_secret_key = substr($stripe_api_secret_key, 0, 10) . str_repeat("*", $total_string_length) . substr($stripe_api_secret_key, -2) ;
 }
 if($test_mode == "yes"){
