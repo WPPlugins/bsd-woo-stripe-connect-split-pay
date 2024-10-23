@@ -1,3 +1,6 @@
+= 3.5.0 = 
+* Tax handling improvements. 
+
 = 3.4.9 = 
 * Tax handling improvements. 
 
