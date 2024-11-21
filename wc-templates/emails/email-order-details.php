@@ -18,7 +18,7 @@
 defined( 'ABSPATH' ) || exit;
 global $email_obj;
 $email_obj = $email;
-require_once BSD_SCSP_PLUGIN_INCLUDES . '/admin/list-tables/class-bsd-split-pay-stripe-connect-woo-table-transfers.php';
+require_once SPP_PLUGIN_INCLUDES . '/admin/list-tables/class-bsd-split-pay-stripe-connect-woo-table-transfers.php';
 $bsd_scsp_list_table = new \BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\BSD_SCSP_List_Table_Transfers();
 $stripe_mode         = $bsd_scsp_list_table->get_stripe_mode();
 

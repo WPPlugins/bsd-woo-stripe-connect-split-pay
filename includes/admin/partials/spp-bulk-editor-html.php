@@ -11,11 +11,11 @@ $args = array(
     'hide_empty' => false,
 );
 $product_categories = get_terms( $args );
-$upgrade_url = BSD_SCSP_PLUGIN_UPGRADE_URL;
+$upgrade_url = SPP_PLUGIN_UPGRADE_URL;
 if ( function_exists( 'bsdwcscsp_fs' ) ) {
     $upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
 }
-$image_path = BSD_SCSP_PLUGIN_ASSETS . '/spp-bulk-editor.png';
+$image_path = SPP_PLUGIN_ASSETS . '/spp-bulk-editor.png';
 ?>
 	<section>
 		<h1><?php 

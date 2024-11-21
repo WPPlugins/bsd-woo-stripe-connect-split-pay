@@ -21,7 +21,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             add_action( 'woocommerce_api_wc_stripe', array($this, 'check_for_webhook'), 9 );
             if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
                 // Add account link to plugin links
-                add_filter( 'plugin_action_links_' . BSD_SCSP_PLUGIN_BASE_NAME, array($this, 'bsd_scsp_plugin_links') );
+                add_filter( 'plugin_action_links_' . SPP_PLUGIN_BASE_NAME, array($this, 'bsd_scsp_plugin_links') );
             }
             // Add Documentation link to plugin row meta
             add_filter(
@@ -56,7 +56,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
 
         public function spp_hpos_declare_compatibility() {
             if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
-                \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', BSD_SCSP_PLUGIN_MAIN_FILE_PATH, true );
+                \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', SPP_PLUGIN_MAIN_FILE_PATH, true );
             }
         }
 
@@ -123,7 +123,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             if ( empty( $bsd_migration ) ) {
                 global $wpdb;
                 $table_prefix = $wpdb->prefix;
-                $table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
+                $table_name = $table_prefix . SPP_CONNECTED_ID_TABLE;
                 $connected_account_query = 'select * from ' . $table_name . ' order by bsd_connected_id asc limit 1 ';
                 $connected_account_results = $wpdb->get_results( $connected_account_query, ARRAY_A );
                 $first_connected_acc_id = '';
@@ -205,7 +205,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
          *
          */
         public function plugin_row_meta( $plugin_meta, $plugin_file ) {
-            if ( BSD_SCSP_PLUGIN_BASE_NAME === $plugin_file ) {
+            if ( SPP_PLUGIN_BASE_NAME === $plugin_file ) {
                 $row_meta = array(
                     'docs' => '<a href="https://docs.splitpayplugin.com" aria-label="' . esc_attr( __( 'View Documentation', 'bsd-split-pay-stripe-connect-woo' ) ) . '" target="_blank">' . __( 'Documentation', 'bsd-split-pay-stripe-connect-woo' ) . '</a>',
                 );
@@ -246,7 +246,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
          */
         public function bsd_product_data_fields( $product_data_tabs ) {
             ob_start();
-            require BSD_SCSP_PLUGIN_DIR . '/includes/admin/partials/bsd-simple-product-table.php';
+            require SPP_PLUGIN_DIR . '/includes/admin/partials/bsd-simple-product-table.php';
             $variable_product_data_html = ob_get_clean();
             echo $variable_product_data_html;
         }
@@ -274,7 +274,9 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     }
                 }
             }
+            $prod_valid_connected_account = apply_filters( 'spp_before_save_product_accounts', $prod_valid_connected_account, $post_id );
             update_post_meta( $post_id, '_bsd_spscwt_product_connected_account', $prod_valid_connected_account );
+            $_bsd_spscwt_product_type = apply_filters( 'spp_before_save_product_types', $_bsd_spscwt_product_type, $post_id );
             if ( empty( $_bsd_spscwt_product_type ) ) {
                 delete_post_meta( $post_id, '_bsd_spscwt_product_type' );
                 delete_post_meta( $post_id, '_stripe_connect_split_pay_transfer_percentage' );
@@ -282,16 +284,19 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             } else {
                 update_post_meta( $post_id, '_bsd_spscwt_product_type', $_bsd_spscwt_product_type );
             }
+            $transfer_percentage = apply_filters( 'spp_before_save_product_transfer_percentage', $transfer_percentage, $post_id );
             if ( $transfer_percentage === null ) {
                 delete_post_meta( $post_id, '_stripe_connect_split_pay_transfer_percentage' );
             } else {
                 update_post_meta( $post_id, '_stripe_connect_split_pay_transfer_percentage', $transfer_percentage );
             }
+            $_bsd_spscwt_product_amount = apply_filters( 'spp_before_save_product_transfer_amount', $_bsd_spscwt_product_amount, $post_id );
             if ( empty( $_bsd_spscwt_product_amount ) ) {
                 delete_post_meta( $post_id, '_bsd_spscwt_product_amount' );
             } else {
                 update_post_meta( $post_id, '_bsd_spscwt_product_amount', $_bsd_spscwt_product_amount );
             }
+            $_bsd_spscwt_shipping_type = apply_filters( 'spp_before_save_product_shipping_transfer_type', $_bsd_spscwt_shipping_type, $post_id );
             /* Shipping */
             if ( empty( $_bsd_spscwt_shipping_type ) ) {
                 delete_post_meta( $post_id, '_bsd_spscwt_shipping_type' );
@@ -300,11 +305,13 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             } else {
                 update_post_meta( $post_id, '_bsd_spscwt_shipping_type', $_bsd_spscwt_shipping_type );
             }
+            $transfer_shipping_percentage = apply_filters( 'spp_before_save_product_shipping_transfer_percentage', $transfer_shipping_percentage, $post_id );
             if ( $transfer_shipping_percentage === null ) {
                 delete_post_meta( $post_id, '_bsd_prod_shipping_percentage' );
             } else {
                 update_post_meta( $post_id, '_bsd_prod_shipping_percentage', $transfer_shipping_percentage );
             }
+            $_bsd_spscwt_shipping_amount = apply_filters( 'spp_before_save_product_shipping_transfer_amount', $_bsd_spscwt_shipping_amount, $post_id );
             if ( empty( $_bsd_spscwt_shipping_amount ) ) {
                 delete_post_meta( $post_id, '_bsd_spscwt_shipping_amount' );
             } else {
@@ -394,7 +401,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         private function calculate_transfer_amount( $order_id, $default_percentage, $data_keys ) {
             global $wpdb;
             $table_prefix = $wpdb->prefix;
-            $table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
+            $table_name = $table_prefix . SPP_CONNECTED_ID_TABLE;
             $total_transfer_amount = 0;
             $order = wc_get_order( $order_id );
             $ordered_items = $order->get_items();
@@ -475,6 +482,12 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             \WC_Stripe_Logger::log( $this->log_prefix . ': all_taxes_array ' . print_r( $all_taxes_array, true ) );
             $product_wise_taxes = array();
             foreach ( $ordered_items as $item ) {
+                if ( function_exists( 'wc_pb_is_bundled_order_item' ) ) {
+                    $is_bundle = wc_pb_is_bundled_order_item( $item );
+                    if ( $is_bundle ) {
+                        continue;
+                    }
+                }
                 $product = $item->get_product();
                 $get_taxes = $item->get_taxes();
                 \WC_Stripe_Logger::log( $this->log_prefix . ': get_taxes ' . print_r( $get_taxes, true ) );
@@ -529,6 +542,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                         }
                     }
                 }
+                $product_wise_shipping_cost = $order->get_item_shipping_amount( $item );
                 \WC_Stripe_Logger::log( $this->log_prefix . ': product_wise_shipping_cost ' . print_r( $product_wise_shipping_cost, true ) );
                 $data_array[$product_id]['product_id'] = $product_id;
                 $data_array[$product_id]['single_product_original_price'] = $product_price;
@@ -673,6 +687,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                         $data_array[$dak]['transfer_amount_account_wise'][$dtak] = array(
                                             'product_id'                           => $dav['product_id'],
                                             'connected_acc_id'                     => $dtav,
+                                            'product_discounted_price_x_qty'       => $dav['product_discounted_price_x_qty'],
                                             'product_discounted_price_x_qty_total' => $product_discounted_price_x_qty_total,
                                             'transfer_type'                        => $dav['transfer_type'][$dtak],
                                             'transfer_percentage_or_amount'        => $dav['transfer_percentage'][$dtak],
@@ -699,6 +714,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                             $data_array[$dak]['transfer_amount_account_wise'][$dtak] = array(
                                                 'product_id'                           => $dav['product_id'],
                                                 'connected_acc_id'                     => $dtav,
+                                                'product_discounted_price_x_qty'       => $dav['product_discounted_price_x_qty'],
                                                 'product_discounted_price_x_qty_total' => $product_discounted_price_x_qty_total,
                                                 'transfer_type'                        => $dav['transfer_type'][$dtak],
                                                 'transfer_percentage_or_amount'        => $transfer_amount_x_qty,
@@ -715,7 +731,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                     if ( $dav['transfer_shipping_type'][$dtak] == 'percentage' && !empty( $dav['transfer_shipping_percentage'][$dtak] ) ) {
                                         $percentage_shipping_amount = $dav['transfer_shipping_percentage'][$dtak] / 100;
                                         $transfer_product_shipping_cost = $percentage_shipping_amount * $data_array[$dak]['product_original_shipping_cost'];
-                                        if ( !empty( $transfer_product_shipping_cost ) && $transfer_product_shipping_cost < $data_array[$dak]['product_shipping_cost'] ) {
+                                        if ( !empty( $transfer_product_shipping_cost ) && $transfer_product_shipping_cost <= $data_array[$dak]['product_shipping_cost'] ) {
                                             $data_array[$dak]['transfer_shipping_amount_account_wise'][$dtak] = array(
                                                 'product_id'                     => $dav['product_id'],
                                                 'connected_acc_id'               => $dtav,
@@ -1074,7 +1090,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
         private function transfer_to_account( $request_body ) {
             global $wpdb;
             $table_prefix = $wpdb->prefix;
-            $table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
+            $table_name = $table_prefix . SPP_CONNECTED_ID_TABLE;
             $result_message = null;
             $success = false;
             $transfer = $paymentIntent = array();
@@ -1443,7 +1459,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 'stripe_account' => $sptavv['connected_acc_id'],
                                             ) );
                                         }
-                                        if ( $sptavv['product_type'] == 'simple' ) {
+                                        if ( $sptavv['product_type'] == 'simple' || $sptavv['product_type'] == 'bundle' ) {
                                             if ( $sptavv['transfer_type'] == 'percentage' ) {
                                                 $other_transfer_info[$index]['transfer_type'] = '8';
                                                 // 8 stands for simple product percentage transfer
@@ -1461,6 +1477,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                             }
                                         }
                                         $other_transfer_info[$index]['entered_transfer_value'] = $sptavv['transfer_percentage_or_amount'];
+                                        $other_transfer_info[$index]['product_price'] = $sptavv['product_discounted_price_x_qty'];
                                         if ( $transfer_taxes == '1' ) {
                                             $other_transfer_info[$index]['account_wise_tax'] = $sptavv['account_wise_tax'];
                                             $other_transfer_info[$index]['tax_transfer_type'] = $tax_transfer_type;
@@ -1745,6 +1762,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                         }
                                         $other_transfer_info[$shipping_index]['entered_transfer_value'] = $sptavv['transfer_percentage_or_amount'];
                                         $other_transfer_info[$shipping_index]['account_wise_tax'] = 0;
+                                        $other_transfer_info[$shipping_index]['total_shipping_cost'] = $sptavv['product_original_shipping_cost'];
                                         \WC_Stripe_Logger::log( $this->log_prefix . ': shipping acc_wise - transfer ' . print_r( $shipping_transfer[$shipping_index], true ) );
                                         // \WC_Stripe_Logger::log($this->log_prefix . ': shipping acc_wise - transfer PaymentIntent ' . print_r($paymentIntent[$shipping_index], true));
                                     } catch ( Exception $e ) {
@@ -1887,6 +1905,9 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     if ( isset( $other_transfer_info[$trk]['total_global_transfer_amount'] ) && !empty( $other_transfer_info[$trk]['total_global_transfer_amount'] ) ) {
                         $item_total = $other_transfer_info[$trk]['total_global_transfer_amount'];
                     }
+                    if ( isset( $other_transfer_info[$trk]['product_price'] ) && !empty( $other_transfer_info[$trk]['product_price'] ) ) {
+                        $item_total = $other_transfer_info[$trk]['product_price'];
+                    }
                     if ( isset( $other_transfer_info[$trk]['global_tax_total'] ) && !empty( $other_transfer_info[$trk]['global_tax_total'] ) ) {
                         $item_tax_total = $other_transfer_info[$trk]['global_tax_total'];
                     }
@@ -1951,6 +1972,9 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     if ( isset( $other_transfer_info[$trk]['total_transfer_global_shipping_amount'] ) && !empty( $other_transfer_info[$trk]['total_transfer_global_shipping_amount'] ) ) {
                         $item_total = $other_transfer_info[$trk]['total_transfer_global_shipping_amount'];
                     }
+                    if ( isset( $other_transfer_info[$trk]['total_shipping_cost'] ) && !empty( $other_transfer_info[$trk]['total_shipping_cost'] ) ) {
+                        $item_total = $other_transfer_info[$trk]['total_shipping_cost'];
+                    }
                     if ( isset( $other_transfer_info[$trk]['total_shipping_tax'] ) && !empty( $other_transfer_info[$trk]['total_shipping_tax'] ) ) {
                         $item_tax_total = $other_transfer_info[$trk]['total_shipping_tax'];
                     }
@@ -2014,7 +2038,7 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
 
         public function bsd_variable_product_fields( $loop, $variation_data, $variation ) {
             ob_start();
-            require BSD_SCSP_PLUGIN_DIR . '/includes/admin/partials/bsd-variable-product-table.php';
+            require SPP_PLUGIN_DIR . '/includes/admin/partials/bsd-variable-product-table.php';
             $variable_product_data_html = ob_get_clean();
             echo $variable_product_data_html;
         }
@@ -2038,7 +2062,9 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                     }
                 }
             }
+            $prod_valid_connected_account = apply_filters( 'spp_before_save_variable_product_accounts', $prod_valid_connected_account, $variation_id );
             update_post_meta( $variation_id, '_bsd_spscwt_product_connected_account', $prod_valid_connected_account );
+            $_bsd_spscwt_product_type = apply_filters( 'spp_before_save_variable_product_types', $_bsd_spscwt_product_type, $variation_id );
             if ( empty( $_bsd_spscwt_product_type ) ) {
                 delete_post_meta( $variation_id, '_bsd_spscwt_product_type' );
                 delete_post_meta( $variation_id, '_stripe_connect_split_pay_transfer_percentage' );
@@ -2046,16 +2072,19 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             } else {
                 update_post_meta( $variation_id, '_bsd_spscwt_product_type', $_bsd_spscwt_product_type );
             }
+            $transfer_percentage = apply_filters( 'spp_before_save_variable_product_transfer_percentage', $transfer_percentage, $variation_id );
             if ( $transfer_percentage === null ) {
                 delete_post_meta( $variation_id, '_stripe_connect_split_pay_transfer_percentage' );
             } else {
                 update_post_meta( $variation_id, '_stripe_connect_split_pay_transfer_percentage', $transfer_percentage );
             }
+            $_bsd_spscwt_product_amount = apply_filters( 'spp_before_save_variable_product_transfer_amount', $_bsd_spscwt_product_amount, $variation_id );
             if ( empty( $_bsd_spscwt_product_amount ) ) {
                 delete_post_meta( $variation_id, '_bsd_spscwt_product_amount' );
             } else {
                 update_post_meta( $variation_id, '_bsd_spscwt_product_amount', $_bsd_spscwt_product_amount );
             }
+            $_bsd_spscwt_shipping_type = apply_filters( 'spp_before_save_variable_product_shipping_transfer_type', $_bsd_spscwt_shipping_type, $variation_id );
             /* shipping */
             if ( empty( $_bsd_spscwt_shipping_type ) ) {
                 delete_post_meta( $variation_id, '_bsd_spscwt_shipping_type' );
@@ -2064,11 +2093,13 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
             } else {
                 update_post_meta( $variation_id, '_bsd_spscwt_shipping_type', $_bsd_spscwt_shipping_type );
             }
+            $_bsd_prod_shipping_percentage = apply_filters( 'spp_before_save_variable_product_shipping_transfer_percentage', $_bsd_prod_shipping_percentage, $variation_id );
             if ( $_bsd_prod_shipping_percentage === null ) {
                 delete_post_meta( $variation_id, '_bsd_prod_shipping_percentage' );
             } else {
                 update_post_meta( $variation_id, '_bsd_prod_shipping_percentage', $_bsd_prod_shipping_percentage );
             }
+            $_bsd_prod_shipping_amount = apply_filters( 'spp_before_save_variable_product_shipping_transfer_amount', $_bsd_prod_shipping_amount, $variation_id );
             if ( empty( $_bsd_prod_shipping_amount ) ) {
                 delete_post_meta( $variation_id, '_bsd_prod_shipping_amount' );
             } else {

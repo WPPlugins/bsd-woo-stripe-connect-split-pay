@@ -18,12 +18,15 @@
 defined( 'ABSPATH' ) || exit;
 global $email_obj;
 // \WC_Stripe_Logger::log( ': email-order-items-args ' . print_r( $args, true ) );
-require_once BSD_SCSP_PLUGIN_INCLUDES . '/admin/list-tables/class-bsd-split-pay-stripe-connect-woo-table-transfers.php';
+require_once SPP_PLUGIN_INCLUDES . '/admin/list-tables/class-bsd-split-pay-stripe-connect-woo-table-transfers.php';
 $bsd_scsp_list_table = new \BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\BSD_SCSP_List_Table_Transfers();
 $stripe_mode         = $bsd_scsp_list_table->get_stripe_mode();
 
 $text_align  = is_rtl() ? 'right' : 'left';
 $margin_side = is_rtl() ? 'left' : 'right';
+
+$transfer_taxes = get_option( 'transfer_taxes', false );
+
 foreach ( $items as $item_id => $item ) :
 	$product       = $item->get_product();
 	$sku           = '';
@@ -168,7 +171,7 @@ foreach ( $items as $item_id => $item ) :
 		}
 	}
 
-	if ( isset( $email_obj->transfer_data ) ) {
+	if ( isset( $email_obj->transfer_data ) && $transfer_taxes == '1' ) {
 
 		$transfer_account = $email_obj->transfer_data;
 		foreach ( $transfer_account['product_transfer'] as $transfer_detail ) {

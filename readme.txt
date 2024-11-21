@@ -4,7 +4,7 @@ Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.7
-Stable tag: 3.5.1
+Stable tag: 3.5.2
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -35,7 +35,7 @@ The following plugins are required to use the Split Pay Plugin:
 ## 💱 CURRENCY AGNOSTIC
 * Sell with any currency supported by Stripe + WooCommerce. The calculations all happen in the background, regardless of the selected store currency. 
 
-**PRO Features**
+## PRO Features
 
 ## 🔀 SPLIT PAYMENTS ACROSS MULTIPLE CONNECTED ACCOUNTS
 * Split payments across multiple vendors, suppliers, or service providers. Just onboard their Stripe account to your platform and configure their transfer amount in the plugin settings. 
@@ -145,9 +145,11 @@ Yes, the Transfers tab in the WordPress Dashboard provides a summary of all spli
 
 == Changelog ==
 
-= 3.5.1 = 
-* Shipping tax handling improvements. 
-* Update Freemius SDK. 
+= 3.5.2 = 
+* WooCommerce Bundles plugin now supported. 
+* Developer-friendly Actions/Filters added. 
+* Tax transfer bugfix and email issue. 
+* Warning add for non-supported 3rd party product types. 
 
 See our full changelog in our [documentation](https://docs.splitpayplugin.com/support/changelog). 
 

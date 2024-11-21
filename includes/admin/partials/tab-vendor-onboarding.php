@@ -2,7 +2,7 @@
 
 // phpcs:ignoreFile
 $woocommerce_stripe_settings = get_option( "woocommerce_stripe_settings" );
-$upgrade_url = BSD_SCSP_PLUGIN_UPGRADE_URL;
+$upgrade_url = SPP_PLUGIN_UPGRADE_URL;
 if ( function_exists( 'bsdwcscsp_fs' ) ) {
     $upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
 }

@@ -22,7 +22,7 @@ $test_mode = $woocommerce_stripe_settings["testmode"];
 $sps_test_webhook_update = get_option( "sps_test_webhook_update", false );
 $sps_webhook_update = get_option( "sps_webhook_update", false );
 
-$upgrade_url = BSD_SCSP_PLUGIN_UPGRADE_URL;
+$upgrade_url = SPP_PLUGIN_UPGRADE_URL;
 
 if ( function_exists( 'bsdwcscsp_fs' ) ) {
 	$upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
@@ -145,7 +145,7 @@ $tab_url = admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings&
                                 <span>
                                     <?php esc_html_e( 'Sync Webhook', 'bsd-split-pay-stripe-connect-woo' ); ?>
                                 </span>
-                        <img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/loader.gif" alt="loader" class="bsd_loader"/>
+                        <img src="<?php echo SPP_PLUGIN_URI; ?>assets/loader.gif" alt="loader" class="bsd_loader"/>
                     </a>
                     
                 </th>
@@ -193,7 +193,7 @@ $tab_url = admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings&
                                 <span id="sync_btn_text">
                                     <?php esc_html_e( 'Sync Stripe Connected Accounts', 'bsd-split-pay-stripe-connect-woo' ); ?>
                                 </span>
-                        <img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/loader.gif" alt="loader" class="bsd_loader"/>
+                        <img src="<?php echo SPP_PLUGIN_URI; ?>assets/loader.gif" alt="loader" class="bsd_loader"/>
                     </a>
                     <?php
                     if ( $is_all_sca_fetched ) {
@@ -203,7 +203,7 @@ $tab_url = admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings&
                                         <span id="csync_btn_text">
                                             <?php esc_html_e( 'Clear Synced Stripe Data', 'bsd-split-pay-stripe-connect-woo' ); ?>
                                         </span>
-                            <img src="<?php echo BSD_SCSP_PLUGIN_URI; ?>assets/loader.gif" alt="loader" class="bsd_loader"/>
+                            <img src="<?php echo SPP_PLUGIN_URI; ?>assets/loader.gif" alt="loader" class="bsd_loader"/>
                         </a>
                         
                         <?php

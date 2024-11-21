@@ -3,7 +3,7 @@
 // phpcs:ignoreFile
 global $bsd_sca, $wpdb;
 $table_prefix = $wpdb->prefix;
-$table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
+$table_name = $table_prefix . SPP_CONNECTED_ID_TABLE;
 $connected_account_query = "select * from " . $table_name . " ";
 $connected_account_results = $wpdb->get_results( $connected_account_query, ARRAY_A );
 $woocommerce_stripe_settings = get_option( "woocommerce_stripe_settings" );
@@ -13,11 +13,13 @@ if ( empty( $bsd_sca ) ) {
 } else {
     $get_accounts = $bsd_sca->get_stored_accounts();
 }
+$level = 'global';
+$get_accounts = apply_filters( "spp_get_stored_accounts", $get_accounts, $level );
 $need_to_gray_tabs = ( $bsd_sca->is_stripe_enabled_and_configured() ? '' : 'grayed-tab' );
 $bsd_spscwt_type = get_option( 'bsd_spscwt_type' );
 $bsd_split_pay_stripe_connect_woo_transfer_percentage = get_option( 'bsd_split_pay_stripe_connect_woo_transfer_percentage' );
 $bsd_spscwt_amount = get_option( 'bsd_spscwt_amount' );
-$upgrade_url = BSD_SCSP_PLUGIN_UPGRADE_URL;
+$upgrade_url = SPP_PLUGIN_UPGRADE_URL;
 if ( function_exists( 'bsdwcscsp_fs' ) ) {
     $upgrade_url = bsdwcscsp_fs()->get_upgrade_url();
 }
@@ -26,7 +28,7 @@ if ( function_exists( 'bsdwcscsp_fs' ) ) {
 echo $need_to_gray_tabs;
 ?>'>
     <input type='hidden' name='tab_name' value='main'>
-	<?php 
+    <?php 
 settings_fields( 'bsd_scsp_options_main' );
 $text = sprintf( esc_html__( 'The Connected Stripe Account ID should be the Account ID for one of your connected accounts. For questions about how to configure the settings below, please refer to our %sDocumentation%s.', 'bsd-split-pay-stripe-connect-woo' ), '<a href="https://docs.splitpayplugin.com/" target="_blank">', '</a>' );
 echo '<p>' . wp_kses_post( $text ) . ' </p>';
@@ -112,7 +114,7 @@ if ( empty( $connected_account_results ) ) {
                         </select>
                         <button class="copy_account_id" data-select_id="sspscwsca_select_0" type="button">
                             <img src="<?php 
-    echo BSD_SCSP_PLUGIN_URI;
+    echo SPP_PLUGIN_URI;
     ?>assets/copy-account-id.svg"
                                  alt="copy-account-id"
                                  title="<?php 
@@ -280,7 +282,7 @@ if ( empty( $connected_account_results ) ) {
         ?>"
                                     type="button">
                                 <img src="<?php 
-        echo BSD_SCSP_PLUGIN_URI;
+        echo SPP_PLUGIN_URI;
         ?>assets/copy-account-id.svg"
                                      alt="copy-account-id"
                                      title="<?php 
@@ -436,7 +438,7 @@ if ( empty( $connected_account_results ) ) {
                                     <span class="dropdown-wrapper" aria-hidden="true"></span></span>
                         <button class="copy_account_id" type="button">
                             <img src="<?php 
-echo BSD_SCSP_PLUGIN_URI;
+echo SPP_PLUGIN_URI;
 ?>assets/copy-account-id.svg"
                                  alt="copy-account-id" title="<?php 
 esc_html_e( "Copy Account ID", 'bsd-split-pay-stripe-connect-woo' );
@@ -467,7 +469,7 @@ esc_html_e( "Copy Account ID", 'bsd-split-pay-stripe-connect-woo' );
 
                     <button class="remove_account" type="button">
                         <img src="<?php 
-echo BSD_SCSP_PLUGIN_URI;
+echo SPP_PLUGIN_URI;
 ?>assets/remove-account-id.png"
                              alt="remove-account-id"
                              title="<?php 

@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Split Pay for Stripe Connect on WooCommerce
  * Description:       Split payments made in WooCommerce stores between a Stripe Connected Account and a Stripe Platform Account
- * Version:           3.5.1
+ * Version:           3.5.2
  * Tested up to:      6.7
  * Author:            Gaucho Plugins
  * Author URI:        https://gauchoplugins.com
@@ -65,39 +65,39 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
     }
     // End Freemius.
     // Setup.
-    if ( !defined( 'BSD_SCSP_PLUGIN_VER' ) ) {
+    if ( !defined( 'SPP_PLUGIN_VER' ) ) {
         if ( SCRIPT_DEBUG ) {
-            define( 'BSD_SCSP_PLUGIN_VER', time() );
+            define( 'SPP_PLUGIN_VER', time() );
         } else {
-            define( 'BSD_SCSP_PLUGIN_VER', '3.5.1' );
+            define( 'SPP_PLUGIN_VER', '3.5.2' );
         }
     }
-    if ( !defined( 'BSD_SCSP_PLUGIN_MAIN_FILE_PATH' ) ) {
-        define( 'BSD_SCSP_PLUGIN_MAIN_FILE_PATH', __FILE__ );
+    if ( !defined( 'SPP_PLUGIN_MAIN_FILE_PATH' ) ) {
+        define( 'SPP_PLUGIN_MAIN_FILE_PATH', __FILE__ );
     }
-    if ( !defined( 'BSD_SCSP_PLUGIN_DIR' ) ) {
-        define( 'BSD_SCSP_PLUGIN_DIR', __DIR__ );
+    if ( !defined( 'SPP_PLUGIN_DIR' ) ) {
+        define( 'SPP_PLUGIN_DIR', __DIR__ );
     }
-    if ( !defined( 'BSD_SCSP_PLUGIN_URL' ) ) {
-        define( 'BSD_SCSP_PLUGIN_URL', __FILE__ );
+    if ( !defined( 'SPP_PLUGIN_URL' ) ) {
+        define( 'SPP_PLUGIN_URL', __FILE__ );
     }
-    if ( !defined( 'BSD_SCSP_PLUGIN_URI' ) ) {
-        define( 'BSD_SCSP_PLUGIN_URI', plugin_dir_url( __FILE__ ) );
+    if ( !defined( 'SPP_PLUGIN_URI' ) ) {
+        define( 'SPP_PLUGIN_URI', plugin_dir_url( __FILE__ ) );
     }
-    if ( !defined( 'BSD_SCSP_PLUGIN_ASSETS' ) ) {
-        define( 'BSD_SCSP_PLUGIN_ASSETS', plugin_dir_url( __FILE__ ) . 'assets' );
+    if ( !defined( 'SPP_PLUGIN_ASSETS' ) ) {
+        define( 'SPP_PLUGIN_ASSETS', plugin_dir_url( __FILE__ ) . 'assets' );
     }
-    if ( !defined( 'BSD_SCSP_PLUGIN_BASE_NAME' ) ) {
-        define( 'BSD_SCSP_PLUGIN_BASE_NAME', plugin_basename( __FILE__ ) );
+    if ( !defined( 'SPP_PLUGIN_BASE_NAME' ) ) {
+        define( 'SPP_PLUGIN_BASE_NAME', plugin_basename( __FILE__ ) );
     }
-    if ( !defined( 'BSD_SCSP_PLUGIN_INCLUDES' ) ) {
-        define( 'BSD_SCSP_PLUGIN_INCLUDES', BSD_SCSP_PLUGIN_DIR . '/includes' );
+    if ( !defined( 'SPP_PLUGIN_INCLUDES' ) ) {
+        define( 'SPP_PLUGIN_INCLUDES', SPP_PLUGIN_DIR . '/includes' );
     }
-    if ( !defined( 'BSD_SCSP_PLUGIN_UPGRADE_URL' ) ) {
-        define( 'BSD_SCSP_PLUGIN_UPGRADE_URL', '?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing' );
+    if ( !defined( 'SPP_PLUGIN_UPGRADE_URL' ) ) {
+        define( 'SPP_PLUGIN_UPGRADE_URL', '?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing' );
     }
-    if ( !defined( 'BSD_SCSP_STRP_ACCNT_TABLE' ) ) {
-        define( 'BSD_SCSP_STRP_ACCNT_TABLE', 'bsd_strp_accnt' );
+    if ( !defined( 'SPP_STRP_ACCNT_TABLE' ) ) {
+        define( 'SPP_STRP_ACCNT_TABLE', 'bsd_strp_accnt' );
     }
     if ( !defined( 'SPP_ALLOWED_HTML_TAGS' ) ) {
         define( 'SPP_ALLOWED_HTML_TAGS', array(
@@ -107,17 +107,17 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
             ),
         ) );
     }
-    define( 'BSD_SCSP_SCA_PER_PAGE', 100 );
-    define( 'BSD_SCSP_TEST_CONNECT_ID', 'ca_NCjrUW8UGB4XZ2L6bRCi9vYD6pppYwlc' );
-    define( 'BSD_SCSP_LIVE_CONNECT_ID', 'ca_NCjrUW8UGB4XZ2L6bRCi9vYD6pppYwlc' );
-    if ( !defined( 'BSD_TRANSFER_LOG_TABLE' ) ) {
-        define( 'BSD_TRANSFER_LOG_TABLE', 'bsd_scsp_transfer_log' );
+    define( 'SPP_SCA_PER_PAGE', 100 );
+    define( 'SPP_TEST_CONNECT_ID', 'ca_NCjrUW8UGB4XZ2L6bRCi9vYD6pppYwlc' );
+    define( 'SPP_LIVE_CONNECT_ID', 'ca_NCjrUW8UGB4XZ2L6bRCi9vYD6pppYwlc' );
+    if ( !defined( 'SPP_TRANSFER_LOG_TABLE' ) ) {
+        define( 'SPP_TRANSFER_LOG_TABLE', 'bsd_scsp_transfer_log' );
     }
-    if ( !defined( 'BSD_SCSP_CONNECTED_ID_TABLE' ) ) {
-        define( 'BSD_SCSP_CONNECTED_ID_TABLE', 'bsd_strp_connected_id' );
+    if ( !defined( 'SPP_CONNECTED_ID_TABLE' ) ) {
+        define( 'SPP_CONNECTED_ID_TABLE', 'bsd_strp_connected_id' );
     }
     function bsdwcscsp_fs_custom_icon() {
-        return BSD_SCSP_PLUGIN_DIR . '/assets/bsd-split-pay-stripe-connect-woo-icon-300x300.png';
+        return SPP_PLUGIN_DIR . '/assets/bsd-split-pay-stripe-connect-woo-icon-300x300.png';
     }
 
     // Load plugin icon from custom path.

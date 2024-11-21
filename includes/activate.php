@@ -10,7 +10,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		global $wpdb;
 		$table_prefix = $wpdb->prefix;
-		$table_name   = $table_prefix . BSD_TRANSFER_LOG_TABLE;
+		$table_name   = $table_prefix . SPP_TRANSFER_LOG_TABLE;
 		try {
 
 			if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) != $table_name ) {
@@ -47,7 +47,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_
 		}
 
 		$charset_collate = $wpdb->get_charset_collate();
-		$table_name      = $table_prefix . BSD_SCSP_STRP_ACCNT_TABLE;
+		$table_name      = $table_prefix . SPP_STRP_ACCNT_TABLE;
 		try {
 			if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) != $table_name ) {
 				$sql = 'CREATE TABLE IF NOT EXISTS ' . $table_name . " (
@@ -67,7 +67,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_
 			error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] Error creating database table: ' . $table_name );
 		}
 
-		$table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
+		$table_name = $table_prefix . SPP_CONNECTED_ID_TABLE;
 		try {
 			if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) != $table_name ) {
 				$sql = 'CREATE TABLE IF NOT EXISTS ' . $table_name . " (

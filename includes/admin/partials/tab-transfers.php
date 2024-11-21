@@ -7,7 +7,7 @@ if ( !function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin\\render_tra
 }
 if ( !function_exists( 'render_list_table_screenshot' ) ) {
     function render_list_table_screenshot() {
-        $image_path = BSD_SCSP_PLUGIN_ASSETS . '/stripe-connect-transfers-table.png';
+        $image_path = SPP_PLUGIN_ASSETS . '/stripe-connect-transfers-table.png';
         $upgrade_url = '?billing_cycle=annual&page=bsd-split-pay-stripe-connect-woo-pricing';
         if ( function_exists( 'bsdwcscsp_fs' ) ) {
             $upgrade_url = bsdwcscsp_fs()->get_upgrade_url();

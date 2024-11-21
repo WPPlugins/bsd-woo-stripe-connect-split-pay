@@ -8,7 +8,7 @@ if ( !defined( 'ABSPATH' ) ) {
     exit( 'Sorry!' );
 }
 // Exit if accessed directly
-require_once BSD_SCSP_PLUGIN_DIR . '/includes/vendor/autoload.php';
+require_once SPP_PLUGIN_DIR . '/includes/vendor/autoload.php';
 if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
 \\BSD_SCA' ) ) {
     class BSD_SCA {
@@ -58,6 +58,35 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             }
             add_action( 'wp_ajax_sync_webhooks', array($this, 'sync_webhooks') );
             add_action( 'plugins_loaded', array($this, 'required_plugin_update_things') );
+            add_action( 'admin_notices', array($this, 'spp_notice_for_unsupport_product_types') );
+        }
+
+        public function spp_notice_for_unsupport_product_types() {
+            global $pagenow;
+            if ( $pagenow == 'post-new.php' || $pagenow == 'edit.php' || $pagenow == 'post.php' ) {
+                if ( isset( $_GET['post'] ) && !empty( $_GET['post'] ) && 'product' === get_post_type( $_GET['post'] ) ) {
+                    $product = wc_get_product( $_GET['post'] );
+                    $supported_product_types = array(
+                        'simple',
+                        'variable',
+                        'grouped',
+                        'external'
+                    );
+                    if ( !in_array( $product->get_type(), $supported_product_types ) ) {
+                        $list_of_compatible_wc_plugins = '<a href="https://docs.splitpayplugin.com/features/integrations-and-compatibility" target="_blank">list of compatible WooCommerce plugins</a>';
+                        $support_link = '<a href="https://splitpayplugin.com/support/" target="_blank">reach out to support</a>';
+                        ?>
+							<div class="notice notice-warning">
+								<p>
+									<?php 
+                        printf( __( "The Split Pay Plugin only works with some products out of the box. We've detected that you're using plugins to create different types of WooCommerce products that are not yet supported. Please review our %1\$s or %2\$s to request a custom integration.", 'bsd-split-pay-stripe-connect-woo' ), $list_of_compatible_wc_plugins, $support_link );
+                        ?>
+								</p>
+							</div>
+						<?php 
+                    }
+                }
+            }
         }
 
         public function required_plugin_update_things() {
@@ -307,7 +336,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
          * Transfer orde email class added in email list.
          */
         public function add_transfer_success_order_woocommerce_email( $email_classes ) {
-            require BSD_SCSP_PLUGIN_DIR . '/includes/admin/class-wc-transfer-order-email.php';
+            require SPP_PLUGIN_DIR . '/includes/admin/class-wc-transfer-order-email.php';
             // add the email class to the list of email classes that WooCommerce loads
             $email_classes['WC_Transfer_Order_Email'] = new WC_Transfer_Order_Email();
             return $email_classes;
@@ -323,7 +352,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             $template_path,
             $default_path
         ) {
-            $plugin_dir_path = BSD_SCSP_PLUGIN_DIR . '/wc-templates/';
+            $plugin_dir_path = SPP_PLUGIN_DIR . '/wc-templates/';
             if ( file_exists( $plugin_dir_path . $template_name ) ) {
                 if ( isset( $args['email']->id ) && $args['email']->id == 'wc_tarnsfer_order' ) {
                     $located = $plugin_dir_path . $template_name;
@@ -543,7 +572,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
 
         public function product_search_data() {
             if ( isset( $_POST['security'] ) && wp_verify_nonce( $_POST['security'], 'ajax-security' ) ) {
-                require_once BSD_SCSP_PLUGIN_DIR . '/includes/admin/partials/spp-product-serach-data-html.php';
+                require_once SPP_PLUGIN_DIR . '/includes/admin/partials/spp-product-serach-data-html.php';
             }
         }
 
@@ -636,7 +665,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         }
 
         public function sps_connect_menu_page_cb() {
-            require_once BSD_SCSP_PLUGIN_DIR . '/includes/admin/partials/sps-connect-menu-page-html.php';
+            require_once SPP_PLUGIN_DIR . '/includes/admin/partials/sps-connect-menu-page-html.php';
         }
 
         public function sps_woocommerce_disable_admin_bar( $show ) {
@@ -772,7 +801,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                             } else {
                                 $account_name = $account_id;
                             }
-                            $is_added = $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name) values (%s, %s)', array($account_id, $account_name) ) );
+                            $is_added = $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name) values (%s, %s)', array($account_id, $account_name) ) );
                             update_user_meta( $current_user->ID, 'account_id', $account_id );
                             update_user_meta( $current_user->ID, 'is_onboard', '1' );
                             wp_redirect( admin_url( '/admin.php?page=split-pay-stripe-connect&msg=ob_success' ) );
@@ -817,7 +846,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 if ( !empty( $account_id ) ) {
                     $stripe = new \Stripe\StripeClient($stripe_key);
                     try {
-                        $wpdb->delete( $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE, array(
+                        $wpdb->delete( $wpdb->prefix . SPP_STRP_ACCNT_TABLE, array(
                             'bsd_account_id' => $account_id,
                         ), array('%s') );
                         update_user_meta( $current_user->ID, 'account_id', '' );
@@ -863,7 +892,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             if ( isset( $_GET['action'] ) && $_GET['action'] == 'export_to_csv' ) {
                 if ( check_admin_referer( 'action=export_to_csv', 'security' ) ) {
                     global $wpdb;
-                    $table_name = $wpdb->prefix . BSD_TRANSFER_LOG_TABLE;
+                    $table_name = $wpdb->prefix . SPP_TRANSFER_LOG_TABLE;
                     $stripe_mode = $this->get_stripe_mode();
                     $sql = "SELECT COUNT(id) FROM {$table_name} WHERE stripe_mode = %s";
                     $result = $wpdb->get_var( $wpdb->prepare( $sql, $stripe_mode ) );
@@ -1018,7 +1047,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             $bsd_connected_id_table_created = get_option( 'bsd_connected_id_table_created', false );
             if ( !empty( $bsd_connected_id_table_created ) && $bsd_connected_id_table_created == '1' ) {
                 global $wpdb;
-                $table_name = $wpdb->prefix . BSD_SCSP_CONNECTED_ID_TABLE;
+                $table_name = $wpdb->prefix . SPP_CONNECTED_ID_TABLE;
                 try {
                     if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) == $table_name ) {
                         $wpdb->query( "ALTER TABLE {$table_name} ADD COLUMN `bsd_global_shipping_type` varchar(50) DEFAULT '' NOT NULL" );
@@ -1050,7 +1079,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             $bsd_log_table_created = get_option( 'bsd_log_table_created', false );
             if ( empty( $bsd_log_table_created ) ) {
                 global $wpdb;
-                $table_name = $wpdb->prefix . BSD_TRANSFER_LOG_TABLE;
+                $table_name = $wpdb->prefix . SPP_TRANSFER_LOG_TABLE;
                 try {
                     if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) == $table_name ) {
                         $wpdb->query( 'ALTER TABLE ' . $table_name . ' ADD `transfer_type` tinyint(2) NOT NULL AFTER `stripe_mode`' );
@@ -1062,7 +1091,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             }
             if ( !empty( $bsd_log_table_created ) && $bsd_log_table_created == '1.1' ) {
                 global $wpdb;
-                $table_name = $wpdb->prefix . BSD_TRANSFER_LOG_TABLE;
+                $table_name = $wpdb->prefix . SPP_TRANSFER_LOG_TABLE;
                 try {
                     if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) == $table_name ) {
                         $wpdb->query( 'ALTER TABLE ' . $table_name . ' ADD `transfer_entered_value` decimal(10,2) NULL AFTER `transfer_amount`' );
@@ -1074,7 +1103,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             }
             if ( !empty( $bsd_log_table_created ) && $bsd_log_table_created == '1.2' ) {
                 global $wpdb;
-                $table_name = $wpdb->prefix . BSD_TRANSFER_LOG_TABLE;
+                $table_name = $wpdb->prefix . SPP_TRANSFER_LOG_TABLE;
                 try {
                     if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) == $table_name ) {
                         $wpdb->query( 'ALTER TABLE ' . $table_name . ' ADD `transfer_tax_value` decimal(10,2) NULL AFTER `transfer_amount`' );
@@ -1086,7 +1115,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             }
             if ( !empty( $bsd_log_table_created ) && $bsd_log_table_created == '1.3' ) {
                 global $wpdb;
-                $table_name = $wpdb->prefix . BSD_TRANSFER_LOG_TABLE;
+                $table_name = $wpdb->prefix . SPP_TRANSFER_LOG_TABLE;
                 try {
                     if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) == $table_name ) {
                         $wpdb->query( 'ALTER TABLE ' . $table_name . ' 
@@ -1106,7 +1135,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             $spp_account_id_table = get_option( 'spp_account_id_table', false );
             if ( empty( $spp_account_id_table ) ) {
                 global $wpdb;
-                $table_name = $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE;
+                $table_name = $wpdb->prefix . SPP_STRP_ACCNT_TABLE;
                 try {
                     if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) == $table_name ) {
                         $wpdb->query( 'ALTER TABLE ' . $table_name . ' ADD `bsd_account_email` varchar(255) DEFAULT "" NOT NULL AFTER `bsd_account_name`' );
@@ -1124,7 +1153,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 require_once ABSPATH . 'wp-admin/includes/upgrade.php';
                 global $wpdb;
                 $table_prefix = $wpdb->prefix;
-                $table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
+                $table_name = $table_prefix . SPP_CONNECTED_ID_TABLE;
                 $charset_collate = $wpdb->get_charset_collate();
                 try {
                     if ( $wpdb->get_var( "SHOW TABLES LIKE '" . $table_name . "'" ) != $table_name ) {
@@ -1163,7 +1192,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                     if ( isset( $_POST['option_page'] ) && $_POST['option_page'] == 'bsd_scsp_options_main' ) {
                         global $wpdb;
                         $table_prefix = $wpdb->prefix;
-                        $table_name = $table_prefix . BSD_SCSP_CONNECTED_ID_TABLE;
+                        $table_name = $table_prefix . SPP_CONNECTED_ID_TABLE;
                         $insert_array = array();
                         if ( isset( $_POST['bsd_split_pay_stripe_connect_woo_stripe_connected_account'] ) && !empty( $_POST['bsd_split_pay_stripe_connect_woo_stripe_connected_account'] ) && isset( $_POST['bsd_spscwt_type'] ) && !empty( $_POST['bsd_spscwt_type'] ) ) {
                             foreach ( $_POST['bsd_split_pay_stripe_connect_woo_stripe_connected_account'] as $bspscwsca_key => $bspscwsca_value ) {
@@ -1209,6 +1238,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                 }
                             }
                             if ( !empty( $insert_array ) ) {
+                                $insert_array = apply_filters( 'spp_global_connect_id_settings', $insert_array );
                                 foreach ( $insert_array as $irk ) {
                                     if ( isset( $irk['account_id'] ) && empty( $irk['account_id'] ) ) {
                                         if ( isset( $irk['id'] ) && !empty( $irk['id'] ) ) {
@@ -1315,14 +1345,14 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             if ( isset( $_GET['bsd_action'] ) && $_GET['bsd_action'] == 'connect_standard_account' ) {
                 global $wpdb;
                 $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
-                $client_id = BSD_SCSP_TEST_CONNECT_ID;
+                $client_id = SPP_TEST_CONNECT_ID;
                 $data_keys = $this->stp_retrieve_keys();
                 $secret_key = $data_keys['secret_key'];
                 if ( isset( $woocommerce_stripe_settings['testmode'] ) && $woocommerce_stripe_settings['testmode'] == 'yes' ) {
                     // $secret_key = $woocommerce_stripe_settings['test_secret_key'];
                 } else {
                     // $secret_key = $woocommerce_stripe_settings['secret_key'];
-                    $client_id = BSD_SCSP_LIVE_CONNECT_ID;
+                    $client_id = SPP_LIVE_CONNECT_ID;
                 }
                 if ( !empty( $woocommerce_stripe_settings ) && !empty( $secret_key ) ) {
                     $stripe = new \Stripe\StripeClient($secret_key);
@@ -1339,7 +1369,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
 
         public function get_initial_accounts() {
             global $wpdb;
-            $account_results = $wpdb->get_results( 'select * from ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' limit 100', ARRAY_A );
+            $account_results = $wpdb->get_results( 'select * from ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' limit 100', ARRAY_A );
             // $get_all_accounts = get_option("stripe_get_all_accounts", false);
             if ( empty( $account_results ) ) {
                 $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
@@ -1353,7 +1383,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                         try {
                             $stripe = new \Stripe\StripeClient($secret_key);
                             $accounts = $stripe->accounts->all( array(
-                                'limit' => BSD_SCSP_SCA_PER_PAGE,
+                                'limit' => SPP_SCA_PER_PAGE,
                             ) );
                             if ( $accounts && is_array( $accounts->data ) ) {
                                 $accIndex = 0;
@@ -1361,7 +1391,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                     $account_id = $acc->id;
                                     $account_name = ( isset( $acc->business_profile->name ) ? $acc->business_profile->name : $account_id );
                                     $account_email = ( !empty( $acc->email ) ? $acc->email : '' );
-                                    $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name, bsd_account_email) values (%s, %s, %s)', array($account_id, $account_name, $account_email) ) );
+                                    $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name, bsd_account_email) values (%s, %s, %s)', array($account_id, $account_name, $account_email) ) );
                                     ++$accIndex;
                                 }
                                 if ( isset( $account_id ) ) {
@@ -1391,7 +1421,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
 
         public function get_stored_accounts() {
             global $wpdb;
-            $account_results = $wpdb->get_results( 'select * from ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' ', ARRAY_A );
+            $account_results = $wpdb->get_results( 'select * from ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' ', ARRAY_A );
             // $get_all_accounts = get_option("stripe_get_all_accounts", []);
             return $account_results;
         }
@@ -1399,7 +1429,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         public function fetch_accounts() {
             global $wpdb;
             $page = ( isset( $_POST['page'] ) && !empty( $_POST['page'] ) ? $_POST['page'] : 2 );
-            $per_page = BSD_SCSP_SCA_PER_PAGE;
+            $per_page = SPP_SCA_PER_PAGE;
             $offset = $per_page * $page;
             $send_ajax_data = array(
                 'is_finished'  => false,
@@ -1430,9 +1460,9 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                 $account_id = $acc->id;
                                 $account_name = ( isset( $acc->business_profile->name ) ? $acc->business_profile->name : $account_id );
                                 $account_email = ( isset( $acc->email ) && !empty( $acc->email ) ? $acc->email : '' );
-                                $row = $wpdb->get_row( $wpdb->prepare( 'select * from ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . '  where bsd_account_id = %s', $account_id ), ARRAY_A );
+                                $row = $wpdb->get_row( $wpdb->prepare( 'select * from ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . '  where bsd_account_id = %s', $account_id ), ARRAY_A );
                                 if ( empty( $row ) ) {
-                                    $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name, bsd_account_email) values (%s, %s, %s)', array($account_id, $account_name, $account_email) ) );
+                                    $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name, bsd_account_email) values (%s, %s, %s)', array($account_id, $account_name, $account_email) ) );
                                     $get_all_accounts[$accIndex]['account_id'] = $account_id;
                                     $get_all_accounts[$accIndex]['account_name'] = $account_name;
                                     ++$accIndex;
@@ -1479,9 +1509,9 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 if ( isset( $_POST['account_id'] ) && !empty( $_POST['account_id'] ) ) {
                     $account_id = $_POST['account_id'];
                     global $wpdb;
-                    $row = $wpdb->get_row( $wpdb->prepare( 'select * from ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . '  where bsd_account_id = %s', $account_id ), ARRAY_A );
+                    $row = $wpdb->get_row( $wpdb->prepare( 'select * from ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . '  where bsd_account_id = %s', $account_id ), ARRAY_A );
                     if ( empty( $row ) ) {
-                        $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' (bsd_account_id) values (%s)', array($account_id) ) );
+                        $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' (bsd_account_id) values (%s)', array($account_id) ) );
                     }
                     wp_send_json( array(
                         'success' => true,
@@ -1494,7 +1524,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         public function clear_accounts() {
             if ( isset( $_POST['security'] ) && wp_verify_nonce( $_POST['security'], 'ajax-security' ) ) {
                 global $wpdb;
-                $wpdb->query( 'delete from ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' ' );
+                $wpdb->query( 'delete from ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' ' );
                 delete_option( 'last_fetched_account' );
                 delete_option( 'is_all_sca_fetched' );
             }
@@ -1509,12 +1539,12 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             $bsd_stripe_account_tbl_installed_ver = get_option( 'bsd_stripe_account_tbl_ver' );
             if ( $bsd_stripe_account_tbl_installed_ver != $bsd_stripe_account_tbl_ver ) {
                 $charset_collate = $wpdb->get_charset_collate();
-                $sql = 'CREATE TABLE IF NOT EXISTS ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . " (\n\t\t\t\t\tbsd_sat_id bigint(20) NOT NULL AUTO_INCREMENT,\n\t\t\t\t\tbsd_account_id varchar(55) DEFAULT '' NOT NULL,\n\t\t\t\t\tbsd_account_name varchar(55) DEFAULT '' NOT NULL,\n\t\t\t\t\tPRIMARY KEY  (bsd_sat_id)\n\t\t\t\t) {$charset_collate};";
+                $sql = 'CREATE TABLE IF NOT EXISTS ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . " (\n\t\t\t\t\tbsd_sat_id bigint(20) NOT NULL AUTO_INCREMENT,\n\t\t\t\t\tbsd_account_id varchar(55) DEFAULT '' NOT NULL,\n\t\t\t\t\tbsd_account_name varchar(55) DEFAULT '' NOT NULL,\n\t\t\t\t\tPRIMARY KEY  (bsd_sat_id)\n\t\t\t\t) {$charset_collate};";
                 require_once ABSPATH . 'wp-admin/includes/upgrade.php';
                 dbDelta( $sql );
                 add_option( 'bsd_stripe_account_tbl_ver', $bsd_stripe_account_tbl_ver );
                 $bsd_split_pay_stripe_connect_woo_stripe_connected_account = get_option( 'bsd_split_pay_stripe_connect_woo_stripe_connected_account' );
-                $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . BSD_SCSP_STRP_ACCNT_TABLE . ' (bsd_account_id) values (%s)', array($bsd_split_pay_stripe_connect_woo_stripe_connected_account) ) );
+                $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' (bsd_account_id) values (%s)', array($bsd_split_pay_stripe_connect_woo_stripe_connected_account) ) );
             }
         }
 

@@ -183,7 +183,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 					$per_page = $_COOKIE[ $this->cookie_name ];
 }
 
-			$table_name = $wpdb->prefix . BSD_TRANSFER_LOG_TABLE;
+			$table_name = $wpdb->prefix . SPP_TRANSFER_LOG_TABLE;
 
 			$offset = $paged * $per_page;
 
@@ -244,6 +244,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 			if ( $which == 'top' ) {
 				return;
 			}
+			$current_action = '';
 			if ( isset( $_COOKIE[ $this->cookie_name ] ) && ! empty( $this->cookie_name ) ) {
 				$current_action = $_COOKIE[ $this->cookie_name ];
 			}
@@ -631,12 +632,18 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 			} else {
 				$payment_gateways = array();
 			}
-			$stripe_mode    = $this->get_stripe_mode();
-			$payment_method = $order->get_payment_method();
+			$stripe_mode = $this->get_stripe_mode();
 
-			$charge_url   = $payment_gateways[ $payment_method ]->get_transaction_url( $order );
-			$account_url  = 'https://dashboard.stripe.com/' . $stripe_mode . '/connect/accounts/' . esc_attr( $item['transfer_destination'] );
-			$transfer_url = 'https://dashboard.stripe.com/' . $stripe_mode . '/connect/transfers/' . esc_attr( $item['transfer_id'] );
+			if ( $order && is_a( $order, 'WC_Order' ) ) {
+				// Safe to call methods on the $order object
+				$payment_method = $order->get_payment_method();
+				$charge_url     = $payment_gateways[ $payment_method ]->get_transaction_url( $order );
+				$account_url    = 'https://dashboard.stripe.com/' . esc_html( $stripe_mode ) . '/connect/accounts/' . esc_attr( $item['transfer_destination'] );
+				$transfer_url   = 'https://dashboard.stripe.com/' . esc_html( $stripe_mode ) . '/connect/transfers/' . esc_attr( $item['transfer_id'] );
+			} else {
+				$charge_url  = '';
+				$account_url = '';
+			}
 
 			foreach ( $columns as $column_name => $column_display_name ) {
 				switch ( $column_name ) {
@@ -649,7 +656,7 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 						break;
 					case 'wc_order_id':
 						?>
-						<td class='bsd-scsp column-wc_order_id center-column'>
+						<td class='bsd-scsp column-wc_order_id center-column id_<?php echo esc_html( $item['id'] ); ?>'>
 							<a href="<?php echo esc_url( $order->get_edit_order_url() ); ?> "
 								target="_blank"><?php echo esc_html( $item['wc_order_id'] ); ?></a>
 						</td>
