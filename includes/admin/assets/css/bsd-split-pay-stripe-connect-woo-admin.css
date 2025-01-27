@@ -1065,11 +1065,11 @@ table.form-table.sync_webhook_table {
 }
 
 .our-pro-table .odd {
-    background: #eaf2dd;
+    background: #f0f0f0;
 }
 
 .our-pro-table .even {
-    background: #e5b9b9;
+    background: #dedede;
 }
 
 /* .variable-product-tr:nth-child(odd){ background: #dbe5f1;}
@@ -1465,11 +1465,11 @@ button {
 }
 
 .cream-dark {
-    background-color: #cddfb2;
+    background-color: #e1dbd0;
 }
 
 .pink-dark {
-    background-color: #e19d9d;
+    background-color: #f9adad;
 }
 
 .our-pro-table .connected-th {

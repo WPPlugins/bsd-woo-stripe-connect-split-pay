@@ -4,7 +4,7 @@ Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
 Tested up to: 6.7
-Stable tag: 3.5.2
+Stable tag: 3.5.3
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -145,11 +145,11 @@ Yes, the Transfers tab in the WordPress Dashboard provides a summary of all spli
 
 == Changelog ==
 
-= 3.5.2 = 
-* WooCommerce Bundles plugin now supported. 
-* Developer-friendly Actions/Filters added. 
-* Tax transfer bugfix and email issue. 
-* Warning add for non-supported 3rd party product types. 
+= 3.5.3 = 
+* Added Advanced Product Fields integration.
+* Improved Bulk Editor mechanism.
+* Updated Freemius SDK. 
+
 
 See our full changelog in our [documentation](https://docs.splitpayplugin.com/support/changelog). 
 

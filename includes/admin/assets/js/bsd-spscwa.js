@@ -1,4 +1,5 @@
 var $ = jQuery;
+var bulk_editor_which_btn_clicked = "search";
 $(document).ready(function () {
 
     set_select2();
@@ -10,6 +11,27 @@ $(document).ready(function () {
         $(this).next('.edit-form').addClass("open-edit-item");
     });
 
+    $(document).on("click", ".edit-item-parent", function (e) {
+        if (
+            $(e.target).hasClass("edit-item-parent") ||
+            $(e.target).hasClass("selected_account_id_wrapper") ||
+            $(e.target).hasClass("selecte_tt_wrapper") ||
+            $(e.target).hasClass("selected_transfer_value_wrapper") ||
+            $(e.target).hasClass("selected_shipping_type_wrapper") ||
+            $(e.target).hasClass("selected_shipping_digit_wrapper")
+        ) {
+            // Close any previously opened edit-form
+            $('.edit-form', document).removeClass("open-edit-item");
+            // Open the clicked edit-form
+            $(this).children('.edit-form').addClass("open-edit-item");
+        }
+
+    });
+    $(document).on("keyup", function (e) {
+        if (e.key === "Escape") {
+            $('.edit-form', document).removeClass("open-edit-item");
+        }
+    })
     $(document).on("click", ".edit-form-cancle-btn", function () {
         $('.edit-form', document).removeClass("open-edit-item");
     });
@@ -149,14 +171,17 @@ $(document).ready(function () {
 
         var formData = new FormData(form);
 
-        formData.append('action', 'save_product_bulk_edit');
-        formData.append('security', bsd_admin_plugin_vars.security);
+        /* formData.set("action", "save_product_bulk_edit");
+        formData.set("security", bsd_admin_plugin_vars.security); */
 
         $.ajax({
             type: "POST",
+            // url: ajaxurl + "?&action=save_product_bulk_edit&security=" + bsd_admin_plugin_vars.security,
             url: ajaxurl,
             processData: false,
+            // contentType: "application/json; charset=utf-8",
             contentType: false,
+            // data: JSON.stringify($(form).serializeArray()), // serializes the form's elements.
             data: formData, // serializes the form's elements.
             beforeSend: function () {
                 $(".result-loader").css("display", "flex");
@@ -165,6 +190,7 @@ $(document).ready(function () {
                 $(".result-loader").hide();
             }
         });
+
 
     });
 
@@ -307,9 +333,20 @@ $(document).ready(function () {
 
     $(document).on("click", ".serach-btn", function () {
         fetch_bulk_editor_search_result("search");
+        bulk_editor_which_btn_clicked = "search";
     });
     $(document).on("click", ".show-products-btn", function () {
+        if ($(".find-minus.remove_more").length) {
+            $(".find-minus.remove_more").each(function (ind, ele) {
+                var data_id = $(ele).attr("data-id");
+                $(".more-" + data_id).remove();
+            });
+        }
+        $(".pro-filter-input").val("");
+
+        $('.pwbe-filter-select').val("").trigger('change');
         fetch_bulk_editor_search_result("show-all");
+        bulk_editor_which_btn_clicked = "show-all";
     });
 
     $(document).on("click", ".add_more", function () {
@@ -352,8 +389,12 @@ $(document).ready(function () {
                 var page_num = parseInt($(".pagination .current").html()) - 1;
             }
         }
+        if (bulk_editor_which_btn_clicked === "show-all") {
+            fetch_bulk_editor_search_result("show-all", page_num);
+        } else {
+            fetch_bulk_editor_search_result("search", page_num);
+        }
 
-        fetch_bulk_editor_search_result("search", page_num);
     });
 
 });

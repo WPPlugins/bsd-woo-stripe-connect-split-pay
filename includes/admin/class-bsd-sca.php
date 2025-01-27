@@ -461,6 +461,9 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
 							<option value="sku" data-type="string"><?php 
             echo esc_html( 'SKU', 'bsd-split-pay-stripe-connect-woo' );
             ?></option>
+							<option value="pa" data-type="string"><?php 
+            echo esc_html( 'Product Attribute', 'bsd-split-pay-stripe-connect-woo' );
+            ?></option>
 						</select>
 					</div>
 
@@ -470,10 +473,10 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
 						<select name="filter_cat_type[]" class="pwbe-filter-field pwbe-filter-type filter-cat-type" data-id="<?php 
             echo $data_id;
             ?>">
-							<option value="is any of"><?php 
+							<option value="is_any_of"><?php 
             echo esc_html( 'is any of', 'bsd-split-pay-stripe-connect-woo' );
             ?></option>
-							<option value="is none of"><?php 
+							<option value="is_none_of"><?php 
             echo esc_html( 'is none of', 'bsd-split-pay-stripe-connect-woo' );
             ?></option>
 						</select>
@@ -488,19 +491,19 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
 							<option value="contains"><?php 
             echo esc_html( 'contains', 'bsd-split-pay-stripe-connect-woo' );
             ?></option>
-							<option value="does not contain"><?php 
+							<option value="does_not_contain"><?php 
             echo esc_html( 'does not contain', 'bsd-split-pay-stripe-connect-woo' );
             ?></option>
 							<option value="is"><?php 
             echo esc_html( 'is', 'bsd-split-pay-stripe-connect-woo' );
             ?></option>
-							<option value="is not"><?php 
+							<option value="is_not"><?php 
             echo esc_html( 'is not', 'bsd-split-pay-stripe-connect-woo' );
             ?></option>
-							<option value="begins with"><?php 
+							<option value="begins_with"><?php 
             echo esc_html( 'begins with', 'bsd-split-pay-stripe-connect-woo' );
             ?></option>
-							<option value="ends with"><?php 
+							<option value="ends_with"><?php 
             echo esc_html( 'ends with', 'bsd-split-pay-stripe-connect-woo' );
             ?></option>
 						</select>
@@ -576,14 +579,17 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             }
         }
 
-        public function get_product_title_sku_result( $pro_query = array() ) {
+        public function get_product_title_sku_result( $pro_query = array(), $get_tax_products_id = array(), $all_variation = true ) {
             global $wpdb;
             $common_where = '';
             $products_ids = $results = array();
             if ( !empty( $pro_query ) ) {
                 foreach ( $pro_query as $key => $value ) {
+                    if ( $value['pa'] ) {
+                        continue;
+                    }
                     if ( $value['title'] ) {
-                        $field_name = 'p.post_title';
+                        $field_name = 'p.post_name';
                     }
                     if ( $value['sku'] ) {
                         $field_name = 'pm.meta_key = "_sku" AND pm.meta_value';
@@ -594,29 +600,109 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                             case 'is':
                                 $common_where .= " AND {$field_name} = '{$value}'";
                                 break;
-                            case 'is not':
+                            case 'is_not':
                                 $common_where .= " AND {$field_name} != '{$value}'";
                                 break;
                             case 'contains':
-                                $common_where .= " AND {$field_name} LIKE '%" . str_replace( '_', '\\_', $value ) . "%'";
+                                $common_where .= " AND {$field_name} LIKE '%" . sanitize_title( $value ) . "%'";
                                 break;
-                            case 'does not contain':
-                                $common_where .= " AND {$field_name} NOT LIKE '%" . str_replace( '_', '\\_', $value ) . "%'";
+                            case 'does_not_contain':
+                                $common_where .= " AND {$field_name} NOT LIKE '%" . sanitize_title( $value ) . "%'";
                                 break;
-                            case 'begins with':
-                                $common_where .= " AND {$field_name} LIKE '" . str_replace( '_', '\\_', $value ) . "%'";
+                            case 'begins_with':
+                                $common_where .= " AND {$field_name} LIKE '" . sanitize_title( $value ) . "%'";
                                 break;
-                            case 'ends with':
-                                $common_where .= " AND {$field_name} LIKE '%" . str_replace( '_', '\\_', $value ) . "'";
+                            case 'ends_with':
+                                $common_where .= " AND {$field_name} LIKE '%" . sanitize_title( $value ) . "'";
                                 break;
                         }
                     }
                 }
             }
-            $query = "SELECT DISTINCT(p.ID) FROM {$wpdb->posts} p\n            JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id\n            WHERE p.post_type = 'product' AND p.post_status = 'publish' {$common_where} ";
+            $query = "SELECT DISTINCT  p.ID, p.post_parent  FROM {$wpdb->posts} p ";
+            $query .= " JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id WHERE 1=1 ";
+            $tax_query = "";
+            if ( !empty( $get_tax_products_id ) ) {
+                $tax_query = " AND ( \n\t\t\t\t\t\t( \n\t\t\t\t\t\t\tp.ID NOT IN (\n\t\t\t\t\t\t\t\t\t\tSELECT object_id\n\t\t\t\t\t\t\t\t\t\tFROM {$wpdb->term_relationships} tr\n\t\t\t\t\t\t\t\t\t\tWHERE tr.term_taxonomy_id IN (" . implode( ",", $get_tax_products_id ) . ")\n\t\t\t\t\t\t\t\t\t)\n\t\t\t\t\t\t)\n\t\t\t\t\t)";
+            }
+            $query .= " AND (p.post_type = 'product' OR p.post_type = 'product_variation') AND p.post_status = 'publish' {$common_where} {$tax_query}";
+            $products_ids = $wpdb->get_results( $query, ARRAY_A );
+            foreach ( $products_ids as $id ) {
+                if ( $all_variation ) {
+                    $results[] = $id['ID'];
+                    $results[] = $id['post_parent'];
+                } else {
+                    $results[$id['post_parent']][] = $id['ID'];
+                }
+            }
+            if ( $all_variation && !empty( $results ) ) {
+                $results = array_unique( $results );
+            }
+            return $results;
+        }
+
+        public function get_product_from_attribute_search( $pro_query = array(), $all_variation = true ) {
+            global $wpdb;
+            $common_where = '';
+            $products_ids = $results = array();
+            if ( !empty( $pro_query ) ) {
+                foreach ( $pro_query as $key => $value ) {
+                    $field_name = 'pm.meta_key like "%attribute_pa_%" AND pm.meta_value';
+                    foreach ( $value as $key2 => $data ) {
+                        $value = $data['value'];
+                        switch ( $data['condition'] ) {
+                            case 'is':
+                                $common_where .= " AND {$field_name} = '" . sanitize_title( $value ) . "' ";
+                                break;
+                            case 'is_not':
+                                $common_where .= " AND {$field_name} != '" . sanitize_title( $value ) . "'";
+                                break;
+                            case 'contains':
+                                $common_where .= " AND {$field_name} LIKE '%" . sanitize_title( $value ) . "%'";
+                                break;
+                            case 'does_not_contain':
+                                $common_where .= " AND {$field_name} NOT LIKE '%" . sanitize_title( $value ) . "%'";
+                                break;
+                            case 'begins_with':
+                                $common_where .= " AND {$field_name} LIKE '" . sanitize_title( $value ) . "%'";
+                                break;
+                            case 'ends_with':
+                                $common_where .= " AND {$field_name} LIKE '%" . sanitize_title( $value ) . "'";
+                                break;
+                        }
+                    }
+                }
+            }
+            $query = "SELECT p.ID, p.post_parent  FROM {$wpdb->posts} p\n            JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id\n            WHERE (p.post_type = 'product' OR p.post_type = 'product_variation') AND p.post_status = 'publish' {$common_where} ";
+            $products_ids = $wpdb->get_results( $wpdb->prepare( $query ), ARRAY_A );
+            foreach ( $products_ids as $id ) {
+                if ( $all_variation ) {
+                    $results[] = $id['ID'];
+                    $results[] = $id['post_parent'];
+                } else {
+                    $results[$id['post_parent']][] = $id['ID'];
+                }
+            }
+            if ( $all_variation && !empty( $results ) ) {
+                $results = array_unique( $results );
+            }
+            return $results;
+        }
+
+        public function get_taxonomy_product_ids( $cat = array() ) {
+            global $wpdb;
+            $products_ids = $results = array();
+            if ( $cat["condition"] == "IN" ) {
+                $query = "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->term_relationships} tr ON (p.ID = tr.object_id) WHERE 1=1 AND (  tr.term_taxonomy_id " . $cat["condition"] . " (" . implode( ",", $cat["value"] ) . ") )  AND p.post_type = 'product' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.ID DESC";
+            } else {
+                $query = "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->term_relationships} tr ON (p.ID = tr.object_id) WHERE 1=1 AND ( \n\t\t\t\t\t\t( \n\t\t\t\t\t\t\tp.ID NOT IN (\n\t\t\t\t\t\t\t\t\t\tSELECT object_id\n\t\t\t\t\t\t\t\t\t\tFROM {$wpdb->term_relationships} tr\n\t\t\t\t\t\t\t\t\t\tWHERE tr.term_taxonomy_id IN (" . implode( ",", $cat["value"] ) . ")\n\t\t\t\t\t\t\t\t\t)\n\t\t\t\t\t\t)\n\t\t\t\t\t)  AND p.post_type = 'product' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.ID DESC";
+            }
             $products_ids = $wpdb->get_results( $wpdb->prepare( $query ), ARRAY_A );
             foreach ( $products_ids as $id ) {
                 $results[] = $id['ID'];
+            }
+            if ( !empty( $results ) ) {
+                $results = array_unique( $results );
             }
             return $results;
         }

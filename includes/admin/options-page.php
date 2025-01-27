@@ -5,6 +5,7 @@ namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
 if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_options' ) ) {
 	function bsd_scsp_options() {
 		global $bsd_sca;
+		
 		$need_to_gray_tabs = ( $bsd_sca->is_stripe_enabled_and_configured() ) ? '' : 'grayed-tab';
 
 ?>
