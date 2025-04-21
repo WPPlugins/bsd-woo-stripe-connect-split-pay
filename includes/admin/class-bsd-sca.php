@@ -367,64 +367,105 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         }
 
         public function save_product_bulk_edit_data() {
-            if ( isset( $_POST['security'] ) && wp_verify_nonce( $_POST['security'], 'ajax-security' ) ) {
-                if ( isset( $_POST['_bsd_spscwt_product_connected_account'] ) && !empty( $_POST['_bsd_spscwt_product_connected_account'] ) ) {
-                    foreach ( $_POST['_bsd_spscwt_product_connected_account'] as $prod_id => $value_arr ) {
-                        $product_type = $_POST['product_type'][$prod_id];
-                        $_bsd_spscwt_product_type = $_POST['_bsd_spscwt_product_type'][$prod_id];
-                        $transfer_percentage = $_POST['_stripe_connect_split_pay_transfer_percentage'][$prod_id];
-                        $_bsd_spscwt_product_amount = $_POST['_bsd_spscwt_product_amount'][$prod_id];
-                        /* Shipping */
-                        $_bsd_spscwt_shipping_type = $_POST['bsd_spscwt_shipping_type'][$prod_id];
-                        $transfer_shipping_percentage = $_POST['bsd_prod_shipping_percentage'][$prod_id];
-                        $_bsd_spscwt_shipping_amount = $_POST['bsd_prod_shipping_amount'][$prod_id];
-                        if ( !empty( $value_arr ) ) {
+            // Get the raw POST data
+            $jsonInput = file_get_contents( 'php://input' );
+            // Decode the JSON data
+            $data = json_decode( $jsonInput, true );
+            $get_security_key = count( $data ) - 1;
+            $security = '';
+            if ( isset( $data[$get_security_key]['security'] ) && !empty( $data[$get_security_key]['security'] ) ) {
+                $security = $data[$get_security_key]['security'];
+            }
+            if ( wp_verify_nonce( $security, 'ajax-security' ) ) {
+                if ( !empty( $data ) ) {
+                    foreach ( $data as $dk ) {
+                        $prod_id = $dk['product_id'];
+                        $product_type = $dk['product_type'];
+                        if ( isset( $dk['connected_account'] ) && !empty( $dk['connected_account'] ) ) {
                             $prod_valid_connected_account = array();
-                            foreach ( $value_arr as $vak => $vav ) {
-                                /*
-                                								if ( ! empty( $vav ) && $_bsd_spscwt_product_type[ $vak ] === 'percentage' && ! empty( $transfer_percentage[ $vak ] ) ) {
-                                									$prod_valid_connected_account[ $vak ] = sanitize_text_field( $vav );
-                                								} elseif ( ! empty( $vav ) && $_bsd_spscwt_product_type[ $vak ] === 'amount' && ! empty( $_bsd_spscwt_product_amount[ $vak ] ) ) {
-                                									$prod_valid_connected_account[ $vak ] = sanitize_text_field( $vav );
-                                								} */
-                                $prod_valid_connected_account[$vak] = sanitize_text_field( $vav );
-                                if ( isset( $transfer_percentage[$vak] ) && !empty( $transfer_percentage[$vak] ) ) {
-                                    $transfer_percentage[$vak] = sanitize_text_field( $transfer_percentage[$vak] );
-                                } elseif ( isset( $transfer_percentage[$vak] ) && empty( $transfer_percentage[$vak] ) ) {
-                                    $transfer_percentage[$vak] = sanitize_text_field( $_bsd_spscwt_product_amount[$vak] );
-                                }
-                                if ( isset( $_bsd_spscwt_product_amount[$vak] ) && !empty( $_bsd_spscwt_product_amount[$vak] ) ) {
-                                    $_bsd_spscwt_product_amount[$vak] = sanitize_text_field( $_bsd_spscwt_product_amount[$vak] );
-                                } elseif ( isset( $_bsd_spscwt_product_amount[$vak] ) && empty( $_bsd_spscwt_product_amount[$vak] ) ) {
-                                    $_bsd_spscwt_product_amount[$vak] = sanitize_text_field( $transfer_percentage[$vak] );
-                                }
-                                if ( isset( $transfer_shipping_percentage[$vak] ) && !empty( $transfer_shipping_percentage[$vak] ) ) {
-                                    $transfer_shipping_percentage[$vak] = sanitize_text_field( $transfer_shipping_percentage[$vak] );
-                                } elseif ( isset( $transfer_shipping_percentage[$vak] ) && empty( $transfer_shipping_percentage[$vak] ) ) {
-                                    $transfer_shipping_percentage[$vak] = sanitize_text_field( $_bsd_spscwt_shipping_amount[$vak] );
-                                }
-                                if ( isset( $_bsd_spscwt_shipping_amount[$vak] ) && !empty( $_bsd_spscwt_shipping_amount[$vak] ) ) {
-                                    $_bsd_spscwt_shipping_amount[$vak] = sanitize_text_field( $_bsd_spscwt_shipping_amount[$vak] );
-                                } elseif ( isset( $_bsd_spscwt_shipping_amount[$vak] ) && empty( $_bsd_spscwt_shipping_amount[$vak] ) ) {
-                                    $_bsd_spscwt_shipping_amount[$vak] = sanitize_text_field( $transfer_shipping_percentage[$vak] );
-                                }
+                            foreach ( $dk['connected_account'] as $dkk => $dvv ) {
+                                $dk['transfer_type'][$dkk] = sanitize_text_field( $dk['transfer_type'][$dkk] );
+                                $dk['transfer_type_percentage'][$dkk] = sanitize_text_field( $dk['transfer_type_percentage'][$dkk] );
+                                $dk['transfer_type_amount'][$dkk] = sanitize_text_field( $dk['transfer_type_amount'][$dkk] );
+                                /* Shipping */
+                                $dk['shipping_transfer_type'][$dkk] = sanitize_text_field( $dk['shipping_transfer_type'][$dkk] );
+                                $dk['shipping_transfer_percentage'][$dkk] = sanitize_text_field( $dk['shipping_transfer_percentage'][$dkk] );
+                                $dk['shipping_transfer_amount'][$dkk] = sanitize_text_field( $dk['shipping_transfer_amount'][$dkk] );
+                                $prod_valid_connected_account[$dkk] = sanitize_text_field( $dvv );
                             }
                             if ( !empty( $prod_valid_connected_account ) ) {
                                 update_post_meta( $prod_id, '_bsd_spscwt_product_connected_account', $prod_valid_connected_account );
-                                update_post_meta( $prod_id, '_bsd_spscwt_product_type', $_bsd_spscwt_product_type );
-                                update_post_meta( $prod_id, '_stripe_connect_split_pay_transfer_percentage', $transfer_percentage );
-                                update_post_meta( $prod_id, '_bsd_spscwt_product_amount', $_bsd_spscwt_product_amount );
-                                update_post_meta( $prod_id, '_bsd_spscwt_shipping_type', $_bsd_spscwt_shipping_type );
-                                update_post_meta( $prod_id, '_bsd_prod_shipping_percentage', $transfer_shipping_percentage );
+                                update_post_meta( $prod_id, '_bsd_spscwt_product_type', $dk['transfer_type'] );
+                                update_post_meta( $prod_id, '_stripe_connect_split_pay_transfer_percentage', $dk['transfer_type_percentage'] );
+                                update_post_meta( $prod_id, '_bsd_spscwt_product_amount', $dk['transfer_type_amount'] );
+                                update_post_meta( $prod_id, '_bsd_spscwt_shipping_type', $dk['shipping_transfer_type'] );
+                                update_post_meta( $prod_id, '_bsd_prod_shipping_percentage', $dk['shipping_transfer_percentage'] );
                                 if ( $product_type == 'simple' ) {
-                                    update_post_meta( $prod_id, '_bsd_spscwt_shipping_amount', $_bsd_spscwt_shipping_amount );
+                                    update_post_meta( $prod_id, '_bsd_spscwt_shipping_amount', $dk['shipping_transfer_amount'] );
                                 } elseif ( $product_type == 'variable' ) {
-                                    update_post_meta( $prod_id, '_bsd_prod_shipping_amount', $_bsd_spscwt_shipping_amount );
+                                    update_post_meta( $prod_id, '_bsd_prod_shipping_amount', $dk['shipping_transfer_amount'] );
                                 }
                             }
                         }
                     }
                 }
+                // if ( isset( $_POST['_bsd_spscwt_product_connected_account'] ) && ! empty( $_POST['_bsd_spscwt_product_connected_account'] ) ) {
+                // 	foreach ( $_POST['_bsd_spscwt_product_connected_account'] as $prod_id => $value_arr ) {
+                // 		$product_type = $_POST['product_type'][ $prod_id ];
+                // 		$_bsd_spscwt_product_type   = $_POST['_bsd_spscwt_product_type'][ $prod_id ];
+                // 		$transfer_percentage        = $_POST['_stripe_connect_split_pay_transfer_percentage'][ $prod_id ];
+                // 		$_bsd_spscwt_product_amount = $_POST['_bsd_spscwt_product_amount'][ $prod_id ];
+                // 		/* Shipping */
+                // 		$_bsd_spscwt_shipping_type    = $_POST['bsd_spscwt_shipping_type'][ $prod_id ];
+                // 		$transfer_shipping_percentage = $_POST['bsd_prod_shipping_percentage'][ $prod_id ];
+                // 		$_bsd_spscwt_shipping_amount  = $_POST['bsd_prod_shipping_amount'][ $prod_id ];
+                // 		if ( ! empty( $value_arr ) ) {
+                // 			$prod_valid_connected_account = array();
+                // 			foreach ( $value_arr as $vak => $vav ) {
+                // 				/*
+                // 				if ( ! empty( $vav ) && $_bsd_spscwt_product_type[ $vak ] === 'percentage' && ! empty( $transfer_percentage[ $vak ] ) ) {
+                // 					$prod_valid_connected_account[ $vak ] = sanitize_text_field( $vav );
+                // 				} elseif ( ! empty( $vav ) && $_bsd_spscwt_product_type[ $vak ] === 'amount' && ! empty( $_bsd_spscwt_product_amount[ $vak ] ) ) {
+                // 					$prod_valid_connected_account[ $vak ] = sanitize_text_field( $vav );
+                // 				} */
+                // 				$prod_valid_connected_account[ $vak ] = sanitize_text_field( $vav );
+                // 				if ( isset( $transfer_percentage[ $vak ] ) && ! empty( $transfer_percentage[ $vak ] ) ) {
+                // 					$transfer_percentage[ $vak ] = sanitize_text_field( $transfer_percentage[ $vak ] );
+                // 				} elseif ( isset( $transfer_percentage[ $vak ] ) && empty( $transfer_percentage[ $vak ] ) ) {
+                // 					$transfer_percentage[ $vak ] = sanitize_text_field( $_bsd_spscwt_product_amount[ $vak ] );
+                // 				}
+                // 				if ( isset( $_bsd_spscwt_product_amount[ $vak ] ) && ! empty( $_bsd_spscwt_product_amount[ $vak ] ) ) {
+                // 					$_bsd_spscwt_product_amount[ $vak ] = sanitize_text_field( $_bsd_spscwt_product_amount[ $vak ] );
+                // 				} elseif ( isset( $_bsd_spscwt_product_amount[ $vak ] ) && empty( $_bsd_spscwt_product_amount[ $vak ] ) ) {
+                // 					$_bsd_spscwt_product_amount[ $vak ] = sanitize_text_field( $transfer_percentage[ $vak ] );
+                // 				}
+                // 				if ( isset( $transfer_shipping_percentage[ $vak ] ) && ! empty( $transfer_shipping_percentage[ $vak ] ) ) {
+                // 					$transfer_shipping_percentage[ $vak ] = sanitize_text_field( $transfer_shipping_percentage[ $vak ] );
+                // 				} elseif ( isset( $transfer_shipping_percentage[ $vak ] ) && empty( $transfer_shipping_percentage[ $vak ] ) ) {
+                // 					$transfer_shipping_percentage[ $vak ] = sanitize_text_field( $_bsd_spscwt_shipping_amount[ $vak ] );
+                // 				}
+                // 				if ( isset( $_bsd_spscwt_shipping_amount[ $vak ] ) && ! empty( $_bsd_spscwt_shipping_amount[ $vak ] ) ) {
+                // 					$_bsd_spscwt_shipping_amount[ $vak ] = sanitize_text_field( $_bsd_spscwt_shipping_amount[ $vak ] );
+                // 				} elseif ( isset( $_bsd_spscwt_shipping_amount[ $vak ] ) && empty( $_bsd_spscwt_shipping_amount[ $vak ] ) ) {
+                // 					$_bsd_spscwt_shipping_amount[ $vak ] = sanitize_text_field( $transfer_shipping_percentage[ $vak ] );
+                // 				}
+                // 			}
+                // 			if ( ! empty( $prod_valid_connected_account ) ) {
+                // 				update_post_meta( $prod_id, '_bsd_spscwt_product_connected_account', $prod_valid_connected_account );
+                // 				update_post_meta( $prod_id, '_bsd_spscwt_product_type', $_bsd_spscwt_product_type );
+                // 				update_post_meta( $prod_id, '_stripe_connect_split_pay_transfer_percentage', $transfer_percentage );
+                // 				update_post_meta( $prod_id, '_bsd_spscwt_product_amount', $_bsd_spscwt_product_amount );
+                // 				update_post_meta( $prod_id, '_bsd_spscwt_shipping_type', $_bsd_spscwt_shipping_type );
+                // 				update_post_meta( $prod_id, '_bsd_prod_shipping_percentage', $transfer_shipping_percentage );
+                // 				if ( $product_type == 'simple' ) {
+                // 					update_post_meta( $prod_id, '_bsd_spscwt_shipping_amount', $_bsd_spscwt_shipping_amount );
+                // 				} elseif ( $product_type == 'variable' ) {
+                // 					update_post_meta( $prod_id, '_bsd_prod_shipping_amount', $_bsd_spscwt_shipping_amount );
+                // 				}
+                // 			}
+                // 		}
+                // 	}
+                // }
             }
             wp_send_json( array(
                 'success' => true,
@@ -620,10 +661,23 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 }
             }
             $query = "SELECT DISTINCT  p.ID, p.post_parent  FROM {$wpdb->posts} p ";
+            /*
+            			if ( ! empty( $categories ) ) {
+            				$query .= "LEFT JOIN {$wpdb->term_relationships} tr ON (p.ID = tr.object_id)";
+            			}
+            
+            			if ( ! empty( $categories ) ) {
+            				foreach ( $categories as $key => $cat ) {
+            					$query .= "AND ( ( tr.term_taxonomy_id ".$cat["condition"]." (".implode(",", $cat["value"]).") ) ) ";
+            				}
+            			} */
             $query .= " JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id WHERE 1=1 ";
-            $tax_query = "";
+            $tax_query = '';
             if ( !empty( $get_tax_products_id ) ) {
-                $tax_query = " AND ( \n\t\t\t\t\t\t( \n\t\t\t\t\t\t\tp.ID NOT IN (\n\t\t\t\t\t\t\t\t\t\tSELECT object_id\n\t\t\t\t\t\t\t\t\t\tFROM {$wpdb->term_relationships} tr\n\t\t\t\t\t\t\t\t\t\tWHERE tr.term_taxonomy_id IN (" . implode( ",", $get_tax_products_id ) . ")\n\t\t\t\t\t\t\t\t\t)\n\t\t\t\t\t\t)\n\t\t\t\t\t)";
+                $tax_query = " AND ( \n\t\t\t\t\t\t( \n\t\t\t\t\t\t\tp.ID NOT IN (\n\t\t\t\t\t\t\t\t\t\tSELECT object_id\n\t\t\t\t\t\t\t\t\t\tFROM {$wpdb->term_relationships} tr\n\t\t\t\t\t\t\t\t\t\tWHERE tr.term_taxonomy_id IN (" . implode( ',', $get_tax_products_id ) . ')
+									)
+						)
+					)';
             }
             $query .= " AND (p.post_type = 'product' OR p.post_type = 'product_variation') AND p.post_status = 'publish' {$common_where} {$tax_query}";
             $products_ids = $wpdb->get_results( $query, ARRAY_A );
@@ -692,10 +746,10 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         public function get_taxonomy_product_ids( $cat = array() ) {
             global $wpdb;
             $products_ids = $results = array();
-            if ( $cat["condition"] == "IN" ) {
-                $query = "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->term_relationships} tr ON (p.ID = tr.object_id) WHERE 1=1 AND (  tr.term_taxonomy_id " . $cat["condition"] . " (" . implode( ",", $cat["value"] ) . ") )  AND p.post_type = 'product' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.ID DESC";
+            if ( $cat['condition'] == 'IN' ) {
+                $query = "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->term_relationships} tr ON (p.ID = tr.object_id) WHERE 1=1 AND (  tr.term_taxonomy_id " . $cat['condition'] . ' (' . implode( ',', $cat['value'] ) . ") )  AND p.post_type = 'product' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.ID DESC";
             } else {
-                $query = "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->term_relationships} tr ON (p.ID = tr.object_id) WHERE 1=1 AND ( \n\t\t\t\t\t\t( \n\t\t\t\t\t\t\tp.ID NOT IN (\n\t\t\t\t\t\t\t\t\t\tSELECT object_id\n\t\t\t\t\t\t\t\t\t\tFROM {$wpdb->term_relationships} tr\n\t\t\t\t\t\t\t\t\t\tWHERE tr.term_taxonomy_id IN (" . implode( ",", $cat["value"] ) . ")\n\t\t\t\t\t\t\t\t\t)\n\t\t\t\t\t\t)\n\t\t\t\t\t)  AND p.post_type = 'product' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.ID DESC";
+                $query = "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->term_relationships} tr ON (p.ID = tr.object_id) WHERE 1=1 AND ( \n\t\t\t\t\t\t( \n\t\t\t\t\t\t\tp.ID NOT IN (\n\t\t\t\t\t\t\t\t\t\tSELECT object_id\n\t\t\t\t\t\t\t\t\t\tFROM {$wpdb->term_relationships} tr\n\t\t\t\t\t\t\t\t\t\tWHERE tr.term_taxonomy_id IN (" . implode( ',', $cat['value'] ) . ")\n\t\t\t\t\t\t\t\t\t)\n\t\t\t\t\t\t)\n\t\t\t\t\t)  AND p.post_type = 'product' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.ID DESC";
             }
             $products_ids = $wpdb->get_results( $wpdb->prepare( $query ), ARRAY_A );
             foreach ( $products_ids as $id ) {

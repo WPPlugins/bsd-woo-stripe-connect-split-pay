@@ -3,8 +3,8 @@ Contributors: gauchoplugins, brandonfire, freemius
 Donate link: https://splitpayplugin.com
 Tags: marketplace, payments, stripe, connect, woocommerce
 Requires at least: 5.2.3
-Tested up to: 6.7
-Stable tag: 3.5.3
+Tested up to: 6.8
+Stable tag: 3.5.4
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -82,11 +82,15 @@ The following plugins are required to use the Split Pay Plugin:
 
 ## GAUCHO PLUGINS PORTFOLIO
 
-**[Domain Mapping System](https://wordpress.org/plugins/domain-mapping-system/)**: Create microsites with alias domains
-
 **[Payment Page](https://wordpress.org/plugins/payment-page/)**: Start accepting payments in a beautiful payment form in less than 60 seconds
 
 **[Split Pay Plugin](https://wordpress.org/plugins/bsd-woo-stripe-connect-split-pay/)**: Split WooCommerce payments across multiple connected Stripe accounts. 
+
+**[Login for Stripe Customer Portal](https://wordpress.org/plugins/login-stripe-customer-portal/)**: Create an Account login area for your Stripe customers. 
+
+**[Gyta Buyback](https://wordpress.org/plugins/gyta-buyback/)**: Create a trade-in / buyback business using WooCommerce. 
+
+**[Version Info](https://wordpress.org/plugins/version-info/)**: Show WP, PHP, MySQL & Web Server Versions in the WP-Admin Dashboard.
 
 **[China Payments Plugin](https://wordpress.org/plugins/wp-stripe-global-payments/)**: Accept WeChat Pay and Alipay payments from Chinese customers.   
 
@@ -145,11 +149,9 @@ Yes, the Transfers tab in the WordPress Dashboard provides a summary of all spli
 
 == Changelog ==
 
-= 3.5.3 = 
-* Added Advanced Product Fields integration.
-* Improved Bulk Editor mechanism.
-* Updated Freemius SDK. 
-
+= 3.5.4 =
+* Fixes to items not saving on settings.
+* Improvements to Bulk Editor. 
 
 See our full changelog in our [documentation](https://docs.splitpayplugin.com/support/changelog). 
 

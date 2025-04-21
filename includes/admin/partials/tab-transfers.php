@@ -63,11 +63,8 @@ if ( !function_exists( 'render_list_table_screenshot' ) ) {
 <div class='bsd-scsp-settings'>
 	<?php 
 if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
-    if ( BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code() ) {
-        render_transfers_list_table();
-    }
+    render_list_table_screenshot();
     if ( BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->is_not_paying() ) {
-        render_list_table_screenshot();
     }
 } else {
     render_list_table_screenshot();

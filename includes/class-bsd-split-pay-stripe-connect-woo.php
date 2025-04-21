@@ -1257,6 +1257,12 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 $actual_transfer_amount_into_hundred = $actual_transfer_amount_into_hundred;
                                             }
                                             try {
+                                                $meta_data = apply_filters(
+                                                    'spp_global_account_wise_meta_data',
+                                                    $meta_data,
+                                                    $order_id,
+                                                    $cak['bsd_connected_account_id']
+                                                );
                                                 $transfer[$index] = \Stripe\Transfer::create( array(
                                                     'amount'             => $actual_transfer_amount_into_hundred,
                                                     'currency'           => $currency,
@@ -1340,6 +1346,12 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 $actual_transfer_amount_into_hundred = $actual_transfer_amount_into_hundred;
                                             }
                                             try {
+                                                $meta_data = apply_filters(
+                                                    'spp_global_account_wise_meta_data',
+                                                    $meta_data,
+                                                    $order_id,
+                                                    $cak['bsd_connected_account_id']
+                                                );
                                                 $transfer[$index] = \Stripe\Transfer::create( array(
                                                     'amount'             => $actual_transfer_amount_into_hundred,
                                                     'currency'           => $currency,
@@ -1431,6 +1443,12 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 'Customer Name'                 => $cus_first_name . ' ' . $cus_last_name,
                                                 'Customer Email'                => $cus_email,
                                                 'account_wise_tax'              => $sptavv['account_wise_tax'],
+                                            );
+                                            $transfer_meta = apply_filters(
+                                                'spp_product_wise_meta_data',
+                                                $transfer_meta,
+                                                $order_id,
+                                                $sptavv['connected_acc_id']
                                             );
                                         }
                                         $transfer[$index] = \Stripe\Transfer::create( array(
@@ -1571,6 +1589,12 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                             \WC_Stripe_Logger::log( $this->log_prefix . ': shipping actual_transfer_amount_into_hundred ' . print_r( $actual_transfer_amount_into_hundred, true ) );
                                             if ( $actual_transfer_amount <= $adjustable_transfer_global_shipping_amount ) {
                                                 try {
+                                                    $meta_data = apply_filters(
+                                                        'spp_shipping_transfer_meta_data',
+                                                        $meta_data,
+                                                        $order_id,
+                                                        $cak['bsd_connected_account_id']
+                                                    );
                                                     $shipping_transfer[$shipping_index] = \Stripe\Transfer::create( array(
                                                         'amount'             => $actual_transfer_amount_into_hundred,
                                                         'currency'           => $currency,
@@ -1645,6 +1669,12 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                             if ( $cak['bsd_global_shipping_percentage_amount'] < $adjustable_transfer_global_shipping_amount ) {
                                                 \WC_Stripe_Logger::log( $this->log_prefix . ': adjustable_transfer_global_shipping_amount inner if ' . print_r( $adjustable_transfer_global_shipping_amount, true ) );
                                                 try {
+                                                    $meta_data = apply_filters(
+                                                        'spp_global_shipping_transfer_meta_data',
+                                                        $meta_data,
+                                                        $order_id,
+                                                        $cak['bsd_connected_account_id']
+                                                    );
                                                     $shipping_transfer[$shipping_index] = \Stripe\Transfer::create( array(
                                                         'amount'             => $actual_transfer_amount_into_hundred,
                                                         'currency'           => $currency,
@@ -1726,6 +1756,12 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 'Order Id'                      => $order_id,
                                                 'Customer Name'                 => $cus_first_name . ' ' . $cus_last_name,
                                                 'Customer Email'                => $cus_email,
+                                            );
+                                            $transfer_meta = apply_filters(
+                                                'spp_product_wise_shipping_transfer_meta_data',
+                                                $transfer_meta,
+                                                $order_id,
+                                                $sptavv['connected_acc_id']
                                             );
                                         }
                                         $shipping_transfer[$shipping_index] = \Stripe\Transfer::create( array(

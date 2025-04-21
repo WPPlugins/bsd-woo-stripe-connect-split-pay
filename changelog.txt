@@ -1,3 +1,8 @@
+= 3.5.3 = 
+* Added Advanced Product Fields integration.
+* Improved Bulk Editor mechanism.
+* Updated Freemius SDK. 
+
 = 3.5.2 = 
 * WooCommerce Bundles plugin now supported. 
 * Developer-friendly Actions/Filters added. 

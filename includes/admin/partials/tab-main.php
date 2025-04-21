@@ -15,7 +15,7 @@ if ( empty( $bsd_sca ) ) {
 }
 $level = 'global';
 $get_accounts = apply_filters( "spp_get_stored_accounts", $get_accounts, $level );
-$need_to_gray_tabs = ( $bsd_sca->is_stripe_enabled_and_configured() ? '' : 'grayed-tab' );
+$need_to_gray_tabs = ( !empty( $bsd_sca ) && $bsd_sca->is_stripe_enabled_and_configured() ? '' : 'grayed-tab' );
 $bsd_spscwt_type = get_option( 'bsd_spscwt_type' );
 $bsd_split_pay_stripe_connect_woo_transfer_percentage = get_option( 'bsd_split_pay_stripe_connect_woo_transfer_percentage' );
 $bsd_spscwt_amount = get_option( 'bsd_spscwt_amount' );
@@ -98,11 +98,11 @@ if ( empty( $connected_account_results ) ) {
             } elseif ( !empty( $gak["bsd_account_name"] ) ) {
                 $display_option .= $gak["bsd_account_name"];
             } else {
-                $display_option .= $gak["bsd_account_id"];
+                $display_option .= trim( $gak["bsd_account_id"] );
             }
             ?>
                                         <option value="<?php 
-            echo $gak["bsd_account_id"];
+            echo trim( $gak["bsd_account_id"] );
             ?>"><?php 
             echo $display_option;
             ?></option>
@@ -260,14 +260,14 @@ if ( empty( $connected_account_results ) ) {
                     if ( !empty( $gak["bsd_account_name"] ) ) {
                         $display_option .= $gak["bsd_account_name"];
                     } else {
-                        $display_option .= $gak["bsd_account_id"];
+                        $display_option .= trim( $gak["bsd_account_id"] );
                     }
                 }
                 ?>
                                         <option value="<?php 
-                echo $gak["bsd_account_id"];
+                echo trim( $gak["bsd_account_id"] );
                 ?>" <?php 
-                echo ( $gak["bsd_account_id"] == $carv["bsd_connected_account_id"] ? "selected='selected'" : "" );
+                echo ( trim( $gak["bsd_account_id"] ) == $carv["bsd_connected_account_id"] ? "selected='selected'" : "" );
                 ?>><?php 
                 echo $display_option;
                 ?></option>
@@ -502,8 +502,8 @@ esc_html_e( "Upgrade >", 'bsd-split-pay-stripe-connect-woo' );
            value=""/>
 
 	<?php 
+$can_use_premium_code = false;
 $documentation_link = '';
-$can_use_premium_code = \BSD_Split_Pay_Stripe_Connect_Woo\bsdwcscsp_fs()->can_use_premium_code();
 $upgrade_text = sprintf( __( '<a href="%s" target="_blank">Upgrade ></a>', 'bsd-split-pay-stripe-connect-woo' ), $upgrade_url );
 $sending_meta = get_option( "sending_meta", false );
 $transfer_email = get_option( "transfer_email", false );

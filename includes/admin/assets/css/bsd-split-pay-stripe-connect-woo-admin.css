@@ -953,6 +953,106 @@ table.form-table.sync_webhook_table {
     visibility: visible;
 }
 
+
+/* bulk edit modal css starts */
+.our-pro-table .connected-th:hover .edit-item,
+.our-pro-table .transfer-th:hover .edit-item,
+.our-pro-table .value-th:hover .edit-item {
+    opacity: 1;
+    visibility: visible;
+    position: relative;
+}
+
+.sps-modal {
+    display: none;
+    /* Hidden by default */
+    position: fixed;
+    /* Stay in place */
+    z-index: 1;
+    /* Sit on top */
+    padding-top: 100px;
+    /* Location of the box */
+    left: 0;
+    top: 0;
+    width: 100%;
+    /* Full width */
+    height: 100%;
+    /* Full height */
+    overflow: auto;
+    /* Enable scroll if needed */
+    background-color: rgb(0, 0, 0);
+    /* Fallback color */
+    background-color: rgba(0, 0, 0, 0.4);
+    /* Black w/ opacity */
+}
+
+/* Modal Content */
+.sps-modal-content {
+    background-color: #fefefe;
+    margin: auto;
+    border: 1px solid #888;
+    width: 50%;
+}
+
+.sps-modal-header {
+    font-size: 15px;
+    background-color: #2271b1;
+    color: #FFFFFF;
+    padding: 10px;
+}
+
+.sps-modal-header h2 {
+    color: #ffffff;
+}
+
+.sps-modal-body {
+    padding: 20px 10px;
+}
+
+.sps-modal-body p {
+    margin: 0;
+}
+
+.sps-modal-footer {
+    padding: 0 10px 10px 10px;
+    text-align: right;
+}
+
+.popup-loader {
+    width: 25px;
+}
+
+.sps-modal-body label {
+    display: block;
+    margin: 10px 0 9px;
+    line-height: normal;
+    font-weight: 600;
+}
+
+.sps-modal-body input[type=number],
+.sps-modal-body select {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* The Close Button */
+.close {
+
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* bulk edit modal css ends */
+
+
 /* @media only screen and (min-width: 1400px) {
     .form-table.bsd-scsp-settings-table td:nth-child(2) {
         width: 30%;
@@ -1042,6 +1142,11 @@ table.form-table.sync_webhook_table {
     color: #ffffff;
     padding: 10px;
     padding-left: 20px;
+    position: relative;
+}
+
+.our-pro-table th .edit-item {
+    width: 100%;
 }
 
 .our-pro-table td {
@@ -1357,7 +1462,7 @@ button {
 
 .prod_tv_td_wrapper .edit-form input,
 .prod_stv_td_wrapper .edit-form input {
-    width: 65px;
+    width: 100px;
 }
 
 .select2-container--default .select2-selection--multiple {
@@ -1465,11 +1570,11 @@ button {
 }
 
 .cream-dark {
-    background-color: #e1dbd0;
+    background-color: #d0c6c0;
 }
 
 .pink-dark {
-    background-color: #f9adad;
+    background-color: #c9bdb6;
 }
 
 .our-pro-table .connected-th {
@@ -1562,6 +1667,21 @@ table tr td.autowidth-td {
     width: auto !important;
 }
 
+.all_variations_wrapper {
+    padding-bottom: 15px;
+}
+
+.edited_fields {
+    background: #c4ffcb;
+    color: black;
+}
+
+
+.sps-modal-footer .popup-loader {
+    display: none;
+}
+
+
 @media only screen and (max-width: 1749px) {
 
     .our-pro-table td,
@@ -1576,7 +1696,7 @@ table tr td.autowidth-td {
 
     .prod_tv_td_wrapper .edit-form input,
     .prod_stv_td_wrapper .edit-form input {
-        width: 50px;
+        width: 100px;
     }
 
     .edit-form .select_account_td_wrapper select {

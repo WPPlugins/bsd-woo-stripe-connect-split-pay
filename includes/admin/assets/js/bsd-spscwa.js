@@ -1,6 +1,205 @@
 var $ = jQuery;
 var bulk_editor_which_btn_clicked = "search";
 $(document).ready(function () {
+    var is_bulk_edited = false;
+    $(document).on("click", ".connect_stripe_account_modal_open", function () {
+        $("#connect_stripe_account_modal_id").show();
+    });
+    $(document).on("click", ".close_connect_stripe_account_modal_btn, .cancel_change_btn", function () {
+        $("#connect_stripe_account_modal_id").hide();
+    });
+
+    $(document).on("click", ".apply_change_btn", function () {
+        $(".sps-modal-footer .popup-loader").show();
+        $(".apply_change_btn").hide();
+        setTimeout(function () {
+
+            var bulk_selected_account = $("#bulk_connect_stripe_account").val();
+            $(".sspscwsca_select").val(bulk_selected_account);
+            $('.select_account_btns .edit-form-ok-btn', document).trigger("click");
+            $("#connect_stripe_account_modal_id").hide();
+            $(".sps-modal-footer .popup-loader").hide();
+            $(".apply_change_btn").show();
+            is_bulk_edited = true;
+        }, 1000);
+
+    });
+
+    window.onclick = function (event) {
+        if (event.target == $("#connect_stripe_account_modal_id")[0]) {
+            $("#connect_stripe_account_modal_id").hide();
+        }
+    }
+
+
+    $(document).on("click", ".transfer_type_modal_open", function () {
+        $("#account_transfer_type_modal_id").show();
+    });
+    $(document).on("click", ".close_account_transfer_type_modal_btn, .transfer_type_cancel_change_btn", function () {
+        $("#account_transfer_type_modal_id").hide();
+    });
+
+    $(document).on("click", ".transfer_type_apply_change_btn", function () {
+        $(".sps-modal-footer .popup-loader").show();
+        $(".transfer_type_apply_change_btn").hide();
+        setTimeout(function () {
+            var bulk_transfer_type = $("#bulk_transfer_type").val();
+            $(".bsd_spscwt_type").val(bulk_transfer_type);
+            $('.prod_selected_tt_btns .edit-form-ok-btn', document).trigger("click");
+
+            $("#connect_stripe_account_modal_id").hide();
+            $(".sps-modal-footer .popup-loader").hide();
+            $("#account_transfer_type_modal_id").hide();
+            $(".transfer_type_apply_change_btn").show();
+            is_bulk_edited = true;
+        }, 1000);
+
+
+    });
+
+    window.onclick = function (event) {
+        if (event.target == $("#account_transfer_type_modal_id")[0]) {
+            $("#account_transfer_type_modal_id").hide();
+        }
+    }
+
+    $(document).on("click", ".value_modal_open", function () {
+        $("#account_transfer_value_modal_id").show();
+    });
+    $(document).on("click", ".close_account_transfer_value_modal_btn, .transfer_value_cancel_change_btn", function () {
+        $("#account_transfer_value_modal_id").hide();
+    });
+
+    $(document).on("click", ".transfer_value_apply_change_btn", function () {
+        $(".sps-modal-footer .popup-loader").show();
+        $(".transfer_value_apply_change_btn").hide();
+        setTimeout(function () {
+            var bulk_transfer_value = $("#bulk_transfer_value").val();
+
+            $(".prod_tv_td_wrapper.edit-item-parent").each(function (index, element) {
+
+
+                var selected_tt_value_wrapper = $(element).children(".selected_tt_value_wrapper");
+                let connected_account_index = $(selected_tt_value_wrapper).attr("data-connected_account_index");
+                if ($("#bsd_spscwt_type_" + connected_account_index).length) {
+                    let selected_tt = $("#bsd_spscwt_type_" + connected_account_index + " option:selected").val();
+                    $(".bsd_spscwtp_input, .bsd_spscwt_amount").addClass("bsd_hidden");
+                    if (selected_tt == "percentage") {
+
+                        $("#bsd_split_pay_stripe_connect_woo_transfer_percentage_" + connected_account_index).val(bulk_transfer_value);
+                        $("#bsd_split_pay_stripe_connect_woo_transfer_percentage_" + connected_account_index).removeClass("bsd_hidden");
+                    } else if (selected_tt == "amount") {
+                        $("#bsd_spscwt_amount_" + connected_account_index).val(bulk_transfer_value);
+                        $("#bsd_spscwt_amount_" + connected_account_index).removeClass("bsd_hidden");
+                    } else if (selected_tt == "") {
+                        $("#bsd_split_pay_stripe_connect_woo_transfer_percentage_" + connected_account_index).val(bulk_transfer_value);
+                        $("#bsd_spscwt_amount_" + connected_account_index).val(bulk_transfer_value);
+                    }
+                }
+            });
+
+            $(".prod_tv_td_wrapper .selected_transfer_value_wrapper").html(bulk_transfer_value);
+            $('.prod_tv_btns .edit-form-ok-btn', document).trigger("click");
+            $("#account_transfer_value_modal_id").hide();
+            $(".sps-modal-footer .popup-loader").hide();
+            $(".transfer_value_apply_change_btn").show();
+
+            is_bulk_edited = true;
+        }, 1000);
+
+    });
+
+    window.onclick = function (event) {
+        if (event.target == $("#account_transfer_value_modal_id")[0]) {
+            $("#account_transfer_value_modal_id").hide();
+        }
+    }
+
+    $(document).on("click", ".shipping_transfer_type_modal_open", function () {
+        $("#shipping_transfer_type_modal_id").show();
+    });
+    $(document).on("click", ".close_shipping_transfer_type_modal_btn, .shipping_transfer_type_cancel_change_btn", function () {
+        $("#shipping_transfer_type_modal_id").hide();
+    });
+
+    $(document).on("click", ".shipping_transfer_type_apply_change_btn", function () {
+        $(".sps-modal-footer .popup-loader").show();
+        $(".shipping_transfer_type_apply_change_btn").hide();
+        setTimeout(function () {
+            var shipping_bulk_transfer_type = $("#shipping_bulk_transfer_type").val();
+
+
+            $(".bsd_spscwt_shipping_type").val(shipping_bulk_transfer_type);
+            $(".prod_selected_st_td_wrapper .selected_shipping_type_wrapper").html(shipping_bulk_transfer_type);
+            $('.prod_selected_st_btns .edit-form-ok-btn', document).trigger("click");
+            $("#shipping_transfer_type_modal_id").hide();
+            $(".sps-modal-footer .popup-loader").hide();
+            $(".shipping_transfer_type_apply_change_btn").show();
+            is_bulk_edited = true;
+        }, 1000);
+
+    });
+
+    window.onclick = function (event) {
+        if (event.target == $("#shipping_transfer_type_modal_id")[0]) {
+            $("#shipping_transfer_type_modal_id").hide();
+        }
+    }
+
+    $(document).on("click", ".shipping_transfer_value_modal_open", function () {
+        $("#shipping_transfer_value_modal_id").show();
+    });
+    $(document).on("click", ".close_shipping_transfer_value_modal_btn, .shipping_transfer_value_cancel_change_btn", function () {
+        $("#shipping_transfer_value_modal_id").hide();
+    });
+
+    $(document).on("click", ".shipping_transfer_value_apply_change_btn", function () {
+
+        $(".sps-modal-footer .popup-loader").show();
+        $(".shipping_transfer_value_apply_change_btn").hide();
+        setTimeout(function () {
+            var shipping_bulk_transfer_value = $("#shipping_bulk_transfer_value").val();
+
+
+
+            $(".prod_stv_td_wrapper.edit-item-parent").each(function (index, element) {
+
+
+                var selected_stv_value_wrapper = $(element).children(".selected_stv_value_wrapper");
+                let connected_account_index = $(selected_stv_value_wrapper).attr("data-connected_account_index");
+                if ($("#bsd_spscwt_shipping_type_" + connected_account_index).length) {
+                    let selected_tt = $("#bsd_spscwt_shipping_type_" + connected_account_index + " option:selected").val();
+                    $(".bsd_spscwtp_shipping_input, .bsd_spscwt_shipping_amount").addClass("bsd_hidden");
+                    if (selected_tt == "percentage") {
+
+                        $("#bsd_prod_shipping_percentage_" + connected_account_index).val(shipping_bulk_transfer_value);
+                        $("#bsd_prod_shipping_percentage_" + connected_account_index).removeClass("bsd_hidden");
+                    } else if (selected_tt == "amount") {
+                        $("#bsd_prod_shipping_amount_" + connected_account_index).val(shipping_bulk_transfer_value);
+                        $("#bsd_prod_shipping_amount_" + connected_account_index).removeClass("bsd_hidden");
+                    } else if (selected_tt == "") {
+                        $("#bsd_prod_shipping_percentage_" + connected_account_index).val(shipping_bulk_transfer_value);
+                        $("#bsd_prod_shipping_amount_" + connected_account_index).val(shipping_bulk_transfer_value);
+                    }
+                }
+            });
+
+            $(".prod_stv_td_wrapper .selected_shipping_digit_wrapper").html(shipping_bulk_transfer_value);
+            $('.prod_stv_btns .edit-form-ok-btn', document).trigger("click");
+            $("#shipping_transfer_value_modal_id").hide();
+            $(".sps-modal-footer .popup-loader").hide();
+            $(".shipping_transfer_value_apply_change_btn").show();
+            is_bulk_edited = true;
+        }, 1000);
+
+    });
+
+    window.onclick = function (event) {
+        if (event.target == $("#shipping_transfer_value_modal_id")[0]) {
+            $("#shipping_transfer_value_modal_id").hide();
+        }
+    }
+
 
     set_select2();
     /** Bulk editor js start. */
@@ -28,19 +227,29 @@ $(document).ready(function () {
 
     });
     $(document).on("keyup", function (e) {
+
         if (e.key === "Escape") {
             $('.edit-form', document).removeClass("open-edit-item");
         }
-    })
+        if (e.keyCode === 13) {
+            $('.open-edit-item .edit-form-ok-btn', document).trigger("click");
+        }
+    });
     $(document).on("click", ".edit-form-cancle-btn", function () {
         $('.edit-form', document).removeClass("open-edit-item");
     });
+
+    /* $(document).on("focusout", "tr td select,tr td input", function (e) {
+        $(this).parents("td").next("td").children(".edit-item").trigger("click");
+        $('.open-edit-item select, .open-edit-item input', document).focus();
+    }); */
 
     $(document).on("click", ".select_account_btns .edit-form-ok-btn", function () {
         let td_parent = $(this).parents(".select_account_td_wrapper");
         let selected_account = $(td_parent).find(".sspscwsca_select option:selected").val();
         $('.edit-form', document).removeClass("open-edit-item");
         $(".selected_account_id_wrapper", td_parent).html(selected_account);
+        $(td_parent).addClass("edited_fields");
     });
 
     $(document).on("click", ".prod_selected_tt_btns .edit-form-ok-btn", function () {
@@ -54,6 +263,7 @@ $(document).ready(function () {
             display_selected_val = "Fixed Amount";
         }
         $(".selecte_tt_wrapper", td_parent).html(display_selected_val);
+        $(td_parent).addClass("edited_fields");
     });
     $(document).on("click", ".selected_tt_value_wrapper", function () {
         let connected_account_index = $(this).attr("data-connected_account_index");
@@ -66,7 +276,20 @@ $(document).ready(function () {
                 $("#bsd_spscwt_amount_" + connected_account_index).removeClass("bsd_hidden");
             }
         }
+    });
 
+    $(document).on("click", ".prod_tv_td_wrapper.edit-item-parent", function () {
+        var selected_tt_value_wrapper = $(this).children(".selected_tt_value_wrapper");
+        let connected_account_index = $(selected_tt_value_wrapper).attr("data-connected_account_index");
+        if ($("#bsd_spscwt_type_" + connected_account_index).length) {
+            let selected_tt = $("#bsd_spscwt_type_" + connected_account_index + " option:selected").val();
+            $(".bsd_spscwtp_input, .bsd_spscwt_amount").addClass("bsd_hidden");
+            if (selected_tt == "percentage") {
+                $("#bsd_split_pay_stripe_connect_woo_transfer_percentage_" + connected_account_index).removeClass("bsd_hidden");
+            } else {
+                $("#bsd_spscwt_amount_" + connected_account_index).removeClass("bsd_hidden");
+            }
+        }
     });
 
 
@@ -76,6 +299,7 @@ $(document).ready(function () {
         $('.edit-form', document).removeClass("open-edit-item");
 
         $(".selected_transfer_value_wrapper", td_parent).html(selected_val);
+        $(td_parent).addClass("edited_fields");
     });
 
     $(document).on("click", "#sync_webhooks", function () {
@@ -139,6 +363,7 @@ $(document).ready(function () {
             display_selected_val = "Fixed Amount";
         }
         $(".selected_shipping_type_wrapper", td_parent).html(display_selected_val);
+        $(td_parent).addClass("edited_fields");
     });
 
     $(document).on("click", ".prod_stv_btns .edit-form-ok-btn", function () {
@@ -147,6 +372,7 @@ $(document).ready(function () {
         $('.edit-form', document).removeClass("open-edit-item");
 
         $(".selected_shipping_digit_wrapper", td_parent).html(selected_val);
+        $(td_parent).addClass("edited_fields");
     });
 
     $(document).on("click", ".selected_stv_value_wrapper", function () {
@@ -163,33 +389,120 @@ $(document).ready(function () {
         }
     });
 
-    $(document).on("submit", "#bulk-editor-save", function (e) {
 
+
+    $(document).on("submit", "#bulk-editor-save", function (e) {
+        $(".result-loader", document).css("display", "flex");
         e.preventDefault(); // avoid to execute the actual submit of the form.
 
-        var form = $("form#bulk-editor-save")[0];
 
-        var formData = new FormData(form);
+        let account_array = [];
+        $("input[name^='product_type[']").each(function (index, value) {
 
-        /* formData.set("action", "save_product_bulk_edit");
-        formData.set("security", bsd_admin_plugin_vars.security); */
+            const name = $(value).attr('name');
+            // Use regex to extract the ID between brackets
+            const match = name.match(/product_type\[(\d+)\]/);
 
-        $.ajax({
-            type: "POST",
-            // url: ajaxurl + "?&action=save_product_bulk_edit&security=" + bsd_admin_plugin_vars.security,
-            url: ajaxurl,
-            processData: false,
-            // contentType: "application/json; charset=utf-8",
-            contentType: false,
-            // data: JSON.stringify($(form).serializeArray()), // serializes the form's elements.
-            data: formData, // serializes the form's elements.
-            beforeSend: function () {
-                $(".result-loader").css("display", "flex");
-            },
-            success: function (data) {
-                $(".result-loader").hide();
+            if (match && match[1]) {
+                const id = match[1];
+
+
+                account_array[id] = {};
+                account_array[id]["product_id"] = id;
+                account_array[id]["product_type"] = $(value).val();
+                if ($("select[name^='_bsd_spscwt_product_connected_account[" + id + "]").length) {
+                    account_array[id]["connected_account"] = {};
+                    $("select[name^='_bsd_spscwt_product_connected_account[" + id + "]").each(function (caIndex, caValue) {
+
+                        account_array[id]["connected_account"][caIndex] = $(caValue).val();
+                    });
+                }
+                if ($("select[name^='_bsd_spscwt_product_type[" + id + "]").length) {
+                    account_array[id]["transfer_type"] = {};
+                    $("select[name^='_bsd_spscwt_product_type[" + id + "]").each(function (caIndex, caValue) {
+                        account_array[id]["transfer_type"][caIndex] = $(caValue).val();
+                    });
+                }
+                if ($("input[name^='_stripe_connect_split_pay_transfer_percentage[" + id + "]").length) {
+                    account_array[id]["transfer_type_percentage"] = {};
+                    $("input[name^='_stripe_connect_split_pay_transfer_percentage[" + id + "]").each(function (caIndex, caValue) {
+                        account_array[id]["transfer_type_percentage"][caIndex] = $.trim($(caValue).val());
+                    });
+                }
+                if ($("input[name^='_bsd_spscwt_product_amount[" + id + "]").length) {
+                    account_array[id]["transfer_type_amount"] = {};
+                    $("input[name^='_bsd_spscwt_product_amount[" + id + "]").each(function (caIndex, caValue) {
+                        account_array[id]["transfer_type_amount"][caIndex] = $.trim($(caValue).val());
+                    });
+                }
+
+                if ($("select[name^='bsd_spscwt_shipping_type[" + id + "]").length) {
+                    account_array[id]["shipping_transfer_type"] = {};
+                    $("select[name^='bsd_spscwt_shipping_type[" + id + "]").each(function (caIndex, caValue) {
+                        account_array[id]["shipping_transfer_type"][caIndex] = $(caValue).val();
+                    });
+                }
+                if ($("input[name^='bsd_prod_shipping_percentage[" + id + "]").length) {
+                    account_array[id]["shipping_transfer_percentage"] = {};
+                    $("input[name^='bsd_prod_shipping_percentage[" + id + "]").each(function (caIndex, caValue) {
+                        account_array[id]["shipping_transfer_percentage"][caIndex] = $.trim($(caValue).val());
+                    });
+                }
+                if ($("input[name^='bsd_prod_shipping_amount[" + id + "]").length) {
+                    account_array[id]["shipping_transfer_amount"] = {};
+                    $("input[name^='bsd_prod_shipping_amount[" + id + "]").each(function (caIndex, caValue) {
+                        account_array[id]["shipping_transfer_amount"][caIndex] = $.trim($(caValue).val());
+                    });
+                }
+
+
+
             }
+
+
         });
+
+        // console.log(account_array);
+        let definedElements = account_array.filter(element => element !== undefined);
+        const batchSize = 100;
+        let batches = [];
+        for (let i = 0; i < definedElements.length; i += batchSize) {
+            batches.push(definedElements.slice(i, i + batchSize));
+        }
+
+
+        if (batches.length) {
+            var batch_counter = batches.length
+            batches.forEach((batch, batchIndex) => {
+                batch.push({
+                    "security": bsd_admin_plugin_vars.security
+                });
+                let jsonData = JSON.stringify(batch);
+                $.ajax({
+                    type: "POST",
+                    url: ajaxurl + "?action=save_product_bulk_edit",
+                    // async: false,
+                    contentType: "application/json; charset=utf-8",
+                    data: jsonData, // serializes the form's elements.
+                    beforeSend: function () {
+                        $(".result-loader", document).css("display", "flex");
+                    },
+                    success: function (data) {
+                        //if (is_bulk_edited && batchIndex == batch_counter - 1) {
+                        var page_num = parseInt($(".pagination .current").html());
+                        fetch_bulk_editor_search_result("search", page_num);
+                        is_bulk_edited = false;
+
+                        $(".result-loader", document).hide();
+
+
+                        //}
+                    }
+                });
+            });
+
+        }
+
 
 
     });
@@ -405,6 +718,7 @@ function fetch_bulk_editor_search_result(search_type = "search", paged = 1) {
     var filter_contain = [];
     var filter_value = [];
     var error = 0;
+    var all_variations = false;
     $("p.error").remove();
     if (search_type == "search") {
         $(".filter-name").each(function () {
@@ -428,6 +742,10 @@ function fetch_bulk_editor_search_result(search_type = "search", paged = 1) {
         });
     }
 
+    if ($("#all_variations").is(":checked")) {
+        all_variations = true;
+    }
+
     var page = paged;
     if (error == 0) {
         $.ajax({
@@ -440,6 +758,7 @@ function fetch_bulk_editor_search_result(search_type = "search", paged = 1) {
             data: {
                 action: 'fetch_search_result',
                 filter_type: filter_types,
+                all_variations: all_variations,
                 filter_contain: filter_contain,
                 filter_value: filter_value,
                 paged: page,
@@ -449,7 +768,9 @@ function fetch_bulk_editor_search_result(search_type = "search", paged = 1) {
             success: function (response) {
                 if (response.data) {
                     $(".filter-loader").hide();
-                    $(".product-result").html(response.data);
+                    $(".product-result").html(response.data.data);
+                    $(".result-coutn", document).html("");
+                    $(".result-coutn", document).html(response.data.total_text);
                 }
             }
         });

@@ -6,7 +6,7 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_opt
 	function bsd_scsp_options() {
 		global $bsd_sca;
 		
-		$need_to_gray_tabs = ( $bsd_sca->is_stripe_enabled_and_configured() ) ? '' : 'grayed-tab';
+		$need_to_gray_tabs = (!empty($bsd_sca) && $bsd_sca->is_stripe_enabled_and_configured() ) ? '' : 'grayed-tab';
 
 ?>
 		<div class='wrap'>
