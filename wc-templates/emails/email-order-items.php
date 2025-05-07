@@ -152,7 +152,7 @@ foreach ( $items as $item_id => $item ) :
 					$transfer_type = esc_html__( 'Percentage:', 'bsd-split-pay-stripe-connect-woo' ) . '<br/>' . $transfer_detail['transfer_percentage_or_fixed'] . '%';
 					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank">' . wc_price( $transfer_detail['transfer_value'] ) . '</a>';
 				} else {
-					$transfer_type = esc_html__( 'Fixed', 'bsd-split-pay-stripe-connect-woo' );
+					$transfer_type = esc_html__( 'Fixed Amount :', 'bsd-split-pay-stripe-connect-woo' ) . '<br/>' . wc_price( $transfer_detail['transfer_value'] );
 					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank">' . wc_price( $transfer_detail['transfer_value'] ) . '</a>';
 				}
 				if ( isset( $transfer_detail['status'] ) && $transfer_detail['status'] == 'failed' ) {

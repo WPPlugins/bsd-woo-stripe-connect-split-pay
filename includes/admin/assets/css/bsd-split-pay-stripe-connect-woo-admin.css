@@ -957,10 +957,13 @@ table.form-table.sync_webhook_table {
 /* bulk edit modal css starts */
 .our-pro-table .connected-th:hover .edit-item,
 .our-pro-table .transfer-th:hover .edit-item,
-.our-pro-table .value-th:hover .edit-item {
+.our-pro-table .value-th:hover .edit-item,
+.our-pro-table .shipping-th:hover .edit-item,
+.our-pro-table .value2-th:hover .edit-item {
     opacity: 1;
     visibility: visible;
-    position: relative;
+    position: absolute;
+    left: 3px;
 }
 
 .sps-modal {
@@ -991,7 +994,8 @@ table.form-table.sync_webhook_table {
     background-color: #fefefe;
     margin: auto;
     border: 1px solid #888;
-    width: 50%;
+    width: 25%;
+    position: relative;
 }
 
 .sps-modal-header {
@@ -1003,6 +1007,7 @@ table.form-table.sync_webhook_table {
 
 .sps-modal-header h2 {
     color: #ffffff;
+    padding: 0;
 }
 
 .sps-modal-body {
@@ -1045,7 +1050,7 @@ table.form-table.sync_webhook_table {
 
 .close:hover,
 .close:focus {
-    color: #000;
+    color: #ffffff;
     text-decoration: none;
     cursor: pointer;
 }
@@ -1679,6 +1684,18 @@ table tr td.autowidth-td {
 
 .sps-modal-footer .popup-loader {
     display: none;
+}
+
+.loader-pro.first-bar {
+    position: absolute;
+    top: 2%;
+    left: 40%;
+}
+
+.loader-pro.third-bar {
+    position: absolute;
+    bottom: 2%;
+    left: 40%;
 }
 
 

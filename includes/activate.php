@@ -8,6 +8,54 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_
 			wp_die( __( 'You must update WordPress to use this plugin.', 'bsd-split-pay-stripe-connect-woo' ) );
 		}
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		if (function_exists('is_multisite') && is_multisite()) {
+			$blog_ids = $wpdb->get_col("SELECT blog_id FROM $wpdb->blogs");
+            foreach ($blog_ids as $blog_id) {
+                switch_to_blog($blog_id);
+                create_plugin_tables();
+                restore_current_blog();
+            }
+		}else{
+			create_plugin_tables();
+		}
+		
+
+		$woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
+
+		if ( isset( $woocommerce_stripe_settings['enabled'] ) && $woocommerce_stripe_settings['enabled'] == 'yes' ) {
+			$testmode = '';
+			if ( isset( $woocommerce_stripe_settings['testmode'] ) ) {
+				$testmode = $woocommerce_stripe_settings['testmode'];
+			}
+
+			$stripe_test_api_public_key = get_option( 'stripe_test_api_public_key', false );
+			$stripe_test_api_secret_key = get_option( 'stripe_test_api_secret_key', false );
+
+			$stripe_api_public_key = get_option( 'stripe_api_public_key', false );
+			$stripe_api_secret_key = get_option( 'stripe_api_secret_key', false );
+			error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] testmode: ' . print_r( $testmode, true ) );
+			if ( $testmode == 'yes' ) {
+				if ( ( empty( $stripe_test_api_public_key ) && empty( $stripe_test_api_secret_key ) ) ) {
+					error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] testmode no keys found' );
+					add_option( 'spp_setting_redirect', '1' );
+				} else {
+					error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] spp_plugin_wc_stripe_setting_redirect' );
+					add_option( 'spp_setting_redirect', '2' );
+				}
+			} elseif ( ( empty( $stripe_api_public_key ) && empty( $stripe_api_secret_key ) ) ) {
+				error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] live no keys found' );
+				add_option( 'spp_setting_redirect', '1' );
+			} else {
+				add_option( 'spp_setting_redirect', '2' );
+			}
+		}
+	}
+}
+
+
+if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\create_plugin_tables' ) ) {
+	function create_plugin_tables() {
 		global $wpdb;
 		$table_prefix = $wpdb->prefix;
 		$table_name   = $table_prefix . SPP_TRANSFER_LOG_TABLE;
@@ -87,36 +135,6 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_
 			}
 		} catch ( \Exception $e ) {
 			error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] Error creating database table: ' . $table_name );
-		}
-
-		$woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
-
-		if ( isset( $woocommerce_stripe_settings['enabled'] ) && $woocommerce_stripe_settings['enabled'] == 'yes' ) {
-			$testmode = '';
-			if ( isset( $woocommerce_stripe_settings['testmode'] ) ) {
-				$testmode = $woocommerce_stripe_settings['testmode'];
-			}
-
-			$stripe_test_api_public_key = get_option( 'stripe_test_api_public_key', false );
-			$stripe_test_api_secret_key = get_option( 'stripe_test_api_secret_key', false );
-
-			$stripe_api_public_key = get_option( 'stripe_api_public_key', false );
-			$stripe_api_secret_key = get_option( 'stripe_api_secret_key', false );
-			error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] testmode: ' . print_r( $testmode, true ) );
-			if ( $testmode == 'yes' ) {
-				if ( ( empty( $stripe_test_api_public_key ) && empty( $stripe_test_api_secret_key ) ) ) {
-					error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] testmode no keys found' );
-					add_option( 'spp_setting_redirect', '1' );
-				} else {
-					error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] spp_plugin_wc_stripe_setting_redirect' );
-					add_option( 'spp_setting_redirect', '2' );
-				}
-			} elseif ( ( empty( $stripe_api_public_key ) && empty( $stripe_api_secret_key ) ) ) {
-				error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] live no keys found' );
-				add_option( 'spp_setting_redirect', '1' );
-			} else {
-				add_option( 'spp_setting_redirect', '2' );
-			}
 		}
 	}
 }

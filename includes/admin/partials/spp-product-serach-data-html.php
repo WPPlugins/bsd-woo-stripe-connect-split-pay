@@ -242,7 +242,9 @@ if ( $product_query && $product_query->have_posts() ) {
 		</div>
 		<div class="our-pro-table__cover">
 			<div class="loader-block result-loader">
-				<div class="loader-pro"></div>
+				<div class="loader-pro first-bar"></div>
+				<div class="loader-pro second-bar"></div>
+				<div class="loader-pro third-bar"></div>
 			</div>
 			<table class="our-pro-table" cellspacing="0" cellpadding="0">
 				<tr>
