@@ -105,7 +105,7 @@ if ( isset( $_POST['paged'] ) && ! empty( $_POST['paged'] ) ) {
 $product_args = array(
 	'post_type'      => array( 'product', 'product_variation' ),
 	'post_status'    => 'publish',
-	'posts_per_page' => 100,
+	'posts_per_page' => 200,
 	'paged'          => $page,
 	'order'          => 'DESC',
 	'orderby'        => 'ID',

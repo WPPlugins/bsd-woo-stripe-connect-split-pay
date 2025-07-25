@@ -4,6 +4,7 @@ $(document).ready(function () {
     var is_bulk_edited = false;
     $(document).on("click", ".connect_stripe_account_modal_open", function () {
         $("#connect_stripe_account_modal_id").show();
+        $("#bulk_connect_stripe_account").focus();
     });
     $(document).on("click", ".close_connect_stripe_account_modal_btn, .cancel_change_btn", function () {
         $("#connect_stripe_account_modal_id").hide();
@@ -34,6 +35,7 @@ $(document).ready(function () {
 
     $(document).on("click", ".transfer_type_modal_open", function () {
         $("#account_transfer_type_modal_id").show();
+        $("#bulk_transfer_type").focus();
     });
     $(document).on("click", ".close_account_transfer_type_modal_btn, .transfer_type_cancel_change_btn", function () {
         $("#account_transfer_type_modal_id").hide();
@@ -65,6 +67,7 @@ $(document).ready(function () {
 
     $(document).on("click", ".value_modal_open", function () {
         $("#account_transfer_value_modal_id").show();
+        $("#bulk_transfer_value").focus();
     });
     $(document).on("click", ".close_account_transfer_value_modal_btn, .transfer_value_cancel_change_btn", function () {
         $("#account_transfer_value_modal_id").hide();
@@ -117,6 +120,7 @@ $(document).ready(function () {
 
     $(document).on("click", ".shipping_transfer_type_modal_open", function () {
         $("#shipping_transfer_type_modal_id").show();
+        $("#shipping_bulk_transfer_type").focus();
     });
     $(document).on("click", ".close_shipping_transfer_type_modal_btn, .shipping_transfer_type_cancel_change_btn", function () {
         $("#shipping_transfer_type_modal_id").hide();
@@ -148,6 +152,7 @@ $(document).ready(function () {
 
     $(document).on("click", ".shipping_transfer_value_modal_open", function () {
         $("#shipping_transfer_value_modal_id").show();
+        $("#shipping_bulk_transfer_value").focus();
     });
     $(document).on("click", ".close_shipping_transfer_value_modal_btn, .shipping_transfer_value_cancel_change_btn", function () {
         $("#shipping_transfer_value_modal_id").hide();
