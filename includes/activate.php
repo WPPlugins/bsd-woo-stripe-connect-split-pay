@@ -4,12 +4,14 @@ namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc;
 
 if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_plugin' ) ) {
 	function bsd_scsp_activate_plugin() {
-		if ( version_compare( get_bloginfo( 'version' ), '5.0', '<' ) ) {
-			wp_die( __( 'You must update WordPress to use this plugin.', 'bsd-split-pay-stripe-connect-woo' ) );
-		}
-		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	global $wpdb;
+	
+	if ( version_compare( get_bloginfo( 'version' ), '5.0', '<' ) ) {
+		wp_die( __( 'You must update WordPress to use this plugin.', 'bsd-split-pay-stripe-connect-woo' ) );
+	}
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
-		if (function_exists('is_multisite') && is_multisite()) {
+	if (function_exists('is_multisite') && is_multisite()) {
 			$blog_ids = $wpdb->get_col("SELECT blog_id FROM $wpdb->blogs");
             foreach ($blog_ids as $blog_id) {
                 switch_to_blog($blog_id);
