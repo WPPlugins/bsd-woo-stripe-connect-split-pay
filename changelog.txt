@@ -1,3 +1,6 @@
+= 3.5.7 =
+* Fix for multisite network activation.
+
 = 3.5.6 =
 * Bulk editor improvements.
 
