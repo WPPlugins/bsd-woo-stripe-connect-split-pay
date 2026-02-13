@@ -644,283 +644,284 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 				$charge_url  = '';
 				$account_url = '';
 			}
-
-			foreach ( $columns as $column_name => $column_display_name ) {
-				switch ( $column_name ) {
-					case 'id':
-						?>
-						<td class='bsd-scsp column-id center-column'>
-							<?php echo esc_html( $item['id'] ); ?>
-						</td>
-						<?php
-						break;
-					case 'wc_order_id':
-						?>
-						<td class='bsd-scsp column-wc_order_id center-column id_<?php echo esc_html( $item['id'] ); ?>'>
-							<a href="<?php echo esc_url( $order->get_edit_order_url() ); ?> "
-								target="_blank"><?php echo esc_html( $item['wc_order_id'] ); ?></a>
-						</td>
-						<?php
-						break;
-					case 'column-charge_date':
-						?>
-						<td class='bsd-scsp column-charge_date center-column'>
-							<?php echo esc_html( $item['charge_date'] ); ?>
-						</td>
-						<?php
-						break;
-					case 'charge_amount':
-						?>
-						<td class='bsd-scsp column-charge_amount center-column'>
-							<?php echo wc_price( $item['charge_amount'] ); ?>
-						</td>
-						<?php
-						break;
-					case 'transfer_amount':
-						?>
-						<td class='bsd-scsp column-transfer_amount center-column'
-							data-transfer_type="<?php echo ( isset( $item['transfer_type'] ) ) ? $item['transfer_type'] : ''; ?>">
-							<?php echo wc_price( $item['transfer_amount'] ); ?>
-						</td>
-						<?php
-						break;
-					case 'transfer_tax_value':
-						?>
-						<td class='bsd-scsp column-transfer_tax_value center-column'
-							data-transfer_type="<?php echo ( isset( $item['transfer_tax_value'] ) ) ? $item['transfer_tax_value'] : ''; ?>">
-							<?php echo wc_price( $item['transfer_tax_value'] ); ?>
-						</td>
-						<?php
-						break;
-
-					case 'transfer_destination':
-						?>
-						<td class='bsd-scsp column-transfer_destination center-column'>
-							<a href="<?php echo esc_url( $account_url ); ?>" target="_blank"
-								title="<?php echo esc_attr( $item['transfer_destination'] ); ?>"><?php echo esc_attr( substr( $item['transfer_destination'], 0, 8 ) ) . '...'; ?><?php echo esc_attr( substr( $item['transfer_destination'], - 5 ) ); ?></a>
-
-						</td>
-						<?php
-						break;
-					case 'charge_id':
-						?>
-						<td class='bsd-scsp column-charge_id center-column'>
-							<a href="<?php echo esc_url( $charge_url ); ?>" target="_blank"
-								title="<?php echo esc_html( $item['charge_id'] ); ?>"><?php echo esc_html( substr( $item['charge_id'], 0, 5 ) ) . '...'; ?><?php echo esc_html( substr( $item['charge_id'], - 5 ) ); ?></a>
-						</td>
-						<?php
-						break;
-					case 'transfer_id':
-						?>
-						<td class='bsd-scsp column-transfer_id center-column'>
-							<a href="<?php echo esc_url( $transfer_url ); ?>" target="_blank"
-								title="<?php echo esc_html( $item['transfer_id'] ); ?>"><?php echo esc_html( substr( $item['transfer_id'], 0, 5 ) . '...' ); ?><?php echo esc_html( substr( $item['transfer_id'], - 5 ) ); ?></a>
-						</td>
-						<?php
-						break;
-					case 'transfer_type':
-						?>
-						<td class='bsd-scsp column-transfer_type center-column'>
-							<?php
-							if ( isset( $item['transfer_type'] ) ) {
-								switch ( $item['transfer_type'] ) {
-									case 1:
-										// echo "Global percentage transfer";
-										echo 'Subtotal';
-										break;
-									case 2:
-										// echo "Global fixed transfer";
-										echo 'Subtotal';
-										break;
-									case 3:
-										// echo "Global shipping percentage transfer";
-										echo 'Shipping';
-										break;
-									case 4:
-										// echo "Global shipping fixed transfer";
-										echo 'Shipping';
-										break;
-									case 5:
-										// echo "Product-level transfer";
-										echo 'Subtotal';
-										break;
-									case 6:
-										// echo "Product-level shipping percentage transfer";
-										echo 'Shipping';
-										break;
-									case 7:
-										// echo "Product-level shipping fixed transfer";
-										echo 'Shipping';
-										break;
-									case 8:
-									case 9:
-									case 10:
-									case 11:
-										// echo "Product-level shipping fixed transfer";
-										echo 'Subtotal';
-										break;
-								}
-							}
+			if($order && is_a( $order, 'WC_Order' ) ){
+				foreach ( $columns as $column_name => $column_display_name ) {
+					switch ( $column_name ) {
+						case 'id':
 							?>
-						</td>
-						<?php
-						break;
-
-						case 'tax_transfer_type':
-						?>
-							<td class='bsd-scsp column-tax_transfer_type center-column'>
-						<?php
-						if ( isset( $item['tax_transfer_type'] ) ) {
-
-							if ( isset( $item['transfer_type'] ) ) {
-								if ( $item['transfer_type'] == 6 || $item['transfer_type'] == 7 ) {
-									$item['tax_transfer_type'] = 'product_shipping';
-								}
-							}
-
-							switch ( $item['tax_transfer_type'] ) {
-								case 'all':
-									echo esc_html__( 'All (100%)', 'bsd-split-pay-stripe-connect-woo' );
-									break;
-								case 'partial':
-									echo esc_html__( 'Partial', 'bsd-split-pay-stripe-connect-woo' );
-									break;
-								case 'product_shipping':
-									echo esc_html__( 'N/A', 'bsd-split-pay-stripe-connect-woo' );
-									echo '<span class="tooltip woocommerce-help-tip">';
-										echo __( '<span class="tooltiptext">Due to the way WooCommerce calculates tax on shipping, shipping tax transfers do not work with product-level settings configured. Read our <a href="https://docs.splitpayplugin.com/features/tax-handling" target="_blank">documentation</a> for details.</span>', 'bsd-split-pay-stripe-connect-woo' );
-									echo '</span>';
-									break;
-
-								}
-							}
-						?>
+							<td class='bsd-scsp column-id center-column'>
+								<?php echo esc_html( $item['id'] ); ?>
 							</td>
-						<?php
+							<?php
+							break;
+						case 'wc_order_id':
+							?>
+							<td class='bsd-scsp column-wc_order_id center-column id_<?php echo esc_html( $item['id'] ); ?>'>
+								<a href="<?php echo esc_url( $order->get_edit_order_url() ); ?> "
+									target="_blank"><?php echo esc_html( $item['wc_order_id'] ); ?></a>
+							</td>
+							<?php
+							break;
+						case 'column-charge_date':
+							?>
+							<td class='bsd-scsp column-charge_date center-column'>
+								<?php echo esc_html( $item['charge_date'] ); ?>
+							</td>
+							<?php
+							break;
+						case 'charge_amount':
+							?>
+							<td class='bsd-scsp column-charge_amount center-column'>
+								<?php echo wc_price( $item['charge_amount'] ); ?>
+							</td>
+							<?php
+							break;
+						case 'transfer_amount':
+							?>
+							<td class='bsd-scsp column-transfer_amount center-column'
+								data-transfer_type="<?php echo ( isset( $item['transfer_type'] ) ) ? $item['transfer_type'] : ''; ?>">
+								<?php echo wc_price( $item['transfer_amount'] ); ?>
+							</td>
+							<?php
+							break;
+						case 'transfer_tax_value':
+							?>
+							<td class='bsd-scsp column-transfer_tax_value center-column'
+								data-transfer_type="<?php echo ( isset( $item['transfer_tax_value'] ) ) ? $item['transfer_tax_value'] : ''; ?>">
+								<?php echo wc_price( $item['transfer_tax_value'] ); ?>
+							</td>
+							<?php
 							break;
 
-					case 'transfer_entered_value':
-						?>
-						<td class='bsd-scsp column-entered_value center-column'>
-							<?php
-							if ( isset( $item['transfer_entered_value'] ) && ! empty( $item['transfer_entered_value'] ) ) {
-								echo $item['transfer_entered_value'];
-							}
+						case 'transfer_destination':
 							?>
-						</td>
-						<?php
-						break;
-					case 'entered_variable':
-						?>
-						<td class='bsd-scsp column-entered_variable center-column'>
-							<?php
-							if ( isset( $item['entered_variable'] ) ) {
-								switch ( $item['entered_variable'] ) {
-									case 1:
-										// echo "Global percentage transfer";
-										echo 'Percentage';
-										break;
-									case 2:
-										// echo "Global fixed transfer";
-										echo 'Fixed';
-										break;
-									case 3:
-										// echo "Global shipping percentage transfer";
-										echo 'Percentage';
-										break;
-									case 4:
-										// echo "Global shipping fixed transfer";
-										echo 'Fixed';
-										break;
-									case 5:
-										// echo "Product-level transfer";
-										echo 'Percentage';
-										break;
-									case 6:
-										// echo "Product-level shipping percentage transfer";
-										echo 'Percentage';
-										break;
-									case 7:
-										// echo "Product-level shipping fixed transfer";
-										echo 'Fixed';
-										break;
-									case 8:
-										// echo "Product-level shipping fixed transfer";
-										echo 'Percentage';
-										break;
-									case 9:
-										// echo "Product-level shipping fixed transfer";
-										echo 'Fixed';
-										break;
-									case 10:
-										// echo "Product-level shipping fixed transfer";
-										echo 'Percentage';
-										break;
-									case 11:
-										// echo "Product-level shipping fixed transfer";
-										echo 'Fixed';
-										break;
-								}
-							}
-							?>
-						</td>
-						<?php
-						break;
-					case 'level':
-						?>
-						<td class='bsd-scsp column-level center-column'>
-							<?php
-							if ( isset( $item['level'] ) ) {
-								switch ( $item['level'] ) {
-									case 1:
-										// echo "Global percentage transfer";
-										echo 'Global';
-										break;
-									case 2:
-										// echo "Global fixed transfer";
-										echo 'Global';
-										break;
-									case 3:
-										// echo "Global shipping percentage transfer";
-										echo 'Global';
-										break;
-									case 4:
-										// echo "Global shipping fixed transfer";
-										echo 'Global';
-										break;
-									case 5:
-										// echo "Product-level transfer";
-										echo 'Product';
-										break;
-									case 6:
-										// echo "Product-level shipping percentage transfer";
-										echo 'Product';
-										break;
-									case 7:
-										// echo "Product-level shipping fixed transfer";
-										echo 'Product';
-										break;
-									case 8:
-									case 9:
-										// echo "Product-level shipping fixed transfer";
-										echo 'Product';
-										break;
-									case 10:
-									case 11:
-										// echo "Product-level shipping fixed transfer";
-										echo 'Variable';
-										break;
-								}
-							}
-							?>
-						</td>
-						<?php
-						break;
+							<td class='bsd-scsp column-transfer_destination center-column'>
+								<a href="<?php echo esc_url( $account_url ); ?>" target="_blank"
+									title="<?php echo esc_attr( $item['transfer_destination'] ); ?>"><?php echo esc_attr( substr( $item['transfer_destination'], 0, 8 ) ) . '...'; ?><?php echo esc_attr( substr( $item['transfer_destination'], - 5 ) ); ?></a>
 
-					default:
-						echo '<td>';
-						echo $this->column_default( $item, $column_name );
-						echo '</td>';
+							</td>
+							<?php
+							break;
+						case 'charge_id':
+							?>
+							<td class='bsd-scsp column-charge_id center-column'>
+								<a href="<?php echo esc_url( $charge_url ); ?>" target="_blank"
+									title="<?php echo esc_html( $item['charge_id'] ); ?>"><?php echo esc_html( substr( $item['charge_id'], 0, 5 ) ) . '...'; ?><?php echo esc_html( substr( $item['charge_id'], - 5 ) ); ?></a>
+							</td>
+							<?php
+							break;
+						case 'transfer_id':
+							?>
+							<td class='bsd-scsp column-transfer_id center-column'>
+								<a href="<?php echo esc_url( $transfer_url ); ?>" target="_blank"
+									title="<?php echo esc_html( $item['transfer_id'] ); ?>"><?php echo esc_html( substr( $item['transfer_id'], 0, 5 ) . '...' ); ?><?php echo esc_html( substr( $item['transfer_id'], - 5 ) ); ?></a>
+							</td>
+							<?php
+							break;
+						case 'transfer_type':
+							?>
+							<td class='bsd-scsp column-transfer_type center-column'>
+								<?php
+								if ( isset( $item['transfer_type'] ) ) {
+									switch ( $item['transfer_type'] ) {
+										case 1:
+											// echo "Global percentage transfer";
+											echo 'Subtotal';
+											break;
+										case 2:
+											// echo "Global fixed transfer";
+											echo 'Subtotal';
+											break;
+										case 3:
+											// echo "Global shipping percentage transfer";
+											echo 'Shipping';
+											break;
+										case 4:
+											// echo "Global shipping fixed transfer";
+											echo 'Shipping';
+											break;
+										case 5:
+											// echo "Product-level transfer";
+											echo 'Subtotal';
+											break;
+										case 6:
+											// echo "Product-level shipping percentage transfer";
+											echo 'Shipping';
+											break;
+										case 7:
+											// echo "Product-level shipping fixed transfer";
+											echo 'Shipping';
+											break;
+										case 8:
+										case 9:
+										case 10:
+										case 11:
+											// echo "Product-level shipping fixed transfer";
+											echo 'Subtotal';
+											break;
+									}
+								}
+								?>
+							</td>
+							<?php
+							break;
+
+							case 'tax_transfer_type':
+							?>
+								<td class='bsd-scsp column-tax_transfer_type center-column'>
+							<?php
+							if ( isset( $item['tax_transfer_type'] ) ) {
+
+								if ( isset( $item['transfer_type'] ) ) {
+									if ( $item['transfer_type'] == 6 || $item['transfer_type'] == 7 ) {
+										$item['tax_transfer_type'] = 'product_shipping';
+									}
+								}
+
+								switch ( $item['tax_transfer_type'] ) {
+									case 'all':
+										echo esc_html__( 'All (100%)', 'bsd-split-pay-stripe-connect-woo' );
+										break;
+									case 'partial':
+										echo esc_html__( 'Partial', 'bsd-split-pay-stripe-connect-woo' );
+										break;
+									case 'product_shipping':
+										echo esc_html__( 'N/A', 'bsd-split-pay-stripe-connect-woo' );
+										echo '<span class="tooltip woocommerce-help-tip">';
+											echo __( '<span class="tooltiptext">Due to the way WooCommerce calculates tax on shipping, shipping tax transfers do not work with product-level settings configured. Read our <a href="https://docs.splitpayplugin.com/features/tax-handling" target="_blank">documentation</a> for details.</span>', 'bsd-split-pay-stripe-connect-woo' );
+										echo '</span>';
+										break;
+
+									}
+								}
+							?>
+								</td>
+							<?php
+								break;
+
+						case 'transfer_entered_value':
+							?>
+							<td class='bsd-scsp column-entered_value center-column'>
+								<?php
+								if ( isset( $item['transfer_entered_value'] ) && ! empty( $item['transfer_entered_value'] ) ) {
+									echo $item['transfer_entered_value'];
+								}
+								?>
+							</td>
+							<?php
+							break;
+						case 'entered_variable':
+							?>
+							<td class='bsd-scsp column-entered_variable center-column'>
+								<?php
+								if ( isset( $item['entered_variable'] ) ) {
+									switch ( $item['entered_variable'] ) {
+										case 1:
+											// echo "Global percentage transfer";
+											echo 'Percentage';
+											break;
+										case 2:
+											// echo "Global fixed transfer";
+											echo 'Fixed';
+											break;
+										case 3:
+											// echo "Global shipping percentage transfer";
+											echo 'Percentage';
+											break;
+										case 4:
+											// echo "Global shipping fixed transfer";
+											echo 'Fixed';
+											break;
+										case 5:
+											// echo "Product-level transfer";
+											echo 'Percentage';
+											break;
+										case 6:
+											// echo "Product-level shipping percentage transfer";
+											echo 'Percentage';
+											break;
+										case 7:
+											// echo "Product-level shipping fixed transfer";
+											echo 'Fixed';
+											break;
+										case 8:
+											// echo "Product-level shipping fixed transfer";
+											echo 'Percentage';
+											break;
+										case 9:
+											// echo "Product-level shipping fixed transfer";
+											echo 'Fixed';
+											break;
+										case 10:
+											// echo "Product-level shipping fixed transfer";
+											echo 'Percentage';
+											break;
+										case 11:
+											// echo "Product-level shipping fixed transfer";
+											echo 'Fixed';
+											break;
+									}
+								}
+								?>
+							</td>
+							<?php
+							break;
+						case 'level':
+							?>
+							<td class='bsd-scsp column-level center-column'>
+								<?php
+								if ( isset( $item['level'] ) ) {
+									switch ( $item['level'] ) {
+										case 1:
+											// echo "Global percentage transfer";
+											echo 'Global';
+											break;
+										case 2:
+											// echo "Global fixed transfer";
+											echo 'Global';
+											break;
+										case 3:
+											// echo "Global shipping percentage transfer";
+											echo 'Global';
+											break;
+										case 4:
+											// echo "Global shipping fixed transfer";
+											echo 'Global';
+											break;
+										case 5:
+											// echo "Product-level transfer";
+											echo 'Product';
+											break;
+										case 6:
+											// echo "Product-level shipping percentage transfer";
+											echo 'Product';
+											break;
+										case 7:
+											// echo "Product-level shipping fixed transfer";
+											echo 'Product';
+											break;
+										case 8:
+										case 9:
+											// echo "Product-level shipping fixed transfer";
+											echo 'Product';
+											break;
+										case 10:
+										case 11:
+											// echo "Product-level shipping fixed transfer";
+											echo 'Variable';
+											break;
+									}
+								}
+								?>
+							</td>
+							<?php
+							break;
+
+						default:
+							echo '<td>';
+							echo $this->column_default( $item, $column_name );
+							echo '</td>';
+					}
 				}
 			}
 		}
