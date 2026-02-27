@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Split Pay for Stripe Connect on WooCommerce
  * Description:       Split payments made in WooCommerce stores between a Stripe Connected Account and a Stripe Platform Account
- * Version:           3.5.9
+ * Version:           3.6.0
  * Author:            Gaucho Plugins
  * Author URI:        https://gauchoplugins.com
  * License:           GPL-3.0+
@@ -38,20 +38,21 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
                 // Include Freemius SDK.
                 require_once __DIR__ . '/freemius/start.php';
                 $bsdwcscsp_fs = fs_dynamic_init( array(
-                    'id'             => '5491',
-                    'slug'           => 'bsd-split-pay-stripe-connect-woo',
-                    'premium_slug'   => 'split-pay-plugin-pro',
-                    'type'           => 'plugin',
-                    'public_key'     => 'pk_87287c4bbc0e070483f667959b2a1',
-                    'is_premium'     => false,
-                    'premium_suffix' => 'PRO',
-                    'has_addons'     => false,
-                    'has_paid_plans' => true,
-                    'menu'           => array(
+                    'id'               => '5491',
+                    'slug'             => 'bsd-split-pay-stripe-connect-woo',
+                    'premium_slug'     => 'split-pay-plugin-pro',
+                    'type'             => 'plugin',
+                    'public_key'       => 'pk_87287c4bbc0e070483f667959b2a1',
+                    'is_premium'       => false,
+                    'premium_suffix'   => 'PRO',
+                    'has_addons'       => false,
+                    'has_paid_plans'   => true,
+                    'menu'             => array(
                         'first-path' => 'plugins.php',
                         'support'    => false,
                     ),
-                    'is_live'        => true,
+                    'is_live'          => true,
+                    'is_org_compliant' => true,
                 ) );
             }
             return $bsdwcscsp_fs;
@@ -68,7 +69,7 @@ if ( function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\bsdwcscsp_fs' ) ) {
         if ( SCRIPT_DEBUG ) {
             define( 'SPP_PLUGIN_VER', time() );
         } else {
-            define( 'SPP_PLUGIN_VER', '3.5.9' );
+            define( 'SPP_PLUGIN_VER', '3.6.0' );
         }
     }
     if ( !defined( 'SPP_PLUGIN_MAIN_FILE_PATH' ) ) {

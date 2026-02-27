@@ -223,5 +223,61 @@ $tab_url = admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings&
         </tbody>
     </table>
 
+    <?php
+    $spp_account_countries = get_option( 'spp_account_countries', array() );
+    if ( ! empty( $spp_account_countries ) && is_array( $spp_account_countries ) && function_exists( 'WC' ) && WC()->countries ) {
+        $platform_country = '';
+        $wc_base_country  = WC()->countries->get_base_country();
+
+        $stripe_key = get_option( 'stripe_api_secret_key', false );
+        if ( empty( $stripe_key ) ) {
+            $stripe_key = get_option( 'stripe_test_api_secret_key', false );
+        }
+        if ( ! empty( $stripe_key ) ) {
+            $platform_countries = get_option( 'spp_platform_country', '' );
+            if ( empty( $platform_countries ) ) {
+                try {
+                    $stripe_client    = new \Stripe\StripeClient( $stripe_key );
+                    $platform_account = $stripe_client->accounts->retrieve( 'self', array() );
+                    if ( ! empty( $platform_account->country ) ) {
+                        $platform_country = $platform_account->country;
+                        update_option( 'spp_platform_country', $platform_country );
+                    }
+                } catch ( \Exception $e ) {
+                    $platform_country = $wc_base_country;
+                }
+            } else {
+                $platform_country = $platform_countries;
+            }
+        }
+
+        if ( ! empty( $platform_country ) ) {
+            $mismatched_accounts = array();
+            foreach ( $spp_account_countries as $acct_id => $acct_country ) {
+                if ( strtoupper( $acct_country ) !== strtoupper( $platform_country ) ) {
+                    $mismatched_accounts[] = $acct_id . ' (' . strtoupper( $acct_country ) . ')';
+                }
+            }
+            if ( ! empty( $mismatched_accounts ) ) {
+                ?>
+                <div class="notice notice-warning" style="margin: 15px 0; padding: 12px;">
+                    <p><strong><?php esc_html_e( 'Currency Region Warning', 'bsd-split-pay-stripe-connect-woo' ); ?></strong></p>
+                    <p>
+                        <?php
+                        echo sprintf(
+                            esc_html__( 'Your platform Stripe account is in %1$s. The following connected accounts are in a different country/region and may not be eligible for transfers: %2$s', 'bsd-split-pay-stripe-connect-woo' ),
+                            '<strong>' . esc_html( strtoupper( $platform_country ) ) . '</strong>',
+                            '<code>' . esc_html( implode( '</code>, <code>', $mismatched_accounts ) ) . '</code>'
+                        );
+                        ?>
+                    </p>
+                    <p><em><?php esc_html_e( 'Stripe only supports transfers to connected accounts within the same country/region. Cross-border transfers to these accounts will fail.', 'bsd-split-pay-stripe-connect-woo' ); ?></em></p>
+                </div>
+                <?php
+            }
+        }
+    }
+    ?>
+
     <h2 class="section_headings step4_heading"><?php esc_html_e('Step 4 - Configure', 'bsd-split-pay-stripe-connect-woo' ); ?> <a href="<?php echo $tab_url; ?>" target="_blank"><?php esc_html_e('Transfer Settings', 'bsd-split-pay-stripe-connect-woo' ); ?></a></h2>
 </div>

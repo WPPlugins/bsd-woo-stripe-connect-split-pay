@@ -1,3 +1,6 @@
+= 3.5.9 =
+* Fix to Transfers tab. 
+
 = 3.5.8 =
 * Update Freemius integration. 
 

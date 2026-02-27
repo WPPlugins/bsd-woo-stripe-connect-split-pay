@@ -20,6 +20,7 @@ class WC_Transfer_Order_Email extends \WC_Email {
      */
 
     public $transfer_data = array();
+    public $customer_note = '';
 
     public function __construct() {
 

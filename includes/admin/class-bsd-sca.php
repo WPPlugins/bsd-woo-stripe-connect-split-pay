@@ -9,8 +9,7 @@ if ( !defined( 'ABSPATH' ) ) {
 }
 // Exit if accessed directly
 require_once SPP_PLUGIN_DIR . '/includes/vendor/autoload.php';
-if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
-\\BSD_SCA' ) ) {
+if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin\\BSD_SCA' ) ) {
     class BSD_SCA {
         public $log_prefix = '[BSD Split Pay for Stripe Connect on Woo] ';
 
@@ -113,6 +112,10 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 'message' => 'Something Wrong!!!',
                 'data'    => array(),
             );
+            if ( !current_user_can( 'manage_woocommerce' ) ) {
+                wp_send_json( $send_ajax_data );
+                die;
+            }
             if ( isset( $_POST['security'] ) && wp_verify_nonce( $_POST['security'], 'ajax-security' ) ) {
                 $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
                 $errors = array();
@@ -317,7 +320,6 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
 
         public function spp_redirect_to_settings() {
             $spp_setting_redirect = get_option( 'spp_setting_redirect', false );
-            error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] spp_setting_redirect' . print_r( $spp_setting_redirect, true ) );
             if ( $spp_setting_redirect == '1' ) {
                 delete_option( 'spp_setting_redirect' );
                 wp_safe_redirect( admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings&tab=stripe-configuration' ) );
@@ -367,6 +369,12 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         }
 
         public function save_product_bulk_edit_data() {
+            if ( !current_user_can( 'manage_woocommerce' ) ) {
+                wp_send_json( array(
+                    'success' => false,
+                ) );
+                die;
+            }
             // Get the raw POST data
             $jsonInput = file_get_contents( 'php://input' );
             // Decode the JSON data
@@ -409,63 +417,6 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                         }
                     }
                 }
-                // if ( isset( $_POST['_bsd_spscwt_product_connected_account'] ) && ! empty( $_POST['_bsd_spscwt_product_connected_account'] ) ) {
-                // 	foreach ( $_POST['_bsd_spscwt_product_connected_account'] as $prod_id => $value_arr ) {
-                // 		$product_type = $_POST['product_type'][ $prod_id ];
-                // 		$_bsd_spscwt_product_type   = $_POST['_bsd_spscwt_product_type'][ $prod_id ];
-                // 		$transfer_percentage        = $_POST['_stripe_connect_split_pay_transfer_percentage'][ $prod_id ];
-                // 		$_bsd_spscwt_product_amount = $_POST['_bsd_spscwt_product_amount'][ $prod_id ];
-                // 		/* Shipping */
-                // 		$_bsd_spscwt_shipping_type    = $_POST['bsd_spscwt_shipping_type'][ $prod_id ];
-                // 		$transfer_shipping_percentage = $_POST['bsd_prod_shipping_percentage'][ $prod_id ];
-                // 		$_bsd_spscwt_shipping_amount  = $_POST['bsd_prod_shipping_amount'][ $prod_id ];
-                // 		if ( ! empty( $value_arr ) ) {
-                // 			$prod_valid_connected_account = array();
-                // 			foreach ( $value_arr as $vak => $vav ) {
-                // 				/*
-                // 				if ( ! empty( $vav ) && $_bsd_spscwt_product_type[ $vak ] === 'percentage' && ! empty( $transfer_percentage[ $vak ] ) ) {
-                // 					$prod_valid_connected_account[ $vak ] = sanitize_text_field( $vav );
-                // 				} elseif ( ! empty( $vav ) && $_bsd_spscwt_product_type[ $vak ] === 'amount' && ! empty( $_bsd_spscwt_product_amount[ $vak ] ) ) {
-                // 					$prod_valid_connected_account[ $vak ] = sanitize_text_field( $vav );
-                // 				} */
-                // 				$prod_valid_connected_account[ $vak ] = sanitize_text_field( $vav );
-                // 				if ( isset( $transfer_percentage[ $vak ] ) && ! empty( $transfer_percentage[ $vak ] ) ) {
-                // 					$transfer_percentage[ $vak ] = sanitize_text_field( $transfer_percentage[ $vak ] );
-                // 				} elseif ( isset( $transfer_percentage[ $vak ] ) && empty( $transfer_percentage[ $vak ] ) ) {
-                // 					$transfer_percentage[ $vak ] = sanitize_text_field( $_bsd_spscwt_product_amount[ $vak ] );
-                // 				}
-                // 				if ( isset( $_bsd_spscwt_product_amount[ $vak ] ) && ! empty( $_bsd_spscwt_product_amount[ $vak ] ) ) {
-                // 					$_bsd_spscwt_product_amount[ $vak ] = sanitize_text_field( $_bsd_spscwt_product_amount[ $vak ] );
-                // 				} elseif ( isset( $_bsd_spscwt_product_amount[ $vak ] ) && empty( $_bsd_spscwt_product_amount[ $vak ] ) ) {
-                // 					$_bsd_spscwt_product_amount[ $vak ] = sanitize_text_field( $transfer_percentage[ $vak ] );
-                // 				}
-                // 				if ( isset( $transfer_shipping_percentage[ $vak ] ) && ! empty( $transfer_shipping_percentage[ $vak ] ) ) {
-                // 					$transfer_shipping_percentage[ $vak ] = sanitize_text_field( $transfer_shipping_percentage[ $vak ] );
-                // 				} elseif ( isset( $transfer_shipping_percentage[ $vak ] ) && empty( $transfer_shipping_percentage[ $vak ] ) ) {
-                // 					$transfer_shipping_percentage[ $vak ] = sanitize_text_field( $_bsd_spscwt_shipping_amount[ $vak ] );
-                // 				}
-                // 				if ( isset( $_bsd_spscwt_shipping_amount[ $vak ] ) && ! empty( $_bsd_spscwt_shipping_amount[ $vak ] ) ) {
-                // 					$_bsd_spscwt_shipping_amount[ $vak ] = sanitize_text_field( $_bsd_spscwt_shipping_amount[ $vak ] );
-                // 				} elseif ( isset( $_bsd_spscwt_shipping_amount[ $vak ] ) && empty( $_bsd_spscwt_shipping_amount[ $vak ] ) ) {
-                // 					$_bsd_spscwt_shipping_amount[ $vak ] = sanitize_text_field( $transfer_shipping_percentage[ $vak ] );
-                // 				}
-                // 			}
-                // 			if ( ! empty( $prod_valid_connected_account ) ) {
-                // 				update_post_meta( $prod_id, '_bsd_spscwt_product_connected_account', $prod_valid_connected_account );
-                // 				update_post_meta( $prod_id, '_bsd_spscwt_product_type', $_bsd_spscwt_product_type );
-                // 				update_post_meta( $prod_id, '_stripe_connect_split_pay_transfer_percentage', $transfer_percentage );
-                // 				update_post_meta( $prod_id, '_bsd_spscwt_product_amount', $_bsd_spscwt_product_amount );
-                // 				update_post_meta( $prod_id, '_bsd_spscwt_shipping_type', $_bsd_spscwt_shipping_type );
-                // 				update_post_meta( $prod_id, '_bsd_prod_shipping_percentage', $transfer_shipping_percentage );
-                // 				if ( $product_type == 'simple' ) {
-                // 					update_post_meta( $prod_id, '_bsd_spscwt_shipping_amount', $_bsd_spscwt_shipping_amount );
-                // 				} elseif ( $product_type == 'variable' ) {
-                // 					update_post_meta( $prod_id, '_bsd_prod_shipping_amount', $_bsd_spscwt_shipping_amount );
-                // 				}
-                // 			}
-                // 		}
-                // 	}
-                // }
             }
             wp_send_json( array(
                 'success' => true,
@@ -474,7 +425,11 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         }
 
         public function add_more_bulk_editor_filter() {
-            $data_id = $_POST['count'] + 1;
+            if ( !current_user_can( 'manage_woocommerce' ) ) {
+                wp_send_json_error( 'Unauthorized' );
+                die;
+            }
+            $data_id = absint( $_POST['count'] ) + 1;
             $args = array(
                 'taxonomy'   => 'product_cat',
                 'orderby'    => 'name',
@@ -615,6 +570,10 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         }
 
         public function product_search_data() {
+            if ( !current_user_can( 'manage_woocommerce' ) ) {
+                wp_send_json_error( 'Unauthorized' );
+                die;
+            }
             if ( isset( $_POST['security'] ) && wp_verify_nonce( $_POST['security'], 'ajax-security' ) ) {
                 require_once SPP_PLUGIN_DIR . '/includes/admin/partials/spp-product-serach-data-html.php';
             }
@@ -639,10 +598,10 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                         $value = $data['value'];
                         switch ( $data['condition'] ) {
                             case 'is':
-                                $common_where .= " AND {$field_name} = '{$value}'";
+                                $common_where .= " AND {$field_name} = '" . esc_sql( $value ) . "'";
                                 break;
                             case 'is_not':
-                                $common_where .= " AND {$field_name} != '{$value}'";
+                                $common_where .= " AND {$field_name} != '" . esc_sql( $value ) . "'";
                                 break;
                             case 'contains':
                                 $common_where .= " AND {$field_name} LIKE '%" . sanitize_title( $value ) . "%'";
@@ -674,7 +633,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             $query .= " JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id WHERE 1=1 ";
             $tax_query = '';
             if ( !empty( $get_tax_products_id ) ) {
-                $tax_query = " AND ( \n\t\t\t\t\t\t( \n\t\t\t\t\t\t\tp.ID NOT IN (\n\t\t\t\t\t\t\t\t\t\tSELECT object_id\n\t\t\t\t\t\t\t\t\t\tFROM {$wpdb->term_relationships} tr\n\t\t\t\t\t\t\t\t\t\tWHERE tr.term_taxonomy_id IN (" . implode( ',', $get_tax_products_id ) . ')
+                $tax_query = " AND ( \n\t\t\t\t\t\t( \n\t\t\t\t\t\t\tp.ID NOT IN (\n\t\t\t\t\t\t\t\t\t\tSELECT object_id\n\t\t\t\t\t\t\t\t\t\tFROM {$wpdb->term_relationships} tr\n\t\t\t\t\t\t\t\t\t\tWHERE tr.term_taxonomy_id IN (" . implode( ',', array_map( 'absint', $get_tax_products_id ) ) . ')
 									)
 						)
 					)';
@@ -728,7 +687,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 }
             }
             $query = "SELECT p.ID, p.post_parent  FROM {$wpdb->posts} p\n            JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id\n            WHERE (p.post_type = 'product' OR p.post_type = 'product_variation') AND p.post_status = 'publish' {$common_where} ";
-            $products_ids = $wpdb->get_results( $wpdb->prepare( $query ), ARRAY_A );
+            $products_ids = $wpdb->get_results( $query, ARRAY_A );
             foreach ( $products_ids as $id ) {
                 if ( $all_variation ) {
                     $results[] = $id['ID'];
@@ -747,11 +706,11 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
             global $wpdb;
             $products_ids = $results = array();
             if ( $cat['condition'] == 'IN' ) {
-                $query = "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->term_relationships} tr ON (p.ID = tr.object_id) WHERE 1=1 AND (  tr.term_taxonomy_id " . $cat['condition'] . ' (' . implode( ',', $cat['value'] ) . ") )  AND p.post_type = 'product' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.ID DESC";
+                $query = "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->term_relationships} tr ON (p.ID = tr.object_id) WHERE 1=1 AND (  tr.term_taxonomy_id IN (" . implode( ',', array_map( 'absint', $cat['value'] ) ) . ") )  AND p.post_type = 'product' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.ID DESC";
             } else {
-                $query = "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->term_relationships} tr ON (p.ID = tr.object_id) WHERE 1=1 AND ( \n\t\t\t\t\t\t( \n\t\t\t\t\t\t\tp.ID NOT IN (\n\t\t\t\t\t\t\t\t\t\tSELECT object_id\n\t\t\t\t\t\t\t\t\t\tFROM {$wpdb->term_relationships} tr\n\t\t\t\t\t\t\t\t\t\tWHERE tr.term_taxonomy_id IN (" . implode( ',', $cat['value'] ) . ")\n\t\t\t\t\t\t\t\t\t)\n\t\t\t\t\t\t)\n\t\t\t\t\t)  AND p.post_type = 'product' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.ID DESC";
+                $query = "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->term_relationships} tr ON (p.ID = tr.object_id) WHERE 1=1 AND ( \n\t\t\t\t\t\t( \n\t\t\t\t\t\t\tp.ID NOT IN (\n\t\t\t\t\t\t\t\t\t\tSELECT object_id\n\t\t\t\t\t\t\t\t\t\tFROM {$wpdb->term_relationships} tr\n\t\t\t\t\t\t\t\t\t\tWHERE tr.term_taxonomy_id IN (" . implode( ',', array_map( 'absint', $cat['value'] ) ) . ")\n\t\t\t\t\t\t\t\t\t)\n\t\t\t\t\t\t)\n\t\t\t\t\t)  AND p.post_type = 'product' AND p.post_status = 'publish' GROUP BY p.ID ORDER BY p.ID DESC";
             }
-            $products_ids = $wpdb->get_results( $wpdb->prepare( $query ), ARRAY_A );
+            $products_ids = $wpdb->get_results( $query, ARRAY_A );
             foreach ( $products_ids as $id ) {
                 $results[] = $id['ID'];
             }
@@ -768,7 +727,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                     ?>
 					<div class="notice notice-warning is-dismissible">
 						<p><?php 
-                    echo $stored_ob_failed;
+                    echo esc_html( $stored_ob_failed );
                     ?> </p>
 					</div>
 					<?php 
@@ -787,10 +746,70 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
 				</div>
 				<?php 
             }
+            if ( current_user_can( 'manage_woocommerce' ) ) {
+                $this->spp_configuration_incomplete_notice();
+            }
+        }
+
+        private function spp_configuration_incomplete_notice() {
+            $screen = get_current_screen();
+            if ( !$screen || strpos( $screen->id, 'bsd-split-pay' ) !== false ) {
+                return;
+            }
+            $issues = array();
+            $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
+            $test_mode = isset( $woocommerce_stripe_settings['testmode'] ) && $woocommerce_stripe_settings['testmode'] === 'yes';
+            if ( $test_mode ) {
+                if ( empty( get_option( 'stripe_test_api_secret_key', '' ) ) ) {
+                    $issues[] = __( 'Stripe Test Secret Key is not configured.', 'bsd-split-pay-stripe-connect-woo' );
+                }
+            } else {
+                if ( empty( get_option( 'stripe_api_secret_key', '' ) ) ) {
+                    $issues[] = __( 'Stripe Live Secret Key is not configured.', 'bsd-split-pay-stripe-connect-woo' );
+                }
+            }
+            $sps_webhook_update = get_option( 'sps_webhook_update', '0' );
+            $sps_test_webhook_update = get_option( 'sps_test_webhook_update', '0' );
+            if ( $test_mode && $sps_test_webhook_update !== '1' ) {
+                $issues[] = __( 'Test Mode webhook is not synced.', 'bsd-split-pay-stripe-connect-woo' );
+            } elseif ( !$test_mode && $sps_webhook_update !== '1' ) {
+                $issues[] = __( 'Live Mode webhook is not synced.', 'bsd-split-pay-stripe-connect-woo' );
+            }
+            if ( !empty( $issues ) ) {
+                $settings_url = admin_url( 'admin.php?page=bsd-split-pay-stripe-connect-woo-settings&tab=stripe-configuration' );
+                ?>
+				<div class="notice notice-warning is-dismissible">
+					<p>
+						<strong><?php 
+                esc_html_e( 'Split Pay Plugin:', 'bsd-split-pay-stripe-connect-woo' );
+                ?></strong>
+						<?php 
+                esc_html_e( 'Your configuration is incomplete. Transfers will not work until the following are resolved:', 'bsd-split-pay-stripe-connect-woo' );
+                ?>
+					</p>
+					<ul style="list-style: disc; margin-left: 20px;">
+						<?php 
+                foreach ( $issues as $issue ) {
+                    ?>
+							<li><?php 
+                    echo esc_html( $issue );
+                    ?></li>
+						<?php 
+                }
+                ?>
+					</ul>
+					<p><a href="<?php 
+                echo esc_url( $settings_url );
+                ?>" class="button button-small"><?php 
+                esc_html_e( 'Go to Split Pay Settings', 'bsd-split-pay-stripe-connect-woo' );
+                ?></a></p>
+				</div>
+				<?php 
+            }
         }
 
         public function sps_custom_menus() {
-            if ( current_user_can( 'vendor_split_pay_plugin' ) && !current_user_can( 'administrator' ) ) {
+            if ( current_user_can( 'spp_custom_menu' ) && !current_user_can( 'manage_woocommerce' ) ) {
                 add_menu_page(
                     __( 'Stripe Connect', 'bsd-split-pay-stripe-connect-woo' ),
                     __( 'Stripe Connect', 'bsd-split-pay-stripe-connect-woo' ),
@@ -809,17 +828,15 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         }
 
         public function sps_woocommerce_disable_admin_bar( $show ) {
-            if ( wc_current_user_has_role( 'vendor_split_pay_plugin' ) ) {
+            if ( current_user_can( 'spp_custom_menu' ) && !current_user_can( 'manage_woocommerce' ) ) {
                 $show = false;
             }
             return $show;
         }
 
         public function sps_woocommerce_login_redirect( $redirect, $user ) {
-            $roles = $user->roles;
             $dashboard = admin_url( '/admin.php?page=split-pay-stripe-connect' );
-            if ( in_array( 'vendor_split_pay_plugin', $roles ) ) {
-                // Redirect administrators to the dashboard
+            if ( $user->has_cap( 'spp_custom_menu' ) && !$user->has_cap( 'manage_woocommerce' ) ) {
                 $redirect = $dashboard;
             }
             return $redirect;
@@ -827,9 +844,8 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
 
         public function sps_login_redirect( $redirect, $requested_redirect_to, $user ) {
             if ( !is_wp_error( $user ) ) {
-                $roles = $user->roles;
                 $dashboard = admin_url( '/admin.php?page=split-pay-stripe-connect' );
-                if ( in_array( 'vendor_split_pay_plugin', $roles ) ) {
+                if ( $user->has_cap( 'spp_custom_menu' ) && !$user->has_cap( 'manage_woocommerce' ) ) {
                     $redirect = $dashboard;
                 }
             }
@@ -861,13 +877,71 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
 
         public function sps_save_register_fields( $user_id ) {
             if ( isset( $_POST['register_vendor_split_pay_plugin'] ) ) {
-                update_user_meta( $user_id, '_register_vendor_split_pay_plugin', $_POST['register_vendor_split_pay_plugin'] );
+                update_user_meta( $user_id, '_register_vendor_split_pay_plugin', sanitize_text_field( $_POST['register_vendor_split_pay_plugin'] ) );
                 $u = new \WP_User($user_id);
                 // Remove role
                 $u->remove_role( 'subscriber' );
                 // Add role
                 $u->add_role( 'vendor_split_pay_plugin' );
             }
+        }
+
+        /**
+         * Resolve the best available display name from a Stripe Account object.
+         * Falls through: business_profile.name → settings.dashboard.display_name
+         *   → company.name → individual first+last → account ID.
+         */
+        private function resolve_account_display_name( $acc ) {
+            if ( !empty( $acc->business_profile->name ) ) {
+                return $acc->business_profile->name;
+            }
+            if ( isset( $acc->settings->dashboard->display_name ) && !empty( $acc->settings->dashboard->display_name ) ) {
+                return $acc->settings->dashboard->display_name;
+            }
+            if ( isset( $acc->company->name ) && !empty( $acc->company->name ) ) {
+                return $acc->company->name;
+            }
+            if ( isset( $acc->individual ) ) {
+                $first = ( isset( $acc->individual->first_name ) ? $acc->individual->first_name : '' );
+                $last = ( isset( $acc->individual->last_name ) ? $acc->individual->last_name : '' );
+                $full = trim( $first . ' ' . $last );
+                if ( !empty( $full ) ) {
+                    return $full;
+                }
+            }
+            return '';
+        }
+
+        /**
+         * Update an existing account row if the stored name/email can be improved.
+         * Returns true if the row was updated, false otherwise.
+         */
+        private function maybe_update_account_row(
+            $row,
+            $account_id,
+            $account_name,
+            $account_email
+        ) {
+            global $wpdb;
+            $update_data = array();
+            $update_where = array(
+                'bsd_account_id' => $account_id,
+            );
+            $stored_name = ( isset( $row['bsd_account_name'] ) ? $row['bsd_account_name'] : '' );
+            $stored_name_is_bad = empty( $stored_name ) || $stored_name === $account_id;
+            if ( $stored_name_is_bad && !empty( $account_name ) ) {
+                $update_data['bsd_account_name'] = $account_name;
+            } elseif ( $stored_name === $account_id && empty( $account_name ) ) {
+                $update_data['bsd_account_name'] = '';
+            }
+            if ( empty( $row['bsd_account_email'] ) && !empty( $account_email ) ) {
+                $update_data['bsd_account_email'] = $account_email;
+            }
+            if ( !empty( $update_data ) ) {
+                $wpdb->update( $wpdb->prefix . SPP_STRP_ACCNT_TABLE, $update_data, $update_where );
+                return true;
+            }
+            return false;
         }
 
         private function stp_retrieve_keys() {
@@ -931,11 +1005,12 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 }
             } elseif ( isset( $_GET['action'] ) && $_GET['action'] == 'onboard_success' ) {
                 if ( isset( $_GET['acc_id'] ) && !empty( $_GET['acc_id'] ) ) {
+                    $onboard_acc_id = sanitize_text_field( $_GET['acc_id'] );
                     try {
                         $stripe = new \Stripe\StripeClient($stripe_key);
-                        $account_obj = $stripe->accounts->retrieve( $_GET['acc_id'], array() );
+                        $account_obj = $stripe->accounts->retrieve( $onboard_acc_id, array() );
                         if ( isset( $account_obj->tos_acceptance->date ) && !empty( $account_obj->tos_acceptance->date ) ) {
-                            $account_id = $_GET['acc_id'];
+                            $account_id = $onboard_acc_id;
                             if ( isset( $account_obj->business_profile->name ) && !empty( $account_obj->business_profile->name ) ) {
                                 $account_name = $account_obj->business_profile->name;
                             } else {
@@ -957,12 +1032,13 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                 }
             } elseif ( isset( $_GET['action'] ) && $_GET['action'] == 'onboard_failure' ) {
                 if ( isset( $_GET['acc_id'] ) && !empty( $_GET['acc_id'] ) ) {
+                    $failed_acc_id = sanitize_text_field( $_GET['acc_id'] );
                     $stripe = new \Stripe\StripeClient($stripe_key);
-                    $account_obj = $stripe->accounts->retrieve( $_GET['acc_id'], array() );
+                    $account_obj = $stripe->accounts->retrieve( $failed_acc_id, array() );
                     if ( !empty( $account_obj ) ) {
                         try {
-                            $stripe->accounts->delete( $_GET['acc_id'], array() );
-                            update_user_meta( $current_user->ID, 'failed_account_id', $_GET['acc_id'] );
+                            $stripe->accounts->delete( $failed_acc_id, array() );
+                            update_user_meta( $current_user->ID, 'failed_account_id', $failed_acc_id );
                             // update_user_meta($current_user->ID, "is_onboard", "0");
                             wp_redirect( admin_url( '/admin.php?page=split-pay-stripe-connect&msg=ob_failed' ) );
                             exit;
@@ -1336,6 +1412,8 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                         $insert_array = array();
                         if ( isset( $_POST['bsd_split_pay_stripe_connect_woo_stripe_connected_account'] ) && !empty( $_POST['bsd_split_pay_stripe_connect_woo_stripe_connected_account'] ) && isset( $_POST['bsd_spscwt_type'] ) && !empty( $_POST['bsd_spscwt_type'] ) ) {
                             foreach ( $_POST['bsd_split_pay_stripe_connect_woo_stripe_connected_account'] as $bspscwsca_key => $bspscwsca_value ) {
+                                $percentage_or_amount = '0';
+                                $bsd_global_shipping_percentage_amount = '0';
                                 $insert_array[$bspscwsca_key]['account_id'] = sanitize_text_field( $bspscwsca_value );
                                 if ( isset( $_POST['bsd_connected_acc_primary_id'][$bspscwsca_key] ) && !empty( $_POST['bsd_connected_acc_primary_id'][$bspscwsca_key] ) ) {
                                     $insert_array[$bspscwsca_key]['id'] = sanitize_text_field( $_POST['bsd_connected_acc_primary_id'][$bspscwsca_key] );
@@ -1353,6 +1431,9 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                             $percentage_or_amount = sanitize_text_field( $_POST['bsd_spscwt_amount'][$bspscwsca_key] );
                                         }
                                     }
+                                    if ( $percentage_or_amount === '' ) {
+                                        $percentage_or_amount = '0';
+                                    }
                                     if ( isset( $_POST['bsd_global_shipping_type'][$bspscwsca_key] ) && !empty( $_POST['bsd_global_shipping_type'][$bspscwsca_key] ) ) {
                                         $insert_array[$bspscwsca_key]['bsd_global_shipping_type'] = sanitize_text_field( $_POST['bsd_global_shipping_type'][$bspscwsca_key] );
                                     }
@@ -1365,16 +1446,11 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                             $bsd_global_shipping_percentage_amount = sanitize_text_field( $_POST['bsd_global_shipping_amount'][$bspscwsca_key] );
                                         }
                                     }
-                                    if ( empty( $percentage_or_amount ) && !empty( $bsd_global_shipping_percentage_amount ) ) {
-                                        $insert_array[$bspscwsca_key]['percentage_or_amount'] = $percentage_or_amount;
-                                        $insert_array[$bspscwsca_key]['bsd_global_shipping_percentage_amount'] = $bsd_global_shipping_percentage_amount;
-                                    } elseif ( !empty( $percentage_or_amount ) && empty( $bsd_global_shipping_percentage_amount ) ) {
-                                        $insert_array[$bspscwsca_key]['percentage_or_amount'] = $percentage_or_amount;
-                                        $insert_array[$bspscwsca_key]['bsd_global_shipping_percentage_amount'] = $bsd_global_shipping_percentage_amount;
-                                    } elseif ( !empty( $percentage_or_amount ) && !empty( $bsd_global_shipping_percentage_amount ) ) {
-                                        $insert_array[$bspscwsca_key]['percentage_or_amount'] = $percentage_or_amount;
-                                        $insert_array[$bspscwsca_key]['bsd_global_shipping_percentage_amount'] = $bsd_global_shipping_percentage_amount;
+                                    if ( $bsd_global_shipping_percentage_amount === '' ) {
+                                        $bsd_global_shipping_percentage_amount = '0';
                                     }
+                                    $insert_array[$bspscwsca_key]['percentage_or_amount'] = $percentage_or_amount;
+                                    $insert_array[$bspscwsca_key]['bsd_global_shipping_percentage_amount'] = $bsd_global_shipping_percentage_amount;
                                 }
                             }
                             if ( !empty( $insert_array ) ) {
@@ -1418,7 +1494,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                             }
                         }
                         if ( isset( $_POST['bsd_connected_acc_primary_remove_ids'] ) && !empty( $_POST['bsd_connected_acc_primary_remove_ids'] ) ) {
-                            $remove_connected_ids = explode( ', ', $_POST['bsd_connected_acc_primary_remove_ids'] );
+                            $remove_connected_ids = explode( ', ', sanitize_text_field( $_POST['bsd_connected_acc_primary_remove_ids'] ) );
                             if ( !empty( $remove_connected_ids ) ) {
                                 foreach ( $remove_connected_ids as $rcik ) {
                                     $wpdb->delete( $table_name, array(
@@ -1438,7 +1514,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                             update_option( 'transfer_taxes', '0' );
                         }
                         if ( isset( $_POST['tax_transfer_type'] ) && !empty( $_POST['tax_transfer_type'] ) ) {
-                            update_option( 'tax_transfer_type', $_POST['tax_transfer_type'] );
+                            update_option( 'tax_transfer_type', sanitize_text_field( $_POST['tax_transfer_type'] ) );
                         } else {
                             update_option( 'tax_transfer_type', '0' );
                         }
@@ -1446,6 +1522,11 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                             update_option( 'transfer_email', '1' );
                         } else {
                             update_option( 'transfer_email', '0' );
+                        }
+                        if ( isset( $_POST['coupon_adjust_transfers'] ) && $_POST['coupon_adjust_transfers'] == '1' ) {
+                            update_option( 'coupon_adjust_transfers', '1' );
+                        } else {
+                            update_option( 'coupon_adjust_transfers', '0' );
                         }
                     }
                 }
@@ -1475,6 +1556,31 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                             update_option( 'onboarding_description', sanitize_textarea_field( $_POST['onboarding_description'] ) );
                         } else {
                             update_option( 'onboarding_description', '' );
+                        }
+                        if ( isset( $_POST['vendor_onboading'] ) && $_POST['vendor_onboading'] == '1' ) {
+                            $old_vendor_roles = get_option( 'spp_vendor_roles', array() );
+                            if ( !is_array( $old_vendor_roles ) ) {
+                                $old_vendor_roles = array();
+                            }
+                            $new_vendor_roles = array();
+                            if ( isset( $_POST['spp_vendor_roles'] ) && is_array( $_POST['spp_vendor_roles'] ) ) {
+                                $new_vendor_roles = array_map( 'sanitize_text_field', $_POST['spp_vendor_roles'] );
+                            }
+                            $roles_to_remove = array_diff( $old_vendor_roles, $new_vendor_roles );
+                            foreach ( $roles_to_remove as $role_slug ) {
+                                $role = get_role( $role_slug );
+                                if ( $role ) {
+                                    $role->remove_cap( 'spp_custom_menu' );
+                                }
+                            }
+                            $roles_to_add = array_diff( $new_vendor_roles, $old_vendor_roles );
+                            foreach ( $roles_to_add as $role_slug ) {
+                                $role = get_role( $role_slug );
+                                if ( $role ) {
+                                    $role->add_cap( 'spp_custom_menu' );
+                                }
+                            }
+                            update_option( 'spp_vendor_roles', $new_vendor_roles );
                         }
                     }
                 }
@@ -1510,7 +1616,6 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         public function get_initial_accounts() {
             global $wpdb;
             $account_results = $wpdb->get_results( 'select * from ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' limit 100', ARRAY_A );
-            // $get_all_accounts = get_option("stripe_get_all_accounts", false);
             if ( empty( $account_results ) ) {
                 $woocommerce_stripe_settings = get_option( 'woocommerce_stripe_settings' );
                 if ( !empty( $woocommerce_stripe_settings ) ) {
@@ -1529,7 +1634,7 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                 $accIndex = 0;
                                 foreach ( $accounts->data as $acc ) {
                                     $account_id = $acc->id;
-                                    $account_name = ( isset( $acc->business_profile->name ) ? $acc->business_profile->name : $account_id );
+                                    $account_name = $this->resolve_account_display_name( $acc );
                                     $account_email = ( !empty( $acc->email ) ? $acc->email : '' );
                                     $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name, bsd_account_email) values (%s, %s, %s)', array($account_id, $account_name, $account_email) ) );
                                     ++$accIndex;
@@ -1542,19 +1647,20 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                                 update_option( 'is_all_sca_fetched', true );
                             }
                         } catch ( \Exception $e ) {
-                            $_SESSION['ifae_notice'] = $e->getMessage();
+                            set_transient( 'spp_ifae_notice', $e->getMessage(), 120 );
                             add_action( 'admin_notices', array($this, 'initial_fetch_acc_exceptions') );
                         }
-                        // update_option("stripe_get_all_accounts", "1");
                     }
                 }
             }
         }
 
         public function initial_fetch_acc_exceptions() {
-            if ( isset( $_SESSION['ifae_notice'] ) && !empty( $_SESSION['ifae_notice'] ) ) {
+            $notice = get_transient( 'spp_ifae_notice' );
+            if ( !empty( $notice ) ) {
+                delete_transient( 'spp_ifae_notice' );
                 echo '<div class="notice notice-error is-dismissible">
-                    <p><strong>Split Pay for Stripe Connect on WooCommerce</strong>: ' . $_SESSION['ifae_notice'] . '</p>
+                    <p><strong>Split Pay for Stripe Connect on WooCommerce</strong>: ' . esc_html( $notice ) . '</p>
                 </div>';
             }
         }
@@ -1567,8 +1673,14 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         }
 
         public function fetch_accounts() {
+            if ( !current_user_can( 'manage_woocommerce' ) ) {
+                wp_send_json( array(
+                    'is_finished' => true,
+                ) );
+                die;
+            }
             global $wpdb;
-            $page = ( isset( $_POST['page'] ) && !empty( $_POST['page'] ) ? $_POST['page'] : 2 );
+            $page = ( isset( $_POST['page'] ) && !empty( $_POST['page'] ) ? absint( $_POST['page'] ) : 2 );
             $per_page = SPP_SCA_PER_PAGE;
             $offset = $per_page * $page;
             $send_ajax_data = array(
@@ -1598,14 +1710,33 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
                             $account_id = '';
                             foreach ( $accounts->data as $acc ) {
                                 $account_id = $acc->id;
-                                $account_name = ( isset( $acc->business_profile->name ) ? $acc->business_profile->name : $account_id );
-                                $account_email = ( isset( $acc->email ) && !empty( $acc->email ) ? $acc->email : '' );
+                                $account_name = $this->resolve_account_display_name( $acc );
+                                $account_email = ( !empty( $acc->email ) ? $acc->email : '' );
+                                $account_country = ( !empty( $acc->country ) ? $acc->country : '' );
+                                if ( !empty( $account_country ) ) {
+                                    $countries_map = get_option( 'spp_account_countries', array() );
+                                    $countries_map[$account_id] = $account_country;
+                                    update_option( 'spp_account_countries', $countries_map );
+                                }
                                 $row = $wpdb->get_row( $wpdb->prepare( 'select * from ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . '  where bsd_account_id = %s', $account_id ), ARRAY_A );
                                 if ( empty( $row ) ) {
                                     $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name, bsd_account_email) values (%s, %s, %s)', array($account_id, $account_name, $account_email) ) );
                                     $get_all_accounts[$accIndex]['account_id'] = $account_id;
                                     $get_all_accounts[$accIndex]['account_name'] = $account_name;
+                                    $get_all_accounts[$accIndex]['account_email'] = $account_email;
                                     ++$accIndex;
+                                } else {
+                                    if ( $this->maybe_update_account_row(
+                                        $row,
+                                        $account_id,
+                                        $account_name,
+                                        $account_email
+                                    ) ) {
+                                        $get_all_accounts[$accIndex]['account_id'] = $account_id;
+                                        $get_all_accounts[$accIndex]['account_name'] = $account_name;
+                                        $get_all_accounts[$accIndex]['account_email'] = $account_email;
+                                        ++$accIndex;
+                                    }
                                 }
                             }
                             update_option( 'last_fetched_account', $account_id );
@@ -1645,16 +1776,44 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         }
 
         public function add_custom_account() {
+            if ( !current_user_can( 'manage_woocommerce' ) ) {
+                wp_send_json( array(
+                    'success' => false,
+                ) );
+                die;
+            }
             if ( isset( $_POST['security'] ) && wp_verify_nonce( $_POST['security'], 'ajax-security' ) ) {
                 if ( isset( $_POST['account_id'] ) && !empty( $_POST['account_id'] ) ) {
-                    $account_id = $_POST['account_id'];
+                    $account_id = sanitize_text_field( $_POST['account_id'] );
                     global $wpdb;
+                    $account_name = $account_id;
+                    $account_email = '';
+                    $data_keys = $this->stp_retrieve_keys();
+                    if ( $data_keys && !empty( $data_keys['secret_key'] ) ) {
+                        try {
+                            $stripe = new \Stripe\StripeClient($data_keys['secret_key']);
+                            $acc = $stripe->accounts->retrieve( $account_id );
+                            $account_name = $this->resolve_account_display_name( $acc );
+                            $account_email = ( !empty( $acc->email ) ? $acc->email : '' );
+                        } catch ( \Exception $e ) {
+                            \WC_Stripe_Logger::log( 'SPP: add_custom_account retrieve failed: ' . $e->getMessage() );
+                        }
+                    }
                     $row = $wpdb->get_row( $wpdb->prepare( 'select * from ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . '  where bsd_account_id = %s', $account_id ), ARRAY_A );
                     if ( empty( $row ) ) {
-                        $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' (bsd_account_id) values (%s)', array($account_id) ) );
+                        $wpdb->query( $wpdb->prepare( 'insert into ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' (bsd_account_id, bsd_account_name, bsd_account_email) values (%s, %s, %s)', array($account_id, $account_name, $account_email) ) );
+                    } else {
+                        $this->maybe_update_account_row(
+                            $row,
+                            $account_id,
+                            $account_name,
+                            $account_email
+                        );
                     }
                     wp_send_json( array(
-                        'success' => true,
+                        'success'       => true,
+                        'account_name'  => $account_name,
+                        'account_email' => $account_email,
                     ) );
                     die;
                 }
@@ -1662,11 +1821,19 @@ if ( !class_exists( 'namespace BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\Admin;
         }
 
         public function clear_accounts() {
+            if ( !current_user_can( 'manage_woocommerce' ) ) {
+                wp_send_json( array(
+                    'success' => false,
+                ) );
+                die;
+            }
             if ( isset( $_POST['security'] ) && wp_verify_nonce( $_POST['security'], 'ajax-security' ) ) {
                 global $wpdb;
                 $wpdb->query( 'delete from ' . $wpdb->prefix . SPP_STRP_ACCNT_TABLE . ' ' );
                 delete_option( 'last_fetched_account' );
                 delete_option( 'is_all_sca_fetched' );
+                delete_option( 'spp_account_countries' );
+                delete_option( 'spp_platform_country' );
             }
             wp_send_json( array(
                 'success' => true,

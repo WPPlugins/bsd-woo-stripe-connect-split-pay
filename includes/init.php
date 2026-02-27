@@ -11,14 +11,6 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_db_update
 	function bsd_scsp_db_update() {
 		$bsd_split_pay_stripe_connect_woo_back_end = get_option( 'bsd_split_pay_stripe_connect_woo_back_end' );
 
-		// Get legacy option - Added in v2.6.
-		$old_option = get_option( 'bsd_split_pay_stripe_connect_woo_back_end' );
-
-		if ( $old_option ) {
-			$bsd_split_pay_stripe_connect_woo_back_end = $old_option;
-		}
-
-
 		if ( ! $bsd_split_pay_stripe_connect_woo_back_end ) {
 			$opts = [
 				'db_version' => '0.0.0',

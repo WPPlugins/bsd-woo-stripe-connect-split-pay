@@ -93,10 +93,14 @@ if ( empty( $connected_account_results ) ) {
 								<?php 
         foreach ( $get_accounts as $gak ) {
             $display_option = "";
-            if ( !empty( $gak["bsd_account_name"] ) && isset( $gak["bsd_account_email"] ) && !empty( $gak["bsd_account_email"] ) ) {
+            $has_name = !empty( $gak["bsd_account_name"] ) && $gak["bsd_account_name"] !== $gak["bsd_account_id"];
+            $has_email = isset( $gak["bsd_account_email"] ) && !empty( $gak["bsd_account_email"] );
+            if ( $has_name && $has_email ) {
                 $display_option .= $gak["bsd_account_name"] . " - " . $gak["bsd_account_email"];
-            } elseif ( !empty( $gak["bsd_account_name"] ) ) {
+            } elseif ( $has_name ) {
                 $display_option .= $gak["bsd_account_name"];
+            } elseif ( $has_email ) {
+                $display_option .= $gak["bsd_account_email"];
             } else {
                 $display_option .= trim( $gak["bsd_account_id"] );
             }
@@ -254,14 +258,16 @@ if ( empty( $connected_account_results ) ) {
 									<?php 
             foreach ( $get_accounts as $gak ) {
                 $display_option = "";
-                if ( !empty( $gak["bsd_account_name"] ) && isset( $gak["bsd_account_email"] ) && !empty( $gak["bsd_account_email"] ) ) {
+                $has_name = !empty( $gak["bsd_account_name"] ) && $gak["bsd_account_name"] !== $gak["bsd_account_id"];
+                $has_email = isset( $gak["bsd_account_email"] ) && !empty( $gak["bsd_account_email"] );
+                if ( $has_name && $has_email ) {
                     $display_option .= $gak["bsd_account_name"] . " - " . $gak["bsd_account_email"];
+                } elseif ( $has_name ) {
+                    $display_option .= $gak["bsd_account_name"];
+                } elseif ( $has_email ) {
+                    $display_option .= $gak["bsd_account_email"];
                 } else {
-                    if ( !empty( $gak["bsd_account_name"] ) ) {
-                        $display_option .= $gak["bsd_account_name"];
-                    } else {
-                        $display_option .= trim( $gak["bsd_account_id"] );
-                    }
+                    $display_option .= trim( $gak["bsd_account_id"] );
                 }
                 ?>
                                         <option value="<?php 
@@ -509,6 +515,7 @@ $sending_meta = get_option( "sending_meta", false );
 $transfer_email = get_option( "transfer_email", false );
 $transfer_taxes = get_option( "transfer_taxes", false );
 $tax_transfer_type = get_option( "tax_transfer_type", false );
+$coupon_adjust_transfers = get_option( "coupon_adjust_transfers", false );
 $is_disabled = "";
 if ( !$can_use_premium_code ) {
     $is_disabled = "disabled";
@@ -526,7 +533,7 @@ if ( $tax_transfer_type == "partial" ) {
 $tax_transfer_type_dropdown .= '<option value="partial" ' . $selected . '>' . esc_html__( "Partial", 'bsd-split-pay-stripe-connect-woo' ) . '</option>';
 $tax_transfer_type_dropdown .= ' </select>';
 $settings = [
-    'transfer_taxes' => [
+    'transfer_taxes'          => [
         'label'              => sprintf( __( 'Transfer %s Tax for each product to Connected Accounts.', 'bsd-split-pay-stripe-connect-woo' ), $tax_transfer_type_dropdown ),
         'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), esc_url( 'https://docs.splitpayplugin.com/features/tax-handling/' ) ),
         'checked'            => ( $can_use_premium_code && $transfer_taxes ? "checked = checked" : '' ),
@@ -536,7 +543,7 @@ $settings = [
         'class'              => '',
         'type'               => 'checkbox',
     ],
-    'transfer_email' => [
+    'transfer_email'          => [
         'label'              => __( 'Enable a Transfer Confirmation email after transactions occur.', 'bsd-split-pay-stripe-connect-woo' ),
         'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), esc_url( 'https://docs.splitpayplugin.com/features/transfer-confirmation-email/' ) ),
         'checked'            => ( $can_use_premium_code && $transfer_email ? "checked = checked" : '' ),
@@ -546,10 +553,20 @@ $settings = [
         'class'              => '',
         'type'               => 'checkbox',
     ],
-    'sending_meta'   => [
+    'sending_meta'            => [
         'label'              => __( 'Include Order Details in Stripe Transfer Metadata.', 'bsd-split-pay-stripe-connect-woo' ),
         'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), 'https://docs.splitpayplugin.com/features/stripe-metadata' ),
         'checked'            => ( $can_use_premium_code && $sending_meta ? "checked = checked" : '' ),
+        'disabled'           => ( !$can_use_premium_code ? "disabled" : '' ),
+        'upgrade_text'       => ( !$can_use_premium_code ? $upgrade_text : '' ),
+        'is_visible_in_free' => true,
+        'class'              => '',
+        'type'               => 'checkbox',
+    ],
+    'coupon_adjust_transfers' => [
+        'label'              => __( 'Adjust transfer amounts based on coupon discounts.', 'bsd-split-pay-stripe-connect-woo' ),
+        'description'        => sprintf( __( 'Please read our <a href="%s" target="_blank">documentation</a> for details.', 'bsd-split-pay-stripe-connect-woo' ), esc_url( 'https://docs.splitpayplugin.com/features/coupon-handling/' ) ),
+        'checked'            => ( $can_use_premium_code && $coupon_adjust_transfers ? "checked = checked" : '' ),
         'disabled'           => ( !$can_use_premium_code ? "disabled" : '' ),
         'upgrade_text'       => ( !$can_use_premium_code ? $upgrade_text : '' ),
         'is_visible_in_free' => true,

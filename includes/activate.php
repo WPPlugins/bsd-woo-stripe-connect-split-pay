@@ -36,17 +36,13 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_activate_
 
 			$stripe_api_public_key = get_option( 'stripe_api_public_key', false );
 			$stripe_api_secret_key = get_option( 'stripe_api_secret_key', false );
-			error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] testmode: ' . print_r( $testmode, true ) );
 			if ( $testmode == 'yes' ) {
 				if ( ( empty( $stripe_test_api_public_key ) && empty( $stripe_test_api_secret_key ) ) ) {
-					error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] testmode no keys found' );
 					add_option( 'spp_setting_redirect', '1' );
 				} else {
-					error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] spp_plugin_wc_stripe_setting_redirect' );
 					add_option( 'spp_setting_redirect', '2' );
 				}
 			} elseif ( ( empty( $stripe_api_public_key ) && empty( $stripe_api_secret_key ) ) ) {
-				error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] live no keys found' );
 				add_option( 'spp_setting_redirect', '1' );
 			} else {
 				add_option( 'spp_setting_redirect', '2' );

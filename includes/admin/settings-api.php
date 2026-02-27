@@ -83,46 +83,76 @@ if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_set
 			)
 		);
 
-		register_setting(
-			'spp_stripe_configuration_options',
-			'stripe_test_api_public_key',
-			array(
-				'type'              => 'string',
-				'show_in_rest'      => true,
-				'sanitize_callback' => 'sanitize_text_field',
-			)
-		);
-		register_setting(
-			'spp_stripe_configuration_options',
-			'stripe_test_api_secret_key',
-			array(
-				'type'              => 'string',
-				'show_in_rest'      => true,
-				'sanitize_callback' => 'sanitize_text_field',
-			)
-		);
+	register_setting(
+		'spp_stripe_configuration_options',
+		'stripe_test_api_public_key',
+		array(
+			'type'              => 'string',
+			'show_in_rest'      => true,
+			'sanitize_callback' => __NAMESPACE__ . '\spp_sanitize_publishable_key',
+		)
+	);
+	register_setting(
+		'spp_stripe_configuration_options',
+		'stripe_test_api_secret_key',
+		array(
+			'type'              => 'string',
+			'show_in_rest'      => false,
+			'sanitize_callback' => __NAMESPACE__ . '\spp_sanitize_secret_key',
+		)
+	);
 
-		register_setting(
-			'spp_stripe_configuration_options',
-			'stripe_api_public_key',
-			array(
-				'type'              => 'string',
-				'show_in_rest'      => true,
-				'sanitize_callback' => 'sanitize_text_field',
-			)
-		);
-		register_setting(
-			'spp_stripe_configuration_options',
-			'stripe_api_secret_key',
-			array(
-				'type'              => 'string',
-				'show_in_rest'      => true,
-				'sanitize_callback' => 'sanitize_text_field',
-			)
-		);
+	register_setting(
+		'spp_stripe_configuration_options',
+		'stripe_api_public_key',
+		array(
+			'type'              => 'string',
+			'show_in_rest'      => true,
+			'sanitize_callback' => __NAMESPACE__ . '\spp_sanitize_publishable_key',
+		)
+	);
+	register_setting(
+		'spp_stripe_configuration_options',
+		'stripe_api_secret_key',
+		array(
+			'type'              => 'string',
+			'show_in_rest'      => false,
+			'sanitize_callback' => __NAMESPACE__ . '\spp_sanitize_secret_key',
+		)
+	);
 	}
 }
 
+
+if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\spp_sanitize_publishable_key' ) ) {
+	function spp_sanitize_publishable_key( $value ) {
+		$value = sanitize_text_field( $value );
+		if ( ! empty( $value ) && strpos( $value, 'pk_' ) !== 0 ) {
+			add_settings_error(
+				'spp_stripe_configuration_options',
+				'invalid_publishable_key',
+				__( 'Invalid Publishable Key format. Stripe publishable keys start with "pk_test_" or "pk_live_".', 'bsd-split-pay-stripe-connect-woo' ),
+				'error'
+			);
+		}
+		return $value;
+	}
+}
+
+if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\spp_sanitize_secret_key' ) ) {
+	function spp_sanitize_secret_key( $value ) {
+		$value = sanitize_text_field( $value );
+		if ( ! empty( $value ) && strpos( $value, 'sk_' ) !== 0 && strpos( $value, 'rk_' ) !== 0 ) {
+			add_settings_error(
+				'spp_stripe_configuration_options',
+				'invalid_secret_key',
+				__( 'Invalid Secret Key format. Stripe secret keys start with "sk_test_", "sk_live_", or "rk_live_".', 'bsd-split-pay-stripe-connect-woo' ),
+				'error'
+			);
+		}
+		return $value;
+	}
+}
 
 if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_settings_int_sanitize' ) ) {
 	function bsd_scsp_settings_int_sanitize( $input ) {
