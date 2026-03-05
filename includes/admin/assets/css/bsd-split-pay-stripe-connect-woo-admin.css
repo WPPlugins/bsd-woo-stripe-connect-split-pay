@@ -1056,7 +1056,12 @@ table.form-table.sync_webhook_table {
 }
 
 /* bulk edit modal css ends */
-
+#custom_html_for_spp .pewc-metafield {
+    display: flex;
+    align-items: center;
+    border: 0px;
+    gap: 20px;
+}
 
 /* @media only screen and (min-width: 1400px) {
     .form-table.bsd-scsp-settings-table td:nth-child(2) {

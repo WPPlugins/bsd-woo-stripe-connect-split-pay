@@ -657,8 +657,16 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 						case 'wc_order_id':
 							?>
 							<td class='bsd-scsp column-wc_order_id center-column id_<?php echo esc_html( $item['id'] ); ?>'>
-								<a href="<?php echo esc_url( $order->get_edit_order_url() ); ?> "
-									target="_blank"><?php echo esc_html( $item['wc_order_id'] ); ?></a>
+								<?php 
+									if($order){
+										?>
+											<a href="<?php echo esc_url( $order->get_edit_order_url() ); ?> " target="_blank">
+												<?php echo esc_html( $item['wc_order_id'] ); ?>
+											</a>
+										<?php
+									}
+								?>
+								
 							</td>
 							<?php
 							break;
@@ -758,6 +766,10 @@ if ( ! class_exists( 'BSD_SCSP_List_Table_Transfers' ) ) :
 										case 11:
 											// echo "Product-level shipping fixed transfer";
 											echo 'Subtotal';
+											break;
+										case 12:
+											// echo "Product extras";
+											echo 'Product extras';
 											break;
 									}
 								}

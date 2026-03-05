@@ -132,7 +132,46 @@ foreach ( $items as $item_id => $item ) :
 				<?php
 			}
 		}
+	
+		
+		/** Product extras tansfer start */
+		if ( isset( $transfer_account['product_extras_transfer'] ) && ! empty( $transfer_account['product_extras_transfer'] ) ) {
+			foreach ( $transfer_account['product_extras_transfer'] as $transfer_detail ) {
+		
+				if($product->get_id() == $transfer_detail['product_id'] || $product->get_variation_id() == $transfer_detail['variation_id'] ) {
+
+		
+					if ( isset( $transfer_detail['entered_transfer_value'] ) && ! empty( $transfer_detail['entered_transfer_value'] ) ) {
+						$font_color = '';
+						
+						$transfer_url = '#';
+						if ( isset( $transfer_detail['product_extras_transfer']->id ) && ! empty( $transfer_detail['product_extras_transfer']->id ) ) {
+								$transfer_url = 'https://dashboard.stripe.com/' . $stripe_mode . '/connect/transfers/' . esc_attr( $transfer_detail['product_extras_transfer']->id );
 	}
+
+						if ( $transfer_detail['transfer_type'] == '12' ) {
+								$transfer_type = $transfer_detail['label'];
+
+								$transfer_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank">' . wc_price( $transfer_detail['entered_transfer_value'] ) . '</a>';
+						} 
+						if ( isset( $transfer_detail['status'] ) && $transfer_detail['status'] == 'failed' ) {
+								$transfer_value = esc_html__( 'Failed', 'bsd-split-pay-stripe-connect-woo' );
+								$font_color     = 'color: red;';
+						}
+
+					?>
+							<tr>
+								<td colspan="2" class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"> <?php echo esc_html($transfer_detail['group_title']); esc_html_e( ' Transfer to', 'bsd-split-pay-stripe-connect-woo' ); ?> : <?php echo $transfer_detail['account_id']; ?></td>
+								<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"><?php echo $transfer_type; ?></td>
+								<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif; <?php echo $font_color; ?>"><?php echo $transfer_value; ?></td>
+							</tr>								
+					<?php }
+				}
+			}
+		}
+		/** Product extras tansfer end */
+	}
+
 	?>
 	<?php
 

@@ -4,12 +4,12 @@ Donate link: https://splitpayplugin.com
 Tags: stripe connect, split payments, multi-vendor marketplace, vendor payout, woocommerce marketplace
 Requires at least: 5.2.3
 Tested up to: 6.9
-Stable tag: 3.6.0
+Stable tag: 3.6.1
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
 
-The #1 Stripe Connect split payments plugin for WooCommerce. Automatically split payments, manage vendor payouts, and build a multi-vendor marketplace.
+Split payments made in WooCommerce stores between multiple Stripe Connected Accounts and a Stripe Platform Account.
 
 == Description ==
 
@@ -235,13 +235,9 @@ Full documentation including setup guides, configuration tutorials, webhook setu
 
 == Changelog ==
 
-= 3.6.0 =
-* Payment methods — All WooCommerce Stripe methods supported; deferred methods wait for settlement.
-* Refund handling (PRO) — Automatic proportional transfer reversals on WooCommerce refunds.
-* Retry transfers (PRO) — New order action to retry failed transfers.
-* Currency checks — Warnings when connected accounts are in a different country than the platform.
-* Vendor roles (PRO) — Use any WordPress role instead of a single custom role.
-* Setup checks — API key format validation, incomplete-config notices, and 97%+ transfer percentage warning.
+= 3.6.1 =
+* Fix undefined variable when order shipping method is not found in any zone.
+* Fixed 500 error with Retry Split Pay Transfer. 
 
 See our full changelog in our [documentation](https://docs.splitpayplugin.com/support/changelog).
 

@@ -1,3 +1,11 @@
+= 3.6.0 =
+* Payment methods — All WooCommerce Stripe methods supported; deferred methods wait for settlement.
+* Refund handling (PRO) — Automatic proportional transfer reversals on WooCommerce refunds.
+* Retry transfers (PRO) — New order action to retry failed transfers.
+* Currency checks — Warnings when connected accounts are in a different country than the platform.
+* Vendor roles (PRO) — Use any WordPress role instead of a single custom role.
+* Setup checks — API key format validation, incomplete-config notices, and 97%+ transfer percentage warning.
+
 = 3.5.9 =
 * Fix to Transfers tab. 
 
