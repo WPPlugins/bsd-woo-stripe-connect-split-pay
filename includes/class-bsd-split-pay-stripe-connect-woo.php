@@ -1417,14 +1417,17 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                     $order_id,
                                                     $cak['bsd_connected_account_id']
                                                 );
-                                                $transfer[$index] = $stripe->transfers->create( array(
+                                                $transfer_params = array(
                                                     'amount'             => $actual_transfer_amount_into_hundred,
                                                     'currency'           => $currency,
                                                     'source_transaction' => $source_transaction,
                                                     'destination'        => $cak['bsd_connected_account_id'],
                                                     'description'        => $transfer_description,
-                                                    'metadata'           => $meta_data,
-                                                ), array(
+                                                );
+                                                if ( !empty( $meta_data ) && is_array( $meta_data ) ) {
+                                                    $transfer_params['metadata'] = $meta_data;
+                                                }
+                                                $transfer[$index] = $stripe->transfers->create( $transfer_params, array(
                                                     'idempotency_key' => 'spp_' . $order_id . '_' . $cak['bsd_connected_account_id'] . '_gp_' . $index,
                                                 ) );
                                                 $email_log_global_transfer[$index] = array(
@@ -1527,14 +1530,17 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                     $order_id,
                                                     $cak['bsd_connected_account_id']
                                                 );
-                                                $transfer[$index] = $stripe->transfers->create( array(
+                                                $transfer_params = array(
                                                     'amount'             => $actual_transfer_amount_into_hundred,
                                                     'currency'           => $currency,
                                                     'source_transaction' => $source_transaction,
                                                     'destination'        => $cak['bsd_connected_account_id'],
                                                     'description'        => $transfer_description,
-                                                    'metadata'           => $meta_data,
-                                                ), array(
+                                                );
+                                                if ( !empty( $meta_data ) && is_array( $meta_data ) ) {
+                                                    $transfer_params['metadata'] = $meta_data;
+                                                }
+                                                $transfer[$index] = $stripe->transfers->create( $transfer_params, array(
                                                     'idempotency_key' => 'spp_' . $order_id . '_' . $cak['bsd_connected_account_id'] . '_ga_' . $index,
                                                 ) );
                                                 $email_log_global_transfer[$index] = array(
@@ -1647,14 +1653,17 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 $sptavv['connected_acc_id']
                                             );
                                         }
-                                        $transfer[$index] = $stripe->transfers->create( array(
+                                        $transfer_params = array(
                                             'amount'             => $actual_transfer_amount_into_hundred,
                                             'currency'           => $currency,
                                             'source_transaction' => $source_transaction,
                                             'destination'        => $sptavv['connected_acc_id'],
                                             'description'        => $transfer_description,
-                                            'metadata'           => $transfer_meta,
-                                        ), array(
+                                        );
+                                        if ( !empty( $transfer_meta ) && is_array( $transfer_meta ) ) {
+                                            $transfer_params['metadata'] = $transfer_meta;
+                                        }
+                                        $transfer[$index] = $stripe->transfers->create( $transfer_params, array(
                                             'idempotency_key' => 'spp_' . $order_id . '_' . $sptavv['connected_acc_id'] . '_pp_' . $index,
                                         ) );
                                         $email_log_product_transfer[$index] = array(
@@ -1814,14 +1823,17 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                         $order_id,
                                                         $cak['bsd_connected_account_id']
                                                     );
-                                                    $shipping_transfer[$shipping_index] = $stripe->transfers->create( array(
+                                                    $shipping_transfer_params = array(
                                                         'amount'             => $actual_transfer_amount_into_hundred,
                                                         'currency'           => $currency,
                                                         'source_transaction' => $source_transaction,
                                                         'destination'        => $cak['bsd_connected_account_id'],
                                                         'description'        => $transfer_description,
-                                                        'metadata'           => $meta_data,
-                                                    ), array(
+                                                    );
+                                                    if ( !empty( $meta_data ) && is_array( $meta_data ) ) {
+                                                        $shipping_transfer_params['metadata'] = $meta_data;
+                                                    }
+                                                    $shipping_transfer[$shipping_index] = $stripe->transfers->create( $shipping_transfer_params, array(
                                                         'idempotency_key' => 'spp_' . $order_id . '_' . $cak['bsd_connected_account_id'] . '_gsp_' . $shipping_index,
                                                     ) );
                                                     $email_log_global_shipping_transfer[$shipping_index] = array(
@@ -1915,14 +1927,17 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                         $order_id,
                                                         $cak['bsd_connected_account_id']
                                                     );
-                                                    $shipping_transfer[$shipping_index] = $stripe->transfers->create( array(
+                                                    $shipping_transfer_params = array(
                                                         'amount'             => $actual_transfer_amount_into_hundred,
                                                         'currency'           => $currency,
                                                         'source_transaction' => $source_transaction,
                                                         'destination'        => $cak['bsd_connected_account_id'],
                                                         'description'        => $transfer_description,
-                                                        'metadata'           => $meta_data,
-                                                    ), array(
+                                                    );
+                                                    if ( !empty( $meta_data ) && is_array( $meta_data ) ) {
+                                                        $shipping_transfer_params['metadata'] = $meta_data;
+                                                    }
+                                                    $shipping_transfer[$shipping_index] = $stripe->transfers->create( $shipping_transfer_params, array(
                                                         'idempotency_key' => 'spp_' . $order_id . '_' . $cak['bsd_connected_account_id'] . '_gsa_' . $shipping_index,
                                                     ) );
                                                     $email_log_global_shipping_transfer[$shipping_index] = array(
@@ -2025,14 +2040,17 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 $sptavv['connected_acc_id']
                                             );
                                         }
-                                        $shipping_transfer[$shipping_index] = $stripe->transfers->create( array(
+                                        $shipping_transfer_params = array(
                                             'amount'             => $actual_transfer_amount_into_hundred,
                                             'currency'           => $currency,
                                             'source_transaction' => $source_transaction,
                                             'destination'        => $sptavv['connected_acc_id'],
                                             'description'        => $transfer_description,
-                                            'metadata'           => $transfer_meta,
-                                        ), array(
+                                        );
+                                        if ( !empty( $transfer_meta ) && is_array( $transfer_meta ) ) {
+                                            $shipping_transfer_params['metadata'] = $transfer_meta;
+                                        }
+                                        $shipping_transfer[$shipping_index] = $stripe->transfers->create( $shipping_transfer_params, array(
                                             'idempotency_key' => 'spp_' . $order_id . '_' . $sptavv['connected_acc_id'] . '_psp_' . $shipping_index,
                                         ) );
                                         $email_log_product_shipping_transfer[$shipping_index] = array(
@@ -2129,14 +2147,17 @@ if ( !class_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\\Inc\\BSD_SCSP_Main_Plugin
                                                 $check_meta = esc_html( $item->get_meta( $field_label, true ) );
                                                 $check_meta = wp_strip_all_tags( html_entity_decode( $check_meta ) );
                                                 $transfer_description = $group_title . "  Transfer for Order #" . $order_id;
-                                                $product_extras_transfer[$product_extras_transfer_index] = \Stripe\Transfer::create( array(
+                                                $extras_transfer_params = array(
                                                     'amount'             => $price_into_hundred,
                                                     'currency'           => $currency,
                                                     'source_transaction' => $source_transaction,
                                                     'destination'        => $spp_connected_accounts,
                                                     'description'        => $transfer_description,
-                                                    'metadata'           => $meta_data,
-                                                ) );
+                                                );
+                                                if ( !empty( $meta_data ) && is_array( $meta_data ) ) {
+                                                    $extras_transfer_params['metadata'] = $meta_data;
+                                                }
+                                                $product_extras_transfer[$product_extras_transfer_index] = \Stripe\Transfer::create( $extras_transfer_params );
                                                 \WC_Stripe_Logger::log( $this->log_prefix . ': product_extras_transfer ' . print_r( $product_extras_transfer[$product_extras_transfer_index], true ) );
                                                 $product_extras_transfer_log_info_array[$product_extras_transfer_index]['product_extras_transfer'] = $product_extras_transfer[$product_extras_transfer_index];
                                                 $product_extras_transfer_log_info_array[$product_extras_transfer_index]['transfer_type'] = '12';
