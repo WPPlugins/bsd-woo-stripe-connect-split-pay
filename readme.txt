@@ -4,7 +4,7 @@ Donate link: https://splitpayplugin.com
 Tags: stripe connect, split payments, multi-vendor marketplace, vendor payout, woocommerce marketplace
 Requires at least: 5.2.3
 Tested up to: 6.9
-Stable tag: 3.6.2
+Stable tag: 3.6.3
 Requires PHP: 7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
@@ -235,8 +235,9 @@ Full documentation including setup guides, configuration tutorials, webhook setu
 
 == Changelog ==
 
-= 3.6.2 =
-* Metadata error fix.
+= 3.6.3 =
+* Fix to multiple product transfers.
+* Fix PEWC (Product Extra Options) transfer to use instance-based Stripe client.
 
 See our full changelog in our [documentation](https://docs.splitpayplugin.com/support/changelog).
 

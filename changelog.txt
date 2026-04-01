@@ -1,3 +1,10 @@
+= 3.6.2 =
+* Metadata error fix.
+
+= 3.6.1 =
+* Fix undefined variable when order shipping method is not found in any zone.
+* Fixed 500 error with Retry Split Pay Transfer. 
+
 = 3.6.0 =
 * Payment methods — All WooCommerce Stripe methods supported; deferred methods wait for settlement.
 * Refund handling (PRO) — Automatic proportional transfer reversals on WooCommerce refunds.
