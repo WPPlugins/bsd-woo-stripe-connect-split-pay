@@ -4,6 +4,9 @@
  *
  */
 
+// PT-fix-3.7.5 (PC2 #2/4): admin partial — required by Plugin Check v2.0.
+defined( 'ABSPATH' ) || exit;
+
 $GLOBALS['hide_save_button'] = true;
 
 ?>
@@ -20,8 +23,8 @@ $GLOBALS['hide_save_button'] = true;
             <table id='example-dashboard' class='display' cellspacing='0' width='100%'>
                 <thead>
                 <tr>
-                    <th><?php esc_html_e( 'Customer Details', 'bsd-split-pay-stripe-connect-woo' ); ?></th>
-                    <th><?php esc_html_e( 'Connected Account', 'bsd-split-pay-stripe-connect-woo' ); ?></th>
+                    <th><?php esc_html_e( 'Customer Details', 'bsd-woo-stripe-connect-split-pay' ); ?></th>
+                    <th><?php esc_html_e( 'Connected Account', 'bsd-woo-stripe-connect-split-pay' ); ?></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -31,27 +34,27 @@ $GLOBALS['hide_save_button'] = true;
                     <tr>
                         <td>
                             <p>
-                                <b><?php esc_html_e( 'order Id:', 'bsd-split-pay-stripe-connect-woo' ); ?></b> <?php echo esc_attr( $metaData['order_id'] ); ?>
+                                <b><?php esc_html_e( 'order Id:', 'bsd-woo-stripe-connect-split-pay' ); ?></b> <?php echo esc_attr( $metaData['order_id'] ); ?>
                             </p>
                             <p>
-                                <b><?php esc_html_e( 'Customer Name:', 'bsd-split-pay-stripe-connect-woo' ); ?></b> <?php echo esc_attr( $metaData['custName'] ); ?>
+                                <b><?php esc_html_e( 'Customer Name:', 'bsd-woo-stripe-connect-split-pay' ); ?></b> <?php echo esc_attr( $metaData['custName'] ); ?>
                             </p>
                             <p>
-                                <b><?php esc_html_e( 'Customer Email:', 'bsd-split-pay-stripe-connect-woo' ); ?></b><?php echo esc_attr( $metaData['custEmail'] ); ?>
+                                <b><?php esc_html_e( 'Customer Email:', 'bsd-woo-stripe-connect-split-pay' ); ?></b><?php echo esc_attr( $metaData['custEmail'] ); ?>
                             </p>
                             <p>
-                                <b><?php esc_html_e( 'Total Amount Paid:', 'bsd-split-pay-stripe-connect-woo' ); ?></b> <?php esc_html_e( 'US$', 'bsd-split-pay-stripe-connect-woo' ); ?> <?php echo number_format( esc_attr( $metaData['totalPaid'] ) / 100, 2 ); ?>
+                                <b><?php esc_html_e( 'Total Amount Paid:', 'bsd-woo-stripe-connect-split-pay' ); ?></b> <?php esc_html_e( 'US$', 'bsd-woo-stripe-connect-split-pay' ); ?> <?php echo number_format( esc_attr( $metaData['totalPaid'] ) / 100, 2 ); ?>
                             </p>
                         </td>
                         <td>
                             <p>
-                                <b><?php esc_html_e( 'Connected Account Id:', 'bsd-split-pay-stripe-connect-woo' ); ?></b><?php echo esc_attr( $metaData['destinationAcc'] ); ?>
+                                <b><?php esc_html_e( 'Connected Account Id:', 'bsd-woo-stripe-connect-split-pay' ); ?></b><?php echo esc_attr( $metaData['destinationAcc'] ); ?>
                             </p>
                             <p><b>Amount Transferred to connected Account
-                                    (<?php echo get_option( "transfer_percentage" ); ?>% of Total
+                                    (<?php echo esc_html( get_option( "transfer_percentage" ) ); ?>% of Total
                                     Amt.): </b>US$ <?php echo number_format( esc_attr( $metaData['tranferAmt'] ) / 100, 2 ); ?>
                             </p>
-							<?php printf( '<p><b>%s (%s%% of Total Amt.):</b> US$ %s</p>', esc_html__( 'Amount Transferred to connected Account', 'bsd-split-pay-stripe-connect-woo' ), esc_html( get_option( 'transfer_percentage' ) ), number_format( esc_attr( $metaData['tranferAmt'] ) / 100, 2 ) ); ?>
+							<?php printf( '<p><b>%s (%s%% of Total Amt.):</b> US$ %s</p>', esc_html__( 'Amount Transferred to connected Account', 'bsd-woo-stripe-connect-split-pay' ), esc_html( get_option( 'transfer_percentage' ) ), number_format( esc_attr( $metaData['tranferAmt'] ) / 100, 2 ) ); ?>
                             <p></p>
                             <p></p>
                         </td>
@@ -61,8 +64,8 @@ $GLOBALS['hide_save_button'] = true;
 
                 <tfoot>
                 <tr>
-                    <th><?php esc_html_e( 'Customer Details', 'bsd-split-pay-stripe-connect-woo' ); ?></th>
-                    <th><?php esc_html_e( 'Connected Account' . 'bsd-split-pay-stripe-connect-woo' ); ?></th>
+                    <th><?php esc_html_e( 'Customer Details', 'bsd-woo-stripe-connect-split-pay' ); ?></th>
+                    <th><?php esc_html_e( 'Connected Account', 'bsd-woo-stripe-connect-split-pay' ); ?></th>
                 </tr>
                 </tfoot>
                 </tbody>
@@ -70,9 +73,9 @@ $GLOBALS['hide_save_button'] = true;
 
 			<?php exit;
 		} else {
-			echo "<h3>" . esc_html__( 'Please, configure your settings first.', 'bsd-split-pay-stripe-connect-woo' ) . "</h3>";
+			echo "<h3>" . esc_html__( 'Please, configure your settings first.', 'bsd-woo-stripe-connect-split-pay' ) . "</h3>";
 			echo "<br/>";
-			echo esc_html__( 'Visit the settings Page.', 'bsd-split-pay-stripe-connect-woo' );
+			echo esc_html__( 'Visit the settings Page.', 'bsd-woo-stripe-connect-split-pay' );
 		}
 
 		?>

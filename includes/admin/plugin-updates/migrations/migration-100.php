@@ -2,7 +2,9 @@
 
 namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
 
-if ( ! function_exists( 'db_migration_100' ) ) {
+defined( 'ABSPATH' ) || exit;
+
+if ( ! function_exists( __NAMESPACE__ . '\\db_migration_100' ) ) {
 	function db_migration_100( $table_prefix ) {
 		try {
 			global $wpdb;
@@ -14,7 +16,7 @@ if ( ! function_exists( 'db_migration_100' ) ) {
 
 			return true;
 		} catch ( Exception $e ) {
-			error_log( '[BSD Split Pay for Stripe Connect on Woo] Error executing database migration: ' . __FUNCTION__ );
+			error_log( '[BSD Split Pay for Stripe Connect] Error executing database migration: ' . __FUNCTION__ );
 
 			return false;
 		}
@@ -49,7 +51,7 @@ if ( ! function_exists( 'create_bsd_scsp_transfer_log_table' ) ) {
 
 			return true;
 		} catch ( Exception $e ) {
-			error_log( '[BSD Split Pay for Stripe Connect on Woo Activation] Error creating database table: ' . $table_name );
+			error_log( '[BSD Split Pay for Stripe Connect Activation] Error creating database table: ' . $table_name );
 
 			return false;
 		}

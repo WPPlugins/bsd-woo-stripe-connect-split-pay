@@ -28,14 +28,16 @@ class WC_Transfer_Order_Email extends \WC_Email {
         $this->id = 'wc_tarnsfer_order';
 
         // this is the title in WooCommerce Email settings
-        $this->title = esc_html__( 'Transfer Confirmation', 'bsd-split-pay-stripe-connect-woo' );
+        $this->title = esc_html__( 'Transfer Confirmation', 'bsd-woo-stripe-connect-split-pay' );
 
         // this is the description in WooCommerce email settings
-        $this->description = esc_html__( 'Transfer Confirmation', 'bsd-split-pay-stripe-connect-woo' );
+        $this->description = esc_html__( 'Transfer Confirmation', 'bsd-woo-stripe-connect-split-pay' );
 
         // these are the default heading and subject lines that can be overridden using the settings
-        $this->heading = esc_html__( 'Transfer Confirmation', 'bsd-split-pay-stripe-connect-woo' );
-        $this->subject = esc_html__( 'Transfer Confirmation', 'bsd-split-pay-stripe-connect-woo' );
+        $this->heading = esc_html__( 'Transfer Confirmation', 'bsd-woo-stripe-connect-split-pay' );
+        // Default subject carries the order number via the {order_number} placeholder
+        // resolved in trigger(); a merchant who saved a custom subject keeps theirs.
+        $this->subject = esc_html__( 'Transfer Confirmation - Order #{order_number}', 'bsd-woo-stripe-connect-split-pay' );
 
         // these define the locations of the templates that this email should use, we'll just use the new order template since this email is similar
         $this->template_html  = 'emails/email-order-details.php';
@@ -74,8 +76,11 @@ class WC_Transfer_Order_Email extends \WC_Email {
         $this->transfer_data = $data;
 
          // replace variables in the subject/headings
+        // Use get_date_created() (WC_DateTime) instead of the deprecated
+        // $order->order_date string property; guard for orders with no creation date.
+        $order_date = $this->object->get_date_created();
         $this->find[] = '{order_date}';
-        $this->replace[] = date_i18n( woocommerce_date_format(), strtotime( $this->object->order_date ) );
+        $this->replace[] = $order_date ? date_i18n( wc_date_format(), $order_date->getTimestamp() ) : '';
 
         $this->find[] = '{order_number}';
         $this->replace[] = $this->object->get_order_number();
@@ -140,7 +145,7 @@ class WC_Transfer_Order_Email extends \WC_Email {
             'heading'    => array(
                 'title'       => 'Email Heading',
                 'type'        => 'text',
-                'description' => sprintf( __( 'This controls the main heading contained within the email notification. Leave blank to use the default heading: <code>%s</code>.', 'bsd-split-pay-stripe-connect-woo' ), $this->heading ),
+                'description' => /* translators: %s = the default email heading. */ sprintf( __( 'This controls the main heading contained within the email notification. Leave blank to use the default heading: <code>%s</code>.', 'bsd-woo-stripe-connect-split-pay' ), $this->heading ),
                 'placeholder' => '',
                 'default'     => '',
             ),

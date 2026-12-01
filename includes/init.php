@@ -4,6 +4,11 @@
  */
 namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc;
 
+// PT-fix-3.7.5 (PC2 #1/4): library-style include — Plugin Check v2.0 flags this
+// without the ABSPATH guard. Direct-URL hit would noop (function not called)
+// but the guard is required by the wp.org submission ruleset.
+defined( 'ABSPATH' ) || exit;
+
 if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\bsd_scsp_db_update' ) ) {
 	/**
 	 * @return void

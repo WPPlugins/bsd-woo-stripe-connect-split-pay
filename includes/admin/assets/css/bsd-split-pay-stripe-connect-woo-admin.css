@@ -208,6 +208,52 @@ input#bsd_split_pay_stripe_connect_woo_stripe_connected_account {
     color: #2a2424;
 }
 
+/*
+ * 3.8.0 — per-business dual-mode "lights" in the Global Transfer Settings
+ * account dropdown. ONE row per business shows a Live + Test dot
+ * (green = connected live, amber = connected test, grey = not connected in
+ * that mode). These selectors are GLOBALLY scoped on purpose: Select2 renders
+ * its dropdown at the <body> root, outside the admin wrap, so the existing
+ * `.spp-int .spp-dot-*` rules (Integrations tab) can't reach it.
+ */
+.spp-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex: 0 0 auto;
+    vertical-align: middle;
+}
+.spp-dot-live { background: #22a447; }
+.spp-dot-test { background: #dba617; }
+.spp-dot-off  { background: #c3c4c7; }
+
+/* lights row under each option in the open dropdown */
+.spp-lights {
+    display: flex;
+    gap: 14px;
+    margin-top: 6px;
+}
+.spp-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #646970;
+}
+/* compact lights beside the chosen value in the closed select */
+.spp-sel-lights {
+    display: inline-flex;
+    gap: 6px;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+.spp-sel-lights .spp-dot {
+    width: 8px;
+    height: 8px;
+}
+
 .bsd_loader {
     width: 30px;
     display: none;
@@ -301,9 +347,38 @@ input#bsd_split_pay_stripe_connect_woo_stripe_connected_account {
 }
 
 .form-table.bsd-scsp-settings-table {
+    /* 3.8.0: pin the standard table layout. Some third-party admin CSS sets a
+       bare `.form-table { display: flex }` (e.g. Edwiser Bridge's eb-admin.css),
+       which would otherwise turn our thead/tbody into side-by-side flex items and
+       break the Global Transfer Settings table. This two-class selector outranks
+       the single-class `.form-table`, so no !important is needed. */
+    display: table;
+    width: calc(100% - 12px);
     background: #fff;
     border: 1px solid #c3c4c7;
     box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+}
+
+/* Defensive table-internal displays — guard the connected-accounts table against
+   third-party admin CSS that flexes/overrides `.form-table` and its row groups. */
+.form-table.bsd-scsp-settings-table thead {
+    display: table-header-group;
+}
+
+.form-table.bsd-scsp-settings-table tbody {
+    display: table-row-group;
+}
+
+.form-table.bsd-scsp-settings-table > thead > tr,
+.form-table.bsd-scsp-settings-table > tbody > tr {
+    display: table-row;
+}
+
+.form-table.bsd-scsp-settings-table > thead > tr > th,
+.form-table.bsd-scsp-settings-table > thead > tr > td,
+.form-table.bsd-scsp-settings-table > tbody > tr > th,
+.form-table.bsd-scsp-settings-table > tbody > tr > td {
+    display: table-cell;
 }
 
 .form-table.bsd-scsp-settings-table tbody tr:nth-child(odd) {
@@ -423,7 +498,12 @@ input#bsd_split_pay_stripe_connect_woo_stripe_connected_account {
 }
 
 .disabled {
-    opacity: 0.6;
+    /* 3.7.5 a11y (WCAG 2.1 AA 1.4.3): a flat opacity:0.6 dimmed all text inside the
+       "locked / upgrade-to-PRO" preview below the 4.5:1 contrast minimum. Convey the
+       inactive state with full desaturation (grayscale) at full opacity instead — the
+       text keeps its authored luminance contrast, so it still meets AA, while the panel
+       reads as visually muted/locked. Controls remain non-interactive via pointer-events. */
+    filter: grayscale(1);
     pointer-events: none;
 }
 
@@ -629,6 +709,16 @@ input.bsd_spscwtp_input:disabled {
     text-shadow: 0 1px 0 #fff;
     cursor: default;
     transform: none;
+}
+
+/* 3.8.0 (sc-7214 #8) — fields managed by the vendor's WCFM membership tier. Locked
+   visually (pointer-events:none) but NOT disabled, so their current values still
+   submit and no meta is cleared on save. Greyed + not-allowed cursor + tooltip. */
+.spp-membership-locked {
+    pointer-events: none;
+    opacity: 0.6;
+    background-color: #f0f0f1 !important;
+    cursor: not-allowed;
 }
 
 .grayed-export-button-wrapper {
@@ -859,7 +949,12 @@ table.form-table.sync_webhook_table {
 }
 
 .grayed-tab {
-    opacity: 0.6;
+    /* 3.7.5 a11y (WCAG 2.1 AA 1.4.3): the whole settings tab is "grayed" until a Stripe
+       gateway is configured. A flat opacity:0.6 pushed every label, helper line, badge and
+       link on the tab below the 4.5:1 contrast minimum. Use full desaturation (grayscale)
+       at full opacity for the inactive cue: text keeps its authored luminance contrast and
+       still meets AA, while the tab reads as visually muted; controls stay non-interactive. */
+    filter: grayscale(1);
     pointer-events: none;
 }
 
@@ -1338,7 +1433,9 @@ table.form-table.sync_webhook_table {
     line-height: 40px;
     padding: 0 20px;
     border: 0;
-    background: #4ea4e9;
+    /* 3.7.5 a11y (WCAG 2.1 AA 1.4.3): #4ea4e9 gave white button text only 2.69:1.
+       #2271b1 (the plugin's standard primary-button blue) is 5.17:1. */
+    background: #2271b1;
     color: #ffffff;
     border-radius: 4px;
     font-size: 14px;
@@ -1760,5 +1857,74 @@ table tr td.autowidth-td {
 
     .our-pro-table__cover {
         overflow: auto;
+    }
+}
+
+/* Keep the fee-routing row within Main Settings at tablet widths. */
+@media only screen and (max-width: 960px) {
+    .bsd-scsp-settings .spp-fee-routing-table {
+        width: 100%;
+        table-layout: fixed;
+    }
+
+    .bsd-scsp-settings .spp-fee-routing-table th,
+    .bsd-scsp-settings .spp-fee-routing-table td {
+        overflow-wrap: anywhere;
+    }
+
+    .bsd-scsp-settings .spp-fee-routing-table th {
+        width: auto;
+    }
+
+    .bsd-scsp-settings .spp-fee-routing-table input,
+    .bsd-scsp-settings .spp-fee-routing-table select {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .bsd-scsp-settings .bsd_stripe_select_wrapper {
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .form-table.bsd-scsp-settings-table .sspscwsca_select {
+        width: calc(100% - 50px) !important;
+        min-width: 0;
+        max-width: calc(100% - 50px);
+    }
+}
+
+/* WordPress collapses wp-admin at 782px; release fixed control widths there. */
+@media only screen and (max-width: 782px) {
+    .bsd-scsp-settings .form-table.bsd-scsp-settings-table {
+        width: 100%;
+        margin-left: 0;
+        table-layout: fixed;
+    }
+
+    .form-table.bsd-scsp-settings-table td,
+    .form-table.bsd-scsp-settings-table th {
+        padding: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .bsd-scsp-settings .form-block-field select {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .spp-connect-status .spp-cs-table {
+        width: 100%;
+        table-layout: fixed;
+    }
+
+    .spp-connect-status .spp-cs-table th,
+    .spp-connect-status .spp-cs-table td,
+    .spp-connect-status .spp-cs-cell {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 }

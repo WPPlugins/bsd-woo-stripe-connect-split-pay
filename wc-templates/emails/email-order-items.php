@@ -27,6 +27,18 @@ $margin_side = is_rtl() ? 'left' : 'right';
 
 $transfer_taxes = get_option( 'transfer_taxes', false );
 
+// 3.7.6 (sc-EMAIL-ITEMS-NULL): when WC invokes this template via
+// wc_get_template_html() in some contexts (action-scheduled re-sends,
+// manual re-sends from the order admin, certain email plugin overrides),
+// $items is NOT pre-populated. Fall back to deriving it from the order
+// so we never throw "Undefined variable" warnings into a customer's
+// inbox. Found by gap-test G6 (email HTML structure verification).
+if ( ! isset( $items ) ) {
+	$items = ( isset( $order ) && is_object( $order ) && method_exists( $order, 'get_items' ) )
+		? $order->get_items()
+		: array();
+}
+
 foreach ( $items as $item_id => $item ) :
 	$product       = $item->get_product();
 	$sku           = '';
@@ -92,14 +104,41 @@ foreach ( $items as $item_id => $item ) :
 		<td class="td" style="text-align:<?php echo esc_attr( $text_align ); ?>; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;">
 			<?php echo wp_kses_post( $order->get_formatted_line_subtotal( $item ) ); ?>
 		</td>
-		<?php if ( $sent_to_admin && isset( $email_obj->transfer_data ) ) { ?>
-		<td class="td" style="text-align:<?php echo esc_attr( $text_align ); ?>; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;">
-			<?php echo '0.00'; ?>
-		</td>
+		<?php
+		if ( $sent_to_admin && isset( $email_obj->transfer_data ) ) {
+			// Sum this line's expected transfers across every bucket that targets it,
+			// so the "Expected Transfer Amount" column is meaningful instead of a
+			// hardcoded 0.00 (the per-account breakdown still renders in the rows below).
+			$line_expected_transfer = 0.0;
+			$pid_for_total          = $product->get_id();
+			foreach ( array( 'product_transfer', 'product_shipping_transfer' ) as $bucket_key ) {
+				if ( empty( $email_obj->transfer_data[ $bucket_key ] ) || ! is_array( $email_obj->transfer_data[ $bucket_key ] ) ) {
+					continue;
+				}
+				foreach ( $email_obj->transfer_data[ $bucket_key ] as $line_td ) {
+					if ( isset( $line_td['product_id'], $line_td['transfer_value'] )
+						&& (int) $line_td['product_id'] === (int) $pid_for_total
+						&& ( ! isset( $line_td['status'] ) || $line_td['status'] !== 'failed' ) ) {
+						$line_expected_transfer += (float) $line_td['transfer_value'];
+					}
+				}
+			}
+			if ( ! empty( $email_obj->transfer_data['product_extras_transfer'] ) && is_array( $email_obj->transfer_data['product_extras_transfer'] ) ) {
+				foreach ( $email_obj->transfer_data['product_extras_transfer'] as $line_td ) {
+					if ( isset( $line_td['entered_transfer_value'] ) && isset( $line_td['product_id'] ) && (int) $line_td['product_id'] === (int) $pid_for_total ) {
+						$line_expected_transfer += isset( $line_td['transfer_value'] )
+							? (float) $line_td['transfer_value']
+							: (float) $line_td['entered_transfer_value'];
+					}
+				}
+			}
+			?>
+			<td class="td" style="text-align:<?php echo esc_attr( $text_align ); ?>; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;">
+				<?php echo $line_expected_transfer > 0 ? wp_kses_post( wc_price( $line_expected_transfer ) ) : ''; ?>
+			</td>
 		<?php } ?>
 	</tr>
 	<?php
-	\WC_Stripe_Logger::log( ': email-order-items-email_obj ' . print_r( $email_obj, true ) );
 	if ( isset( $email_obj->transfer_data ) ) {
 
 		$transfer_account = $email_obj->transfer_data;
@@ -113,21 +152,24 @@ foreach ( $items as $item_id => $item ) :
 					}
 
 				if ( $transfer_detail['transfer_type'] == 'percentage' ) {
-					$transfer_type = esc_html__( 'Percentage:', 'bsd-split-pay-stripe-connect-woo' ) . '<br/>' . $transfer_detail['transfer_percentage_or_fixed'] . '%';
-					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank">' . wc_price( $transfer_detail['transfer_value'] ) . '</a>';
+					$transfer_type = esc_html__( 'Percentage:', 'bsd-woo-stripe-connect-split-pay' ) . '<br/>' . $transfer_detail['transfer_percentage_or_fixed'] . '%';
+					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank" rel="noopener noreferrer">' . wc_price( $transfer_detail['transfer_value'] ) . '</a>';
 				} else {
-					$transfer_type = esc_html__( 'Fixed Amount :', 'bsd-split-pay-stripe-connect-woo' ) . '<br/>' . wc_price( $transfer_detail['transfer_value'] );
-					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank">' . wc_price( $transfer_detail['transfer_value'] ) . '</a>';
+					$entered_value = isset( $transfer_detail['entered_transfer_value'] )
+						? $transfer_detail['entered_transfer_value']
+						: $transfer_detail['transfer_value'];
+					$transfer_type = esc_html__( 'Fixed Amount :', 'bsd-woo-stripe-connect-split-pay' ) . '<br/>' . wc_price( $entered_value );
+					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank" rel="noopener noreferrer">' . wc_price( $transfer_detail['transfer_value'] ) . '</a>';
 					}
 				if ( isset( $transfer_detail['status'] ) && $transfer_detail['status'] == 'failed' ) {
-					$account_value = esc_html__( 'Failed', 'bsd-split-pay-stripe-connect-woo' );
+					$account_value = esc_html__( 'Failed', 'bsd-woo-stripe-connect-split-pay' );
 					$font_color    = 'color: red;';
 				}
 				?>
 					<tr>
-						<td colspan="2" class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"> <?php esc_html_e( 'Transfer to', 'bsd-split-pay-stripe-connect-woo' ); ?> : <?php echo $transfer_detail['account_id']; ?></td>
-						<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"><?php echo $transfer_type; ?></td>
-						<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif; <?php echo $font_color; ?>"><?php echo $account_value; ?></td>
+						<td colspan="2" class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"> <?php esc_html_e( 'Transfer to', 'bsd-woo-stripe-connect-split-pay' ); ?> : <?php echo esc_html( $transfer_detail['account_id'] ); ?></td>
+						<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"><?php echo wp_kses_post( $transfer_type ); ?></td>
+						<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif; <?php echo esc_attr( $font_color ); ?>"><?php echo wp_kses_post( $account_value ); ?></td>
 					</tr>
 				<?php
 			}
@@ -143,6 +185,9 @@ foreach ( $items as $item_id => $item ) :
 		
 					if ( isset( $transfer_detail['entered_transfer_value'] ) && ! empty( $transfer_detail['entered_transfer_value'] ) ) {
 						$font_color = '';
+						$actual_transfer_value = isset( $transfer_detail['transfer_value'] )
+							? (float) $transfer_detail['transfer_value']
+							: (float) $transfer_detail['entered_transfer_value'];
 						
 						$transfer_url = '#';
 						if ( isset( $transfer_detail['product_extras_transfer']->id ) && ! empty( $transfer_detail['product_extras_transfer']->id ) ) {
@@ -152,18 +197,18 @@ foreach ( $items as $item_id => $item ) :
 						if ( $transfer_detail['transfer_type'] == '12' ) {
 								$transfer_type = $transfer_detail['label'];
 
-								$transfer_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank">' . wc_price( $transfer_detail['entered_transfer_value'] ) . '</a>';
+								$transfer_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank" rel="noopener noreferrer">' . wc_price( $actual_transfer_value ) . '</a>';
 						} 
 						if ( isset( $transfer_detail['status'] ) && $transfer_detail['status'] == 'failed' ) {
-								$transfer_value = esc_html__( 'Failed', 'bsd-split-pay-stripe-connect-woo' );
+								$transfer_value = esc_html__( 'Failed', 'bsd-woo-stripe-connect-split-pay' );
 								$font_color     = 'color: red;';
 						}
 
 					?>
 							<tr>
-								<td colspan="2" class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"> <?php echo esc_html($transfer_detail['group_title']); esc_html_e( ' Transfer to', 'bsd-split-pay-stripe-connect-woo' ); ?> : <?php echo $transfer_detail['account_id']; ?></td>
-								<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"><?php echo $transfer_type; ?></td>
-								<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif; <?php echo $font_color; ?>"><?php echo $transfer_value; ?></td>
+								<td colspan="2" class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"> <?php echo esc_html($transfer_detail['group_title']); esc_html_e( ' Transfer to', 'bsd-woo-stripe-connect-split-pay' ); ?> : <?php echo esc_html( $transfer_detail['account_id'] ); ?></td>
+								<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"><?php echo wp_kses_post( $transfer_type ); ?></td>
+								<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif; <?php echo esc_attr( $font_color ); ?>"><?php echo wp_kses_post( $transfer_value ); ?></td>
 							</tr>								
 					<?php }
 				}
@@ -188,22 +233,25 @@ foreach ( $items as $item_id => $item ) :
 				}
 
 				if ( $transfer_detail['transfer_type'] == 'percentage' ) {
-					$transfer_type = esc_html__( 'Percentage:', 'bsd-split-pay-stripe-connect-woo' ) . '<br/>' . $transfer_detail['transfer_percentage_or_fixed'] . '%';
-					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank">' . wc_price( $transfer_detail['transfer_value'] ) . '</a>';
+					$transfer_type = esc_html__( 'Percentage:', 'bsd-woo-stripe-connect-split-pay' ) . '<br/>' . $transfer_detail['transfer_percentage_or_fixed'] . '%';
+					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank" rel="noopener noreferrer">' . wc_price( $transfer_detail['transfer_value'] ) . '</a>';
 				} else {
-					$transfer_type = esc_html__( 'Fixed Amount :', 'bsd-split-pay-stripe-connect-woo' ) . '<br/>' . wc_price( $transfer_detail['transfer_value'] );
-					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank">' . wc_price( $transfer_detail['transfer_value'] ) . '</a>';
+					$entered_value = isset( $transfer_detail['entered_transfer_value'] )
+						? $transfer_detail['entered_transfer_value']
+						: $transfer_detail['transfer_value'];
+					$transfer_type = esc_html__( 'Fixed Amount :', 'bsd-woo-stripe-connect-split-pay' ) . '<br/>' . wc_price( $entered_value );
+					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank" rel="noopener noreferrer">' . wc_price( $transfer_detail['transfer_value'] ) . '</a>';
 				}
 				if ( isset( $transfer_detail['status'] ) && $transfer_detail['status'] == 'failed' ) {
-					$account_value = esc_html__( 'Failed', 'bsd-split-pay-stripe-connect-woo' );
+					$account_value = esc_html__( 'Failed', 'bsd-woo-stripe-connect-split-pay' );
 					$font_color    = 'color: red;';
 				}
 
 				?>
 					<tr>
-						<td colspan="2" class="td" style="text-align: right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"> <?php esc_html_e( 'Shipping Transfer to', 'bsd-split-pay-stripe-connect-woo' ); ?> : <?php echo $transfer_detail['account_id']; ?></td>
-						<td class="td" style="text-align: right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"><?php echo $transfer_type; ?></td>
-						<td class="td" style="text-align: right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif; <?php echo $font_color; ?>"><?php echo $account_value; ?></td>
+						<td colspan="2" class="td" style="text-align: right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"> <?php esc_html_e( 'Shipping Transfer to', 'bsd-woo-stripe-connect-split-pay' ); ?> : <?php echo esc_html( $transfer_detail['account_id'] ); ?></td>
+						<td class="td" style="text-align: right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"><?php echo wp_kses_post( $transfer_type ); ?></td>
+						<td class="td" style="text-align: right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif; <?php echo esc_attr( $font_color ); ?>"><?php echo wp_kses_post( $account_value ); ?></td>
 					</tr>
 				<?php
 			}
@@ -223,23 +271,29 @@ foreach ( $items as $item_id => $item ) :
 					}
 
 				if ( $transfer_detail['transfer_type'] == 'percentage' ) {
-					$transfer_type = esc_html__( 'Percentage:', 'bsd-split-pay-stripe-connect-woo' ) . '<br/>' . $transfer_detail['transfer_percentage_or_fixed'] . '%';
+					// 3.8.1 (V6): the tax line's percentage must reflect the TAX
+					// transferred, not the product commission %. Derive it from the
+					// tax figures ("All" -> 100%, "partial" -> the product %). The
+					// transferred amount below is unchanged.
+					$tax_total     = isset( $transfer_detail['item_tax_total'] ) ? (float) $transfer_detail['item_tax_total'] : 0;
+					$tax_percent   = $tax_total > 0 ? round( (float) $transfer_detail['account_wise_tax'] / $tax_total * 100, 2 ) . '%' : '';
+					$transfer_type = esc_html__( 'Percentage:', 'bsd-woo-stripe-connect-split-pay' ) . '<br/>' . $tax_percent;
 
-					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank">' . wc_price( $transfer_detail['account_wise_tax'] ) . '</a>';
+					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank" rel="noopener noreferrer">' . wc_price( $transfer_detail['account_wise_tax'] ) . '</a>';
 					} else {
-					$transfer_type = esc_html__( 'Fixed Amount :', 'bsd-split-pay-stripe-connect-woo' ) . '<br/>' . wc_price( $transfer_detail['account_wise_tax'] );
+					$transfer_type = esc_html__( 'Fixed Amount :', 'bsd-woo-stripe-connect-split-pay' ) . '<br/>' . wc_price( $transfer_detail['account_wise_tax'] );
 
-					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank">' . wc_price( $transfer_detail['account_wise_tax'] ) . '</a>';
+					$account_value = '<a href="' . esc_url( $transfer_url ) . '" target="_blank" rel="noopener noreferrer">' . wc_price( $transfer_detail['account_wise_tax'] ) . '</a>';
 					}
 				if ( isset( $transfer_detail['status'] ) && $transfer_detail['status'] == 'failed' ) {
-					$account_value = esc_html__( 'Failed', 'bsd-split-pay-stripe-connect-woo' );
+					$account_value = esc_html__( 'Failed', 'bsd-woo-stripe-connect-split-pay' );
 					$font_color    = 'color: red;';
 					}
 				?>
 						<tr>
-							<td colspan="2" class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"> <?php esc_html_e( 'Tax Transfer to', 'bsd-split-pay-stripe-connect-woo' ); ?> : <?php echo $transfer_detail['account_id']; ?></td>
-							<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"><?php echo $transfer_type; ?></td>
-							<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif; <?php echo $font_color; ?>"><?php echo $account_value; ?></td>
+							<td colspan="2" class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"> <?php esc_html_e( 'Tax Transfer to', 'bsd-woo-stripe-connect-split-pay' ); ?> : <?php echo esc_html( $transfer_detail['account_id'] ); ?></td>
+							<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;"><?php echo wp_kses_post( $transfer_type ); ?></td>
+							<td class="td" style="text-align:right; background-color: #f7f7f7; vertical-align:middle; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif; <?php echo esc_attr( $font_color ); ?>"><?php echo wp_kses_post( $account_value ); ?></td>
 						</tr>
 					<?php
 			}

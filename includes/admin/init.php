@@ -2,6 +2,8 @@
 
 namespace BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin;
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! function_exists( 'BSD_Split_Pay_Stripe_Connect_Woo\Inc\Admin\bsd_scsp_admin_init' ) ) {
 	function bsd_scsp_admin_init() {
 		include( 'enqueue.php' );
